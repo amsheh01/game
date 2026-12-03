@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SW.JS — Offline-First PWA Service Worker for LOVE FIGHTER II'
+   SW.JS — Offline-First PWA Service Worker for SKYLINE 911
    ========================================================================== */
 
-const CACHE_NAME = 'love-fighter-pwa-v5';
+const CACHE_NAME = 'skyline-911-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',

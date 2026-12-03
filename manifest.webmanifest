@@ -1,6 +1,6 @@
 {
-  "name": "LOVE FIGHTER II': 16 Bit Relationship Arcade",
-  "short_name": "Love Fighter II'",
+  "name": "SKYLINE 911: 16 Bit Relationship Arcade",
+  "short_name": "SKYLINE 911",
   "description": "A 16 bit SNES / CPS2 Street Fighter II relationship web game & shared hub.",
   "start_url": "./index.html",
   "scope": "./",
