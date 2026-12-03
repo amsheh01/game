@@ -366,8 +366,8 @@
       sender.className = `chat-sender-${m.player}`;
       const cfg = window.STORY_CONFIG.CHARACTERS[m.player] || window.STORY_CONFIG.CHARACTERS.him;
       sender.textContent = m.player === 'him'
-        ? `PLAYER 1 · ${cfg.displayName}`
-        : `PLAYER 2 · ${cfg.displayName}`;
+        ? `HIM · ${cfg.displayName}`
+        : `HER · ${cfg.displayName}`;
 
       const tm = document.createElement('span');
       tm.className = 'chat-time';

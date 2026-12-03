@@ -3,41 +3,30 @@
    ========================================================================== */
 
 (function () {
-  let currentScreen = 'protagonist';
+  let currentScreen = 'menu';
   let chosenFighter = localStorage.getItem('love_fighter_identity') || 'him';
   let chosenStageIdx = 0;
-  let chosenActIdx = 0;
   let unlockedMemoryIds = [];
   let savedDatesList = [];
   let dailyUpdatesList = [];
   let messagesList = [];
-  let coopMeta = { streakCount: 1, secretUnlocked: false };
+  let coopMeta = { streakCount: 1, secretUnlocked: false, bonusXp: 0 };
   let previewAnimId = null;
-  let protagAnimId = null;
   let previewTick = 0;
   let touchPadMode = 'auto'; // 'auto' | 'on' | 'off'
 
-  const SECRET_CODE = ['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'];
+  // Secret 6-button cheat code on homepage: Up, Up, Down, Down, U, J
+  const SECRET_CODE = ['UP', 'UP', 'DOWN', 'DOWN', 'KeyU', 'KeyJ'];
   let secretBuffer = [];
 
-  const SCREENS = ['protagonist', 'menu', 'story', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
+  const SCREENS = ['menu', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
 
   function showScreen(name) {
-    if (name === 'story-select') name = 'story';
     if (currentScreen === 'fight' && name !== 'fight') {
       window.FighterEngine.stop();
     }
-    if (currentScreen === 'story' && name !== 'story') {
-      window.StoryEngine.stop();
-    }
-    if (currentScreen === 'menu' && name !== 'menu') {
-      window.HubWorld.stop();
-    }
     if (currentScreen === 'select' && name !== 'select') {
       stopSelectPreviews();
-    }
-    if (currentScreen === 'protagonist' && name !== 'protagonist') {
-      stopProtagonistPreviews();
     }
 
     currentScreen = name;
@@ -47,16 +36,9 @@
     });
 
     const homeBtn = document.getElementById('btn-home');
-    homeBtn.classList.toggle('hidden', name === 'menu' || name === 'protagonist');
+    homeBtn.classList.toggle('hidden', name === 'menu');
 
-    if (name === 'protagonist') {
-      startProtagonistPreviews();
-    } else if (name === 'menu') {
-      window.HubWorld.setProtagonist(chosenFighter);
-      window.HubWorld.start();
-    } else if (name === 'story') {
-      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
-    } else if (name === 'select') {
+    if (name === 'select') {
       startSelectPreviews();
       updateCharacterDossier();
     } else if (name === 'memories') {
@@ -148,16 +130,6 @@
       showScreen('memories');
     });
 
-    document.getElementById('btn-open-spar').addEventListener('click', () => {
-      window.AudioSFX.confirm();
-      showScreen('select');
-    });
-
-    document.getElementById('btn-switch-protagonist').addEventListener('click', () => {
-      window.AudioSFX.cursor();
-      showScreen('protagonist');
-    });
-
     document.getElementById('btn-open-controls').addEventListener('click', () => {
       window.AudioSFX.confirm();
       openControlsModal();
@@ -174,119 +146,33 @@
     });
 
     initSecretTitleCheat();
-    initStorylineUI();
-    initProtagonistScreen();
   }
 
-  function selectProtagonist(id) {
-    chosenFighter = id === 'her' ? 'her' : 'him';
-    window.HubModes.setIdentity(chosenFighter);
-    window.HubWorld.setProtagonist(chosenFighter);
-    if (currentScreen === 'story') {
-      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
-    }
+  // ---- SECRET 6-BUTTON CHEAT CODE ON HOMEPAGE (Up, Up, Down, Down, U, J) ----
+  function mapKeyToSecretToken(code) {
+    if (code === 'ArrowUp' || code === 'KeyW' || code === 'UP') return 'UP';
+    if (code === 'ArrowDown' || code === 'KeyS' || code === 'DOWN') return 'DOWN';
+    if (code === 'KeyU') return 'KeyU';
+    if (code === 'KeyJ') return 'KeyJ';
+    return null;
   }
 
-  function initProtagonistScreen() {
-    const cfg = window.STORY_CONFIG;
-    document.getElementById('protag-name-him').textContent = `${cfg.CHARACTERS.him.label} (${cfg.CHARACTERS.him.displayName})`;
-    document.getElementById('protag-name-her').textContent = `${cfg.CHARACTERS.her.label} (${cfg.CHARACTERS.her.displayName})`;
-
-    document.getElementById('start-choose-him').addEventListener('click', () => {
-      window.AudioSFX.confirm();
-      selectProtagonist('him');
-      showScreen('menu');
-    });
-
-    document.getElementById('start-choose-her').addEventListener('click', () => {
-      window.AudioSFX.confirm();
-      selectProtagonist('her');
-      showScreen('menu');
-    });
-
-    // Keep top header P1/P2 pills synchronized with active protagonist
-    document.getElementById('btn-identity-him').addEventListener('click', () => selectProtagonist('him'));
-    document.getElementById('btn-identity-her').addEventListener('click', () => selectProtagonist('her'));
-
-    startProtagonistPreviews();
-  }
-
-  function startProtagonistPreviews() {
-    stopProtagonistPreviews();
-    const cHim = document.getElementById('protag-canvas-him');
-    const cHer = document.getElementById('protag-canvas-her');
-    if (!cHim || !cHer) return;
-    const ctxHim = cHim.getContext('2d');
-    const ctxHer = cHer.getContext('2d');
-    ctxHim.imageSmoothingEnabled = false;
-    ctxHer.imageSmoothingEnabled = false;
-
-    const tickLoop = () => {
-      previewTick += 1;
-      ctxHim.clearRect(0, 0, cHim.width, cHim.height);
-      ctxHer.clearRect(0, 0, cHer.width, cHer.height);
-      window.PixelSprites.drawTopDownCharacter(
-        ctxHim,
-        { id: 'him', x: 55, y: 96, dir: 'down', expr: 'happy', scale: 3.6 },
-        previewTick
-      );
-      window.PixelSprites.drawTopDownCharacter(
-        ctxHer,
-        { id: 'her', x: 55, y: 96, dir: 'down', expr: 'blush', scale: 3.6 },
-        previewTick
-      );
-      protagAnimId = requestAnimationFrame(tickLoop);
-    };
-    tickLoop();
-  }
-
-  function stopProtagonistPreviews() {
-    if (protagAnimId) {
-      cancelAnimationFrame(protagAnimId);
-      protagAnimId = null;
-    }
-  }
-
-  function initStorylineUI() {
-    document.querySelectorAll('.act-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        window.AudioSFX.cursor();
-        chosenActIdx = Number(btn.dataset.act) || 0;
-        window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
-      });
-    });
-
-    document.getElementById('btn-story-next-act').addEventListener('click', () => {
-      window.AudioSFX.confirm();
-      if (chosenActIdx < window.STORY_CONFIG.STORY_ACTS.length - 1) {
-        chosenActIdx += 1;
-        window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
-      }
-    });
-
-    document.getElementById('btn-story-replay').addEventListener('click', () => {
-      window.AudioSFX.confirm();
-      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
-    });
-
-    document.getElementById('btn-story-menu').addEventListener('click', () => {
-      window.AudioSFX.cancel();
-      showScreen('menu');
-    });
-  }
-
-  // ---- SECRET 6-BUTTON TITLE CHEAT CODE (U -> I -> O -> J -> K -> L) ----
-  function handleSecretKey(code) {
+  function handleSecretKey(rawCode) {
     if (currentScreen !== 'menu') return;
-    if (SECRET_CODE[secretBuffer.length] === code) {
-      secretBuffer.push(code);
+    const token = mapKeyToSecretToken(rawCode);
+    if (!token) {
+      secretBuffer = [];
+      return;
+    }
+    if (SECRET_CODE[secretBuffer.length] === token) {
+      secretBuffer.push(token);
       if (window.AudioSFX) window.AudioSFX.cursor();
       if (secretBuffer.length === SECRET_CODE.length) {
         secretBuffer = [];
         activateSecretOverdrive();
       }
     } else {
-      secretBuffer = code === SECRET_CODE[0] ? [code] : [];
+      secretBuffer = token === SECRET_CODE[0] ? [token] : [];
     }
   }
 
@@ -294,6 +180,10 @@
     window.AudioSFX.secretUnlock();
     window.HomepageScene.triggerSecretCelebration();
     window.FirebaseSync.unlockSecretCheat();
+
+    const note = window.STORY_CONFIG.SECRET_CHEAT_LOVE_NOTE;
+    document.getElementById('secret-note-title').textContent = note.title;
+    document.getElementById('secret-note-body').textContent = note.message;
     document.getElementById('arcade-logo').classList.add('overdrive');
     document.getElementById('secret-toast').classList.remove('hidden');
   }
@@ -303,9 +193,10 @@
       if (currentScreen !== 'menu' || e.repeat) return;
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'].includes(e.code)) {
-        handleSecretKey(e.code);
+      if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) {
+        e.preventDefault();
       }
+      handleSecretKey(e.code);
     });
 
     const toggleBtn = document.getElementById('btn-secret-pad-toggle');
@@ -477,10 +368,27 @@
 
   // ---- CO-OP XP, MILESTONE MARQUEE & TROPHY ROOM ----
   function getDaysTogether() {
-    const raw = window.STORY_CONFIG.ANNIVERSARY_DATE || '2024-06-15';
+    const raw = window.STORY_CONFIG.DATING_START_DATE || '2024-07-11';
     const start = new Date(`${raw}T00:00:00`);
     if (Number.isNaN(start.getTime())) return 1;
     return Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000));
+  }
+
+  function getAnniversaryCountdownText() {
+    const now = new Date();
+    const mmdd = window.STORY_CONFIG.ANNIVERSARY_MONTH_DAY || '09-11';
+    const [m, d] = mmdd.split('-').map(Number);
+    if (!m || !d) return '9/11 SOON';
+
+    if (now.getMonth() + 1 === m && now.getDate() === d) {
+      return 'HAPPY 9/11 ANNIVERSARY TODAY!!';
+    }
+    let next = new Date(now.getFullYear(), m - 1, d, 0, 0, 0);
+    if (next <= now) {
+      next = new Date(now.getFullYear() + 1, m - 1, d, 0, 0, 0);
+    }
+    const days = Math.ceil((next.getTime() - now.getTime()) / 86400000);
+    return `${days} ${days === 1 ? 'DAY' : 'DAYS'} TO 9/11`;
   }
 
   function computeCoopProgress() {
@@ -491,6 +399,7 @@
       savedDatesList.length * 20 +
       dailyUpdatesList.length * 15 +
       messagesList.length * 10 +
+      (coopMeta.bonusXp || 0) +
       (coopMeta.secretUnlocked ? 250 : 0);
 
     const level = Math.floor(totalXP / 100) + 1;
@@ -502,8 +411,7 @@
   function updateHomepageHUD() {
     const { totalXP, level, levelProgress, streak, completedDates } = computeCoopProgress();
     const daysTogether = getDaysTogether();
-    const nextDate = savedDatesList.find((d) => !d.done);
-    const nextDateLabel = nextDate ? nextDate.title.toUpperCase() : 'SPIN MYSTERY STAGE FOR NEXT DATE!';
+    const countdown = getAnniversaryCountdownText();
 
     document.getElementById('coop-level').textContent = `LVL ${level}`;
     document.getElementById('coop-xp-text').textContent = `${levelProgress} / 100 XP (${totalXP} TOTAL)`;
@@ -515,9 +423,12 @@
 
     const marqueeEl = document.getElementById('milestone-marquee-track');
     marqueeEl.textContent =
-      `★ ${daysTogether} DAYS TOGETHER ★ NEXT DATE: ${nextDateLabel} ★ CO-OP LEVEL ${level} (${totalXP} XP) ★ ${window.STORY_CONFIG.COUPLE_TAGLINE || 'PLAYER 1 & PLAYER 2'} ★`;
+      `★ ${daysTogether} DAYS TOGETHER (SINCE 7/11) ★ ${countdown} ★ CO-OP RANK LVL ${level} (${totalXP} XP) · ${streak} DAY STREAK ★`;
 
     if (coopMeta.secretUnlocked) {
+      const note = window.STORY_CONFIG.SECRET_CHEAT_LOVE_NOTE;
+      document.getElementById('secret-note-title').textContent = note.title;
+      document.getElementById('secret-note-body').textContent = note.message;
       document.getElementById('arcade-logo').classList.add('overdrive');
     }
 
@@ -528,35 +439,15 @@
 
   function renderTrophyRoom() {
     const { totalXP, level, streak, completedDates } = computeCoopProgress();
-    const totalMemories = window.STORY_CONFIG.STORY_ACTS.length + window.STORY_CONFIG.STORY_STAGES.length;
+    const totalMemories = window.STORY_CONFIG.STORY_STAGES.length;
 
     document.getElementById('trophy-mem-count').textContent = `${unlockedMemoryIds.length} / ${totalMemories}`;
     document.getElementById('trophy-date-count').textContent = String(completedDates.length);
     document.getElementById('trophy-coop-level').textContent = `LVL ${level} (${totalXP} XP)`;
 
-    // 1. Storyline Acts + Bonus Spar Memory Cards
+    // 1. 4-Stage Storyline Trophies
     const grid = document.getElementById('memories-grid');
     grid.innerHTML = '';
-
-    window.STORY_CONFIG.STORY_ACTS.forEach((act) => {
-      const unlocked = unlockedMemoryIds.includes(act.trophyId);
-      const card = document.createElement('article');
-      card.className = `pixel-panel memory-card ${unlocked ? '' : 'locked'}`;
-      if (unlocked) {
-        card.innerHTML = `
-          <div class="memory-stage-tag">★ ${act.dateStamp} · STORYLINE</div>
-          <h3 class="memory-title">${act.trophyTitle}</h3>
-          <p class="memory-desc">${act.title} — ${act.location}</p>
-        `;
-      } else {
-        card.innerHTML = `
-          <div class="memory-stage-tag">LOCKED · ACT ${act.actNumber}</div>
-          <h3 class="memory-title">??? (${act.title})</h3>
-          <p class="memory-desc">Complete Act ${act.actNumber} in Storyline Mode to unlock this trophy!</p>
-        `;
-      }
-      grid.appendChild(card);
-    });
 
     window.STORY_CONFIG.STORY_STAGES.forEach((st) => {
       const mem = st.memoryCard;
@@ -573,9 +464,9 @@
         `;
       } else {
         card.innerHTML = `
-          <div class="memory-stage-tag">LOCKED · SPAR STAGE ${st.number}</div>
+          <div class="memory-stage-tag">LOCKED · STAGE ${st.number}</div>
           <h3 class="memory-title">??? (${st.title})</h3>
-          <p class="memory-desc">Win Stage ${st.number} in Bonus SF2 Spar Arena to unlock this Memory Card!</p>
+          <p class="memory-desc">Win Stage ${st.number} in Storyline Arcade Mode to unlock this Trophy!</p>
         `;
       }
       grid.appendChild(card);
@@ -622,14 +513,14 @@
 
     // 3. Co-Op Arcade Badges
     const badges = [
-      { name: 'TEAM DYNAMIC', desc: 'Complete Act I on University Campus', ok: unlockedMemoryIds.includes('act-mem-1') },
-      { name: 'HI BESTIE', desc: 'Complete Act II Summer Spark & Montage', ok: unlockedMemoryIds.includes('act-mem-2') },
-      { name: 'NOV 7 · VENOM', desc: 'Complete Act III Cinema & Walk Home', ok: unlockedMemoryIds.includes('act-mem-3') },
-      { name: 'TRUE CONFESSION', desc: 'Complete Act IV Moonlit Confession', ok: unlockedMemoryIds.includes('act-mem-4') },
-      { name: 'PEACE MAKER', desc: 'Clear Stage 3 in Bonus SF2 Spar Arena', ok: unlockedMemoryIds.includes('mem-3') },
+      { name: '7/11 & 9/11 LORE', desc: 'Clear Stage 1: The 7/11 Incident', ok: unlockedMemoryIds.includes('mem-1') },
+      { name: 'HIGHLIGHT KEEPER', desc: 'Clear Stage 2: The Highlight Reel', ok: unlockedMemoryIds.includes('mem-2') },
+      { name: 'BOSS SLAYER', desc: 'Defeat Stage 3: The Inside Joke Boss', ok: unlockedMemoryIds.includes('mem-3') },
+      { name: 'ROOFTOP TRUCE', desc: 'Clear Stage 4 & Open Apology Gift', ok: unlockedMemoryIds.includes('mem-4') },
       { name: 'DATE NIGHT PRO', desc: 'Complete at least 1 saved Mystery Date', ok: completedDates.length >= 1 },
       { name: 'LOVE SCRIBE', desc: 'Exchange 5+ messages in Love Inbox', ok: messagesList.length >= 5 },
-      { name: '6-BTN MASTER', desc: 'Enter the secret 6-button title code', ok: Boolean(coopMeta.secretUnlocked) }
+      { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Co-Op Streak', ok: streak >= 3 },
+      { name: 'SECRET CHEAT', desc: 'Enter ↑ ↑ ↓ ↓ U J on the homepage', ok: Boolean(coopMeta.secretUnlocked) }
     ];
 
     const achGrid = document.getElementById('achievements-grid');
@@ -649,19 +540,14 @@
   function openControlsModal() {
     const body = document.getElementById('modal-body');
     body.innerHTML = `
-      <p><strong>HUB PLAZA &amp; 4-ACT STORYLINE:</strong></p>
+      <p>Authentic 6-button Street Fighter II controls (Keyboard &amp; Mobile Pad):</p>
       <table class="move-table">
-        <tr><td>WALK AROUND</td><td>WASD / Arrow Keys (or On-Screen D-Pad)</td></tr>
-        <tr><td>INTERACT / TALK / ADVANCE</td><td>E / Space / Enter (or ACT button)</td></tr>
-      </table>
-      <p style="margin-top:10px;"><strong>BONUS SF2 SPAR ARENA (6-BUTTON):</strong></p>
-      <table class="move-table">
-        <tr><td>MOVE / JUMP / CROUCH</td><td>Arrow Keys or W A S D</td></tr>
-        <tr><td>BLOCK ATTACKS</td><td>Hold BACK (away from opponent)</td></tr>
+        <tr><td>MOVE / JUMP / CROUCH-BLOCK</td><td>Arrow Keys or W A S D</td></tr>
         <tr><td>LIGHT / MED / HEAVY PUNCH</td><td>U / I / O</td></tr>
         <tr><td>LIGHT / MED / HEAVY KICK</td><td>J / K / L</td></tr>
-        <tr><td>HEART HADOUKEN</td><td>↓ ↘ → + Punch (U/I/O)</td></tr>
+        <tr><td>HEART HADOUKEN</td><td>↓ ↘ → + Punch (U / I / O)</td></tr>
         <tr><td>SUPER COMBO (100% LOVE)</td><td>Q / Space (or ↓ ↘ → + Kick)</td></tr>
+        <tr><td>INSIDE-JOKE TAUNT</td><td>T (or 💬 TAUNT on mobile)</td></tr>
       </table>
     `;
     document.getElementById('arcade-modal').classList.remove('hidden');
@@ -680,12 +566,7 @@
     initMainMenu();
     initCharacterSelect();
     window.HubModes.init();
-    window.HubWorld.init({
-      initialPlayer: chosenFighter,
-      onNavigate: (targetScreen) => showScreen(targetScreen)
-    });
-    window.HubWorld.stop(); // Start on protagonist chooser first
-    showScreen('protagonist');
+    showScreen('menu');
 
     window.FirebaseSync.subscribeMemories((ids) => {
       unlockedMemoryIds = ids || [];
@@ -704,7 +585,7 @@
       updateHomepageHUD();
     });
     window.FirebaseSync.subscribeCoopMeta((meta) => {
-      coopMeta = meta || { streakCount: 1, secretUnlocked: false };
+      coopMeta = meta || { streakCount: 1, secretUnlocked: false, bonusXp: 0 };
       updateHomepageHUD();
     });
   });

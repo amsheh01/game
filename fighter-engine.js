@@ -19,7 +19,8 @@
     HK: { startup: 9, active: 6, recovery: 14, dmg: 18, range: 76, knock: 10, spark: 'hit', hitstop: 6, meter: 18 },
     crouchKick: { startup: 6, active: 6, recovery: 12, dmg: 13, range: 70, knock: 7, spark: 'hit', hitstop: 4, meter: 14 },
     hadouken: { startup: 9, active: 6, recovery: 15, dmg: 16, range: 0, knock: 6, spark: 'hit', hitstop: 4, meter: 14 },
-    super: { startup: 10, active: 10, recovery: 18, dmg: 34, range: 0, knock: 14, spark: 'super', hitstop: 8, meter: 0 }
+    super: { startup: 10, active: 10, recovery: 18, dmg: 34, range: 0, knock: 14, spark: 'super', hitstop: 8, meter: 0 },
+    taunt: { startup: 4, active: 16, recovery: 8, dmg: 0, range: 0, knock: 0, spark: 'hit', hitstop: 0, meter: 6 }
   };
 
   let canvas = null;
@@ -39,11 +40,18 @@
   let projectiles = [];
   let sparks = [];
   let floatingTexts = [];
+  let keepsakes = [];
+  let collectedKeepsakes = 0;
+  let tauntBubbles = []; // { fighter, text, age, maxAge }
+  let skyClearProgress = 0;
+  let skyClearing = false;
+  let continueTimer = 9;
+  let continueIntervalId = null;
 
   let roundNum = 1;
   let timerSeconds = 99;
   let timerFrames = 0;
-  let phase = 'idle'; // 'preDialogue' | 'intro' | 'fight' | 'ko' | 'postDialogue' | 'ended'
+  let phase = 'idle'; // 'preDialogue' | 'intro' | 'fight' | 'ko' | 'postDialogue' | 'continue' | 'ended'
   let phaseFrames = 0;
   let hitstop = 0;
   let shakeFrames = 0;
@@ -111,6 +119,13 @@
       `STAGE ${stageData.number}: ${stageData.title} — ${stageData.location}`;
 
     roundNum = 1;
+    collectedKeepsakes = 0;
+    skyClearProgress = 0;
+    skyClearing = false;
+    stopContinueCountdown();
+    document.getElementById('continue-overlay').classList.add('hidden');
+    document.getElementById('apology-gift-overlay').classList.add('hidden');
+
     p1 = createFighter(playerId, 170, 1, false);
     p2 = createFighter(opponentId, 470, -1, true);
     resetRoundObjects();
@@ -160,6 +175,8 @@
     projectiles = [];
     sparks = [];
     floatingTexts = [];
+    keepsakes = [];
+    tauntBubbles = [];
     timerSeconds = 99;
     timerFrames = 0;
     hitstop = 0;
@@ -173,6 +190,8 @@
       overlay.classList.add('hidden');
       if (dialogueMode === 'pre') {
         beginRoundIntro();
+      } else if (stageData.isFinale && p1.roundsWon >= (stageData.roundsToWin || 2)) {
+        startContinueCountdown();
       } else {
         showMatchResultOverlay(p1.roundsWon >= stageData.roundsToWin);
       }
@@ -199,12 +218,55 @@
     phase = 'intro';
     phaseFrames = 78;
     bannerText = `ROUND ${roundNum}`;
-    bannerSub = stageData.isPeaceStage ? 'PEACE-OFFERING BOUT!' : 'READY...';
+    bannerSub = stageData.isBoss
+      ? (stageData.bossTitle || 'BOSS ROUND!')
+      : stageData.isFinale
+        ? 'RAINY ROOFTOP FINALE'
+        : 'READY...';
     window.AudioSFX.roundStart();
+  }
+
+  function stopContinueCountdown() {
+    if (continueIntervalId) {
+      clearInterval(continueIntervalId);
+      continueIntervalId = null;
+    }
+  }
+
+  function startContinueCountdown() {
+    phase = 'continue';
+    stopContinueCountdown();
+    continueTimer = 9;
+    const countEl = document.getElementById('continue-countdown');
+    const overlay = document.getElementById('continue-overlay');
+    countEl.textContent = String(continueTimer);
+    overlay.classList.remove('hidden');
+    window.AudioSFX.cursor();
+
+    continueIntervalId = setInterval(() => {
+      continueTimer -= 1;
+      if (continueTimer < 0) continueTimer = 9;
+      countEl.textContent = String(continueTimer);
+      window.AudioSFX.slotTick();
+    }, 900);
+  }
+
+  function acceptContinueAndRevealGift() {
+    stopContinueCountdown();
+    document.getElementById('continue-overlay').classList.add('hidden');
+    window.AudioSFX.victory();
+
+    const gift = window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
+    document.getElementById('apology-heading').textContent = gift.heading;
+    document.getElementById('apology-letter-body').textContent = gift.letter;
+    document.getElementById('apology-gift-title').textContent = gift.giftTitle;
+    document.getElementById('apology-gift-desc').textContent = gift.giftDescription;
+    document.getElementById('apology-gift-overlay').classList.remove('hidden');
   }
 
   function stop() {
     running = false;
+    stopContinueCountdown();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -213,6 +275,8 @@
     Object.keys(touchDirs).forEach((k) => { touchDirs[k] = false; });
     document.getElementById('dialogue-overlay').classList.add('hidden');
     document.getElementById('match-result-overlay').classList.add('hidden');
+    document.getElementById('continue-overlay').classList.add('hidden');
+    document.getElementById('apology-gift-overlay').classList.add('hidden');
   }
 
   // ---- INPUT READING & MOTION BUFFER ----
@@ -297,6 +361,13 @@
       return;
     }
 
+    if (action === 'TAUNT') {
+      if (p1.y >= GROUND_Y - 2) {
+        startMove(p1, 'taunt');
+      }
+      return;
+    }
+
     const isPunch = action === 'LP' || action === 'MP' || action === 'HP';
     const isKick = action === 'LK' || action === 'MK' || action === 'HK';
 
@@ -350,6 +421,20 @@
         age: 0,
         maxAge: 52,
         big: true
+      });
+    } else if (moveName === 'taunt') {
+      fighter.loveMeter = Math.min(100, fighter.loveMeter + 6);
+      window.AudioSFX.cursor();
+      const pool = (stageData.isBoss && fighter.isAI && stageData.bossQuote)
+        ? [stageData.bossQuote]
+        : (window.STORY_CONFIG.CHARACTERS[fighter.id].taunts || ['"Don\'t question the lore!"']);
+      const line = pool[Math.floor(Math.random() * pool.length)];
+      tauntBubbles.push({
+        fighter,
+        text: line,
+        color: fighter.id === 'him' ? '#38E8FF' : '#FF4D79',
+        age: 0,
+        maxAge: 95
       });
     } else {
       window.AudioSFX.whiff();
@@ -405,6 +490,8 @@
     if (dist > 140) {
       if (Math.random() < aggr * 0.65) {
         startMove(ai, 'hadouken');
+      } else if (stageData.isBoss && Math.random() < 0.22) {
+        startMove(ai, 'taunt');
       } else if (Math.random() < 0.28 && ai.y >= GROUND_Y - 2) {
         ai.vy = ai.combat.jumpForce;
         ai.vx = ai.facing * ai.combat.walkSpeed * 1.1;
@@ -639,6 +726,18 @@
         age: 0,
         maxAge: 12
       });
+
+      // Stage 2: Drop collectible pixel keepsake on 2+ hit combos!
+      if (stageData.dropKeepsakes && !attacker.isAI && attacker.comboCount >= 2 && keepsakes.length < 4) {
+        const pool = stageData.keepsakesPool || ['BOBA CUP', 'POLAROID', 'TICKET'];
+        const label = pool[Math.floor(Math.random() * pool.length)];
+        keepsakes.push({
+          x: Math.max(64, Math.min(CANVAS_W - 64, defender.x + (Math.random() - 0.5) * 40)),
+          y: GROUND_Y,
+          label,
+          age: 0
+        });
+      }
     }
 
     if (defender.hp <= 0) {
@@ -686,21 +785,30 @@
 
   function triggerKO(winner, loser, timeUp = false) {
     phase = 'ko';
-    phaseFrames = 115;
+    phaseFrames = 118;
+    const isFinalWin = stageData.isFinale && winner === p1 && (winner.roundsWon + 1 >= (stageData.roundsToWin || 2));
+
     if (!timeUp) {
-      loser.state = 'ko';
+      loser.state = isFinalWin ? 'kneel_flowers' : 'ko';
       loser.hp = 0;
       shakeFrames = 18;
       window.AudioSFX.ko();
-      bannerText = stageData.isPeaceStage ? 'PEACE KO!' : 'K.O.!';
+      bannerText = isFinalWin ? 'SKIES CLEARED ♥' : 'K.O.!';
     } else {
+      if (isFinalWin) loser.state = 'kneel_flowers';
       bannerText = 'TIME OVER!';
       window.AudioSFX.ko();
     }
 
+    if (isFinalWin) {
+      skyClearing = true;
+    }
+
     winner.roundsWon += 1;
     winner.state = 'victory';
-    bannerSub = `${winner.name} WINS ROUND ${roundNum}!`;
+    bannerSub = isFinalWin
+      ? `${loser.name} DROPS TO ONE KNEE WITH FLOWERS...`
+      : `${winner.name} WINS ROUND ${roundNum}!`;
   }
 
   // ---- MAIN GAME LOOP ----
@@ -721,15 +829,46 @@
   function stepSimulation() {
     if (shakeFrames > 0) shakeFrames -= 1;
 
-    // Update sparks & floating texts
+    // Smoothly clear rainy rooftop sky into starry night on Stage 4 finale K.O.
+    if (skyClearing && skyClearProgress < 1) {
+      skyClearProgress = Math.min(1, skyClearProgress + 0.015);
+    }
+
+    // Update sparks, taunt bubbles & floating texts
     for (let i = sparks.length - 1; i >= 0; i--) {
       sparks[i].age += 1;
       if (sparks[i].age >= sparks[i].maxAge) sparks.splice(i, 1);
+    }
+    for (let i = tauntBubbles.length - 1; i >= 0; i--) {
+      tauntBubbles[i].age += 1;
+      if (tauntBubbles[i].age >= tauntBubbles[i].maxAge) tauntBubbles.splice(i, 1);
     }
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       floatingTexts[i].age += 1;
       floatingTexts[i].y -= 0.45;
       if (floatingTexts[i].age >= floatingTexts[i].maxAge) floatingTexts.splice(i, 1);
+    }
+
+    // Collectible keepsakes pickup check (Stage 2)
+    for (let i = keepsakes.length - 1; i >= 0; i--) {
+      const ks = keepsakes[i];
+      ks.age += 1;
+      if (p1 && Math.abs(p1.x - ks.x) < 34 && Math.abs(p1.y - ks.y) < 36) {
+        collectedKeepsakes += 1;
+        window.AudioSFX.slotWin();
+        window.FirebaseSync.addCoopXp(15);
+        floatingTexts.push({
+          x: ks.x,
+          y: ks.y - 36,
+          text: `+15 XP · ${ks.label}`,
+          color: '#FFD13B',
+          age: 0,
+          maxAge: 44
+        });
+        keepsakes.splice(i, 1);
+      } else if (ks.age > 420) {
+        keepsakes.splice(i, 1);
+      }
     }
 
     if (phase === 'intro') {
@@ -846,7 +985,10 @@
     }
 
     const camOffset = ((p1.x + p2.x) * 0.5 - CANVAS_W * 0.5) * 0.45;
-    window.StageRenderer.drawStage(ctx, stageData.theme, camOffset, tick, CANVAS_W, CANVAS_H);
+    window.StageRenderer.drawStage(ctx, stageData.theme, camOffset, tick, CANVAS_W, CANVAS_H, { skyClearProgress });
+
+    // Draw collectible keepsakes on ground (Stage 2)
+    keepsakes.forEach((ks) => window.PixelSprites.drawKeepsake(ctx, ks, tick));
 
     // Draw fighters (attacker on top)
     if (MOVE_DATA[p1.state]) {
@@ -860,6 +1002,11 @@
     // Draw projectiles & sparks
     projectiles.forEach((pr) => window.PixelSprites.drawProjectile(ctx, pr, tick));
     sparks.forEach((sp) => window.PixelSprites.drawSpark(ctx, sp));
+
+    // Draw taunt speech bubbles
+    tauntBubbles.forEach((tb) => {
+      window.PixelSprites.drawSpeechBubble(ctx, tb.fighter.x, tb.fighter.y - 108, tb.text, tb.color);
+    });
 
     // Floating move callouts
     floatingTexts.forEach((ft) => {
@@ -887,33 +1034,41 @@
     const barY = 20;
 
     // Timer Box
-    ctx.fillStyle = '#090d22';
+    ctx.fillStyle = '#12101E';
     ctx.fillRect(CANVAS_W / 2 - 24, 14, 48, 28);
-    ctx.strokeStyle = '#ffd43b';
+    ctx.strokeStyle = '#FFD13B';
     ctx.lineWidth = 2;
     ctx.strokeRect(CANVAS_W / 2 - 24, 14, 48, 28);
-    ctx.fillStyle = timerSeconds <= 15 ? '#ff4d4d' : '#ffe600';
+    ctx.fillStyle = timerSeconds <= 15 ? '#E62E45' : '#FFD13B';
     ctx.font = '14px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(String(timerSeconds).padStart(2, '0'), CANVAS_W / 2, 35);
 
-    // P1 Bar (drains from left toward center, i.e., anchored toward center!)
+    // P1 Bar & P2 Bar
     drawHealthBar(leftX, barY, barW, barH, p1.hp, p1.trailHp, true);
-    // P2 Bar
     drawHealthBar(rightX, barY, barW, barH, p2.hp, p2.trailHp, false);
 
-    // Fighter Names & Round Win Hearts
+    // Fighter Names & Round Win Stars
     ctx.font = '9px "Press Start 2P", monospace';
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#FFF6E5';
     ctx.textAlign = 'left';
     ctx.fillText(`P1 ${p1.name}`, leftX, 50);
     ctx.textAlign = 'right';
-    ctx.fillText(`${p2.name} CPU`, rightX + barW, 50);
+    const rightLabel = stageData.isBoss ? `BOSS · ${p2.name}` : `${p2.name} CPU`;
+    ctx.fillText(rightLabel, rightX + barW, 50);
+
+    // Stage 2 Keepsake Counter
+    if (stageData.dropKeepsakes) {
+      ctx.font = '7px "Press Start 2P", monospace';
+      ctx.fillStyle = '#FFD13B';
+      ctx.textAlign = 'center';
+      ctx.fillText(`KEEPSAKES: ${collectedKeepsakes}`, CANVAS_W / 2, 54);
+    }
 
     // Round Win Stars
     for (let i = 0; i < (stageData.roundsToWin || 2); i++) {
-      drawWinBadge(leftX + 95 + i * 16, 42, i < p1.roundsWon, '#00e5ff');
-      drawWinBadge(rightX + barW - 108 - i * 16, 42, i < p2.roundsWon, '#ff4d8d');
+      drawWinBadge(leftX + 95 + i * 16, 42, i < p1.roundsWon, '#38E8FF');
+      drawWinBadge(rightX + barW - 108 - i * 16, 42, i < p2.roundsWon, '#FF4D79');
     }
 
     // Combo Counter!
@@ -963,58 +1118,59 @@
   }
 
   function drawHealthBar(x, y, w, h, hp, trailHp, alignRightToCenter) {
-    ctx.fillStyle = '#220710';
+    ctx.fillStyle = '#12101E';
     ctx.fillRect(x, y, w, h);
 
     const trailW = Math.round((trailHp / 100) * w);
     const hpW = Math.round((hp / 100) * w);
 
-    // Red trailing damage bar
-    ctx.fillStyle = '#e6002e';
+    // Red trailing damage bar (#E62E45)
+    ctx.fillStyle = '#E62E45';
     if (alignRightToCenter) {
       ctx.fillRect(x + (w - trailW), y, trailW, h);
     } else {
       ctx.fillRect(x, y, trailW, h);
     }
 
-    // Yellow active health bar
-    ctx.fillStyle = hp <= 25 && Math.floor(tick / 6) % 2 === 0 ? '#ff9f1c' : '#ffe600';
+    // Yellow active health bar (#FFD13B)
+    ctx.fillStyle = hp <= 25 && Math.floor(tick / 6) % 2 === 0 ? '#FF4D79' : '#FFD13B';
     if (alignRightToCenter) {
       ctx.fillRect(x + (w - hpW), y, hpW, h);
     } else {
       ctx.fillRect(x, y, hpW, h);
     }
 
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = '#FFF6E5';
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, h);
   }
 
   function drawWinBadge(x, y, won, color) {
-    ctx.fillStyle = won ? color : '#1d2448';
+    ctx.fillStyle = won ? color : '#12101E';
     ctx.fillRect(x, y, 10, 10);
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = '#FFF6E5';
     ctx.lineWidth = 1;
     ctx.strokeRect(x, y, 10, 10);
   }
 
   function drawLoveMeter(x, y, w, val, isPlayer, label) {
-    ctx.fillStyle = '#0a0e24';
+    ctx.fillStyle = '#12101E';
     ctx.fillRect(x, y, w, 12);
 
     const fillW = Math.round((Math.min(100, val) / 100) * w);
     const isMax = val >= 100;
+    // Cyan LOVE METER (#38E8FF) flashes gold/pink at 100%!
     ctx.fillStyle = isMax
-      ? (Math.floor(tick / 5) % 2 === 0 ? '#ff4d8d' : '#ffe600')
-      : '#ff4d8d';
+      ? (Math.floor(tick / 5) % 2 === 0 ? '#38E8FF' : '#FFD13B')
+      : '#38E8FF';
     ctx.fillRect(x, y, fillW, 12);
 
-    ctx.strokeStyle = isMax ? '#ffe600' : '#4e66bd';
+    ctx.strokeStyle = isMax ? '#FFD13B' : '#38E8FF';
     ctx.lineWidth = 2;
     ctx.strokeRect(x, y, w, 12);
 
     ctx.font = '7px "Press Start 2P", monospace';
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#FFF6E5';
     ctx.textAlign = isPlayer ? 'left' : 'right';
     const text = isMax && isPlayer ? 'LOVE MAX! [Q / SUPER]' : `${label} ${Math.floor(val)}%`;
     ctx.fillText(text, isPlayer ? x : x + w, y - 4);
@@ -1035,6 +1191,13 @@
         return;
       }
 
+      if (phase === 'continue') {
+        if (ev.code === 'Enter' || ev.code === 'Space') {
+          acceptContinueAndRevealGift();
+        }
+        return;
+      }
+
       if (ev.repeat) return;
       keysDown.add(ev.code);
 
@@ -1045,6 +1208,7 @@
         KeyJ: 'LK',
         KeyK: 'MK',
         KeyL: 'HK',
+        KeyT: 'TAUNT',
         KeyQ: 'SUPER',
         Space: 'SUPER'
       };
@@ -1118,6 +1282,27 @@
       superBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         triggerPlayerAttack('SUPER');
+      });
+    }
+
+    const tauntBtn = document.getElementById('touch-taunt');
+    if (tauntBtn) {
+      tauntBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerPlayerAttack('TAUNT');
+      });
+    }
+
+    const acceptContBtn = document.getElementById('btn-accept-continue');
+    if (acceptContBtn) {
+      acceptContBtn.addEventListener('click', acceptContinueAndRevealGift);
+    }
+
+    const giftDoneBtn = document.getElementById('btn-gift-close');
+    if (giftDoneBtn) {
+      giftDoneBtn.addEventListener('click', () => {
+        document.getElementById('apology-gift-overlay').classList.add('hidden');
+        showMatchResultOverlay(true);
       });
     }
 

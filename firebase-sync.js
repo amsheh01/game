@@ -140,7 +140,8 @@
       localStorage.setItem(KEYS.coopMeta, JSON.stringify({
         streakCount: 1,
         lastActiveDay: todayKey,
-        secretUnlocked: false
+        secretUnlocked: false,
+        bonusXp: 0
       }));
     }
   }
@@ -356,8 +357,26 @@
           switchToLocalFallback(err);
         }
       }
-      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false };
+      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
       writeLocal('coopMeta', { ...cur, secretUnlocked: true });
+    },
+
+    async addCoopXp(amount = 25) {
+      const delta = Math.max(0, Number(amount) || 0);
+      if (!delta) return;
+      if (isLiveFirebase && db) {
+        try {
+          const ref = db.collection(`${ROOM_PREFIX}_coop_meta`).doc('shared');
+          const snap = await ref.get();
+          const cur = snap.exists ? snap.data() : { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
+          await ref.set({ ...cur, bonusXp: (cur.bonusXp || 0) + delta }, { merge: true });
+          return;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
+      writeLocal('coopMeta', { ...cur, bonusXp: (cur.bonusXp || 0) + delta });
     },
 
     async postDailyUpdate({ player, mood, text }) {

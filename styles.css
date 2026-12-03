@@ -1998,6 +1998,19 @@ input, textarea, select {
   box-shadow: 0 0 22px rgba(255, 77, 121, 0.4);
 }
 
+.apology-letter-text {
+  font-size: 22px;
+  line-height: 1.22;
+  color: var(--text-main);
+  text-align: left;
+  background: #12101E;
+  border: 2px solid var(--accent-pink);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  max-height: 130px;
+  overflow-y: auto;
+}
+
 /* Responsive Tweaks */
 @media (max-width: 760px) {
   .protagonist-grid,

@@ -379,9 +379,9 @@
       return;
     }
 
-    const isCrouch = st === 'crouch' || st === 'crouchKick';
+    const isCrouch = st === 'crouch' || st === 'crouchKick' || st === 'kneel_flowers';
     const bodyDrop = isCrouch ? 6 : 0;
-    const leanX = st === 'hit' ? -2 : (st === 'hadouken' || st === 'HP' || st === 'MP') ? 2 : 0;
+    const leanX = st === 'hit' ? -2 : (st === 'hadouken' || st === 'HP' || st === 'MP' || st === 'kneel_flowers') ? 2 : 0;
 
     // ---- LEGS ----
     if (st === 'LK' || st === 'MK' || st === 'HK' || st === 'crouchKick') {
@@ -486,6 +486,26 @@
       px(1 + leanX, ty, 4, 8, OUTLINE);
       px(2 + leanX, ty + 1, 2, 6, p.skin);
       px(1 + leanX, ty, 4, 2, p.gloves);
+    } else if (st === 'kneel_flowers') {
+      // One knee down, holding out pixel flower bouquet!
+      px(3 + leanX, ty + 2, 7, 3, p.skin);
+      // Stems & green leaves
+      px(9 + leanX, ty - 2, 2, 7, '#38e57c');
+      px(11 + leanX, ty - 1, 2, 5, '#38e57c');
+      // Colorful pixel blossoms (#FF4D79, #FFD13B, #FFF6E5)
+      px(8 + leanX, ty - 5, 4, 4, '#FF4D79');
+      px(11 + leanX, ty - 4, 4, 4, '#FFD13B');
+      px(9 + leanX, ty - 7, 3, 3, '#FFF6E5');
+      // Floating heart
+      const bob = Math.sin(tick * 0.14) * 2;
+      px(-1, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
+      px(2, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
+      px(-1, hy - 6 + bob * 0.25, 5, 2, '#FF4D79');
+    } else if (st === 'taunt') {
+      // Confident beckon / raised fist taunt
+      px(3 + leanX, ty - 4, 3, 6, p.skin);
+      px(2 + leanX, ty - 6, 4, 3, p.gloves);
+      px(-5 + leanX, ty + 2, 3, 4, p.gloves);
     } else if (st === 'victory') {
       // Raised celebratory fist / peace sign!
       px(2 + leanX, ty - 8, 3, 9, p.skin);
@@ -753,6 +773,39 @@
     ctx.restore();
   }
 
+  // ---- 8. COLLECTIBLE PIXEL KEEPSAKES (STAGE 2 COMBO DROPS) ----
+  function drawKeepsake(ctx, item, tick) {
+    ctx.save();
+    const bob = Math.round(Math.sin(tick * 0.16) * 3);
+    ctx.translate(Math.round(item.x), Math.round(item.y + bob));
+
+    // Glowing gold pedestal aura
+    ctx.fillStyle = 'rgba(255, 209, 59, 0.25)';
+    ctx.fillRect(-14, -22, 28, 24);
+
+    // Pixel keepsake icon box
+    ctx.fillStyle = '#12101E';
+    ctx.fillRect(-10, -20, 20, 20);
+    ctx.strokeStyle = '#FFD13B';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-10, -20, 20, 20);
+
+    // Mini pixel art heart / gift inside
+    ctx.fillStyle = '#FF4D79';
+    ctx.fillRect(-5, -15, 4, 4);
+    ctx.fillRect(1, -15, 4, 4);
+    ctx.fillRect(-5, -11, 10, 4);
+    ctx.fillRect(-3, -7, 6, 2);
+    ctx.fillStyle = '#38E8FF';
+    ctx.fillRect(-2, -14, 2, 2);
+
+    ctx.fillStyle = '#FFF6E5';
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(item.label, 0, -24);
+    ctx.restore();
+  }
+
   window.PixelSprites = {
     drawMoodIcon,
     drawMenuIcon,
@@ -761,6 +814,7 @@
     drawProjectile,
     drawSpark,
     drawTopDownCharacter,
-    drawSpeechBubble
+    drawSpeechBubble,
+    drawKeepsake
   };
 })();
