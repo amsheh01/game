@@ -217,6 +217,8 @@
   function initOpeningPrologue() {
     const cfg = window.STORY_CONFIG.OPENING_PROLOGUE;
     if (cfg) {
+      const sealEl = document.getElementById('prologue-seal');
+      if (sealEl && cfg.seal) sealEl.textContent = cfg.seal;
       document.getElementById('prologue-title').textContent = cfg.title;
       document.getElementById('prologue-body').textContent = cfg.body;
       document.getElementById('btn-enter-world').textContent = cfg.buttonText;
@@ -311,9 +313,9 @@
   // ---- CHARACTER SELECT & VS SCREEN ----
   function initCharacterSelect() {
     const cfg = window.STORY_CONFIG;
-    document.getElementById('pick-him-name').textContent = `${cfg.CHARACTERS.him.label} (${cfg.CHARACTERS.him.displayName})`;
+    document.getElementById('pick-him-name').textContent = cfg.CHARACTERS.him.label;
     document.getElementById('pick-him-title').textContent = cfg.CHARACTERS.him.title;
-    document.getElementById('pick-her-name').textContent = `${cfg.CHARACTERS.her.label} (${cfg.CHARACTERS.her.displayName})`;
+    document.getElementById('pick-her-name').textContent = cfg.CHARACTERS.her.label;
     document.getElementById('pick-her-title').textContent = cfg.CHARACTERS.her.title;
 
     document.querySelectorAll('.fighter-pick-card').forEach((card) => {
@@ -392,7 +394,7 @@
 
   function updateCharacterDossier() {
     const ch = window.STORY_CONFIG.CHARACTERS[chosenFighter];
-    document.getElementById('dossier-name').textContent = `${ch.label} — ${ch.displayName}`;
+    document.getElementById('dossier-name').textContent = ch.label;
     document.getElementById('dossier-style').textContent = ch.style;
     document.getElementById('dossier-bio').textContent = ch.bio;
     document.getElementById('dossier-hadouken').textContent = ch.hadoukenName;
@@ -459,8 +461,8 @@
 
     document.getElementById('vs-stage-num').textContent = `STAGE ${st.number}`;
     document.getElementById('vs-stage-name').textContent = `${st.title} (${st.location})`;
-    document.getElementById('vs-name-left').textContent = `${leftCfg.label} · ${leftCfg.displayName}`;
-    document.getElementById('vs-name-right').textContent = `${rightCfg.label} · ${rightCfg.displayName}`;
+    document.getElementById('vs-name-left').textContent = leftCfg.label;
+    document.getElementById('vs-name-right').textContent = rightCfg.label;
     document.getElementById('vs-opponent-tag').textContent = st.isPeaceStage ? 'PEACE PARTNER' : 'CPU RIVAL';
     document.getElementById('vs-quote-text').textContent = st.vsQuote[chosenFighter] || '';
 

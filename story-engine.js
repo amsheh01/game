@@ -187,13 +187,13 @@
     if (line.speaker === 'her-thought') {
       box.classList.add('inner-monologue');
       window.PixelSprites.drawPortrait(portrait, 'her');
-      speakerEl.textContent = `HER INNER MONOLOGUE · ${window.STORY_CONFIG.CHARACTERS.her.displayName}`;
+      speakerEl.textContent = `KIDDO'S INNER MONOLOGUE`;
       if (playerId === 'her') player.expr = line.expr || 'blush';
       else partner.expr = line.expr || 'blush';
     } else if (line.speaker === 'him' || line.speaker === 'her') {
       const cfg = window.STORY_CONFIG.CHARACTERS[line.speaker];
       window.PixelSprites.drawPortrait(portrait, line.speaker);
-      speakerEl.textContent = `${cfg.label} (${cfg.displayName}) · ${cfg.role}`;
+      speakerEl.textContent = `${cfg.label} · ${cfg.role}`;
     } else if (line.speaker === 'npc') {
       const ctxP = portrait.getContext('2d');
       ctxP.fillStyle = '#12101E';
@@ -293,7 +293,7 @@
           cinemaDiscussed = true;
           mode = 'explore';
           document.getElementById('story-objective-text').textContent =
-            'Walk RIGHT to the Night Bus / Home stop for HER inner monologue!';
+            'Walk RIGHT to the Night Bus / Home stop for Kiddo\'s inner monologue!';
         });
         return;
       }

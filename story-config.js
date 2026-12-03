@@ -8,6 +8,7 @@
 window.STORY_CONFIG = {
   // 0A. OPENING APOLOGY PROLOGUE (First screen on load — Edit anytime!)
   OPENING_PROLOGUE: {
+    seal: '♥ FROM YOUR KIDDO ♥',
     title: 'FOR YOU — BEFORE WE PLAY',
     body:
       "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I created this little world as a way to show you all the other sides of my love for you—from where we started, to every day ahead.",
@@ -22,12 +23,12 @@ window.STORY_CONFIG = {
   ANNIVERSARY_LABEL: '9/11 ANNIVERSARY',
   COUPLE_TAGLINE: 'STARTED 7/11 · CELEBRATED 9/11 · CO-OP FOREVER',
 
-  // 1. FIGHTERS ("HIM" & "HER") — Customize names, colors, stats & taunts!
+  // 1. FIGHTERS ("BOODY" & "KIDDO") — Customize names, colors, stats & taunts!
   CHARACTERS: {
     him: {
       id: 'him',
-      label: 'HIM',
-      displayName: 'KAI',
+      label: 'BOODY',
+      displayName: 'BOODY',
       title: 'THE VIKING PROTECTOR',
       style: 'SHOTOKAN HUG-STYLE',
       bio: 'Swears he remembers every date accurately—yet somehow ended up with a 7/11 start and a 9/11 anniversary. Loyal, goofy, rocking the black high-collar fleece & blue wristband.',
@@ -75,8 +76,8 @@ window.STORY_CONFIG = {
     },
     her: {
       id: 'her',
-      label: 'HER',
-      displayName: 'ARIA',
+      label: 'KIDDO',
+      displayName: 'KIDDO',
       title: 'THE SPARK STRIKER',
       style: 'ICED-COFFEE ACROBATICS',
       bio: 'Lightning-fast combos, sharpest memory in the arena, and never without her iced drink. Never lets him live down the 7/11 lore.',
@@ -305,18 +306,18 @@ window.STORY_CONFIG = {
         stageLabel: 'FINALE TROPHY',
         title: 'THE PEACE OFFERING',
         dateTag: 'STAGE 4 · CO-OP FOR LIFE',
-        description: 'HER peace offering to HIM: pixel flowers, iced coffee, a starry sky after the rain, and a promise to always protect each other\'s happiness.',
+        description: 'Kiddo\'s peace offering to Boody: pixel flowers, iced coffee, a starry sky after the rain, and a promise to always protect each other\'s happiness.',
         quote: '"PLAYER 1 & PLAYER 2: CO-OP FOR LIFE"'
       }
     }
   ],
 
-  // 3. FINALE "CONTINUE? 9... 8..." APOLOGY LETTER & GIFT (HER -> HIM, Edit anytime!)
+  // 3. FINALE "CONTINUE? 9... 8..." APOLOGY LETTER & GIFT (KIDDO -> BOODY, Edit anytime!)
   APOLOGY_LETTER_AND_GIFT: {
-    heading: 'FOR YOU — A PEACE OFFERING FROM ME',
+    heading: 'FOR BOODY — FROM YOUR KIDDO',
     letter:
       "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story—from the 7/11 & 9/11 lore, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
-    giftTitle: '★ HER GIFT TO HIM · REDEEMABLE ANYTIME ★',
+    giftTitle: '★ KIDDO\'S GIFT TO BOODY · REDEEMABLE ANYTIME ★',
     giftDescription:
       '1x Coffee & Date Night on me + your favorite meal + unlimited patience and hugs ♥',
     finaleBanner: 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE'
@@ -350,8 +351,8 @@ window.STORY_CONFIG = {
       trophyId: 'act-mem-1',
       trophyTitle: 'CAMPUS BEGINNINGS',
       objective: {
-        him: 'Walk around campus, check the Team Board, and talk to HER near the quad.',
-        her: 'Explore the university campus and walk over to HIM, the Team President.'
+        him: 'Walk around campus, check the Team Board, and talk to Kiddo near the quad.',
+        her: 'Explore the university campus and walk over to Boody, the Team President.'
       },
       introBanner: {
         him: 'University Campus — End of First Year. You are the Team President wrapping up club duties.',
@@ -366,12 +367,12 @@ window.STORY_CONFIG = {
           radius: 44,
           dialogue: {
             him: [
-              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — HIM (KAI) · TEAM MEMBER — HER (ARIA).' },
-              { speaker: 'him', expr: 'normal', text: 'Being Team President kept me busy all year—but she always brought the brightest spark to every meeting.' }
+              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — BOODY · TEAM MEMBER — KIDDO.' },
+              { speaker: 'him', expr: 'normal', text: 'Being Team President kept me busy all year—but Kiddo always brought the brightest spark to every meeting.' }
             ],
             her: [
-              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — HIM (KAI) · TEAM MEMBER — HER (ARIA).' },
-              { speaker: 'her', expr: 'happy', text: 'He led the whole team with so much calm and care. Best Team President we could have asked for.' }
+              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — BOODY · TEAM MEMBER — KIDDO.' },
+              { speaker: 'her', expr: 'happy', text: 'Boody led the whole team with so much calm and care. Best Team President we could have asked for.' }
             ]
           }
         },
@@ -456,7 +457,7 @@ window.STORY_CONFIG = {
         cutsceneType: 'hi_bestie_montage',
         dialoguePre: {
           him: [
-            { speaker: 'narrator', text: 'DING! NEW TEXT MESSAGE FROM HER...' },
+            { speaker: 'narrator', text: 'DING! NEW TEXT MESSAGE FROM KIDDO...' },
             { speaker: 'her', expr: 'texting', bubble: 'Hi bestie', text: '"Hi bestie"' },
             { speaker: 'him', expr: 'confused', bubble: 'What do you mean bestie?', text: '"What do you mean bestie?"' },
             { speaker: 'him', expr: 'confused', text: 'Wait... since when are we "bestie"?! Why is my brain short-circuiting over two words?!' },
@@ -554,15 +555,15 @@ window.STORY_CONFIG = {
         dialogue: {
           him: [
             { speaker: 'narrator', text: 'LATER THAT NIGHT — ON THE BUS & STARING AT THE CEILING IN BED (NOV 7, 2024).' },
-            { speaker: 'her-thought', expr: 'blush', text: '[HER INNER MONOLOGUE]: "Sitting by the bus window watching the streetlights blur... why am I still smiling about tonight?"' },
-            { speaker: 'her-thought', expr: 'blush', text: '[HER INNER MONOLOGUE]: "I\'ve fallen for him—way deeper than just being friends. From Team President, to \'Hi bestie\', to tonight..."' },
-            { speaker: 'her-thought', expr: 'determined', text: '[HER INNER MONOLOGUE]: "I refuse to lose him. Not ever."' }
+            { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "Sitting by the bus window watching the streetlights blur... why am I still smiling about tonight?"' },
+            { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'ve fallen for Boody—way deeper than just being friends. From Team President, to \'Hi bestie\', to tonight..."' },
+            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "I refuse to lose him. Not ever."' }
           ],
           her: [
             { speaker: 'narrator', text: 'ON THE NIGHT BUS & LYING AWAKE IN BED — NOVEMBER 7, 2024.' },
-            { speaker: 'her-thought', expr: 'blush', text: '[INNER MONOLOGUE]: "Watching the city lights pass from the bus window, my heart won\'t calm down after tonight..."' },
-            { speaker: 'her-thought', expr: 'blush', text: '[INNER MONOLOGUE]: "I\'m wide awake in bed realizing the truth: I have deep, undeniable feelings for him."' },
-            { speaker: 'her-thought', expr: 'determined', text: '[INNER MONOLOGUE]: "Whatever it takes—I refuse to lose him."' }
+            { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "Watching the city lights pass from the bus window, my heart won\'t calm down after tonight..."' },
+            { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'m wide awake in bed realizing the truth: I have deep, undeniable feelings for Boody."' },
+            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "Whatever it takes—I refuse to lose him."' }
           ]
         }
       }
@@ -577,7 +578,7 @@ window.STORY_CONFIG = {
       trophyId: 'act-mem-4',
       trophyTitle: 'THE CONFESSION & GIFT',
       objective: {
-        him: 'Walk to the glowing ♥ Phone Call spot on the overlook to hear HER confession!',
+        him: 'Walk to the glowing ♥ Phone Call spot on the overlook to hear Kiddo\'s confession!',
         her: 'Walk to the glowing ♥ Phone Call spot to finally tell him everything over call.'
       },
       introBanner: {
@@ -610,18 +611,18 @@ window.STORY_CONFIG = {
         isFinale: true,
         dialogue: {
           him: [
-            { speaker: 'narrator', text: 'ON THE CALL — HER VOICE IS SHAKING THROUGH TEARS...' },
-            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Through tears) "I\'m sorry I\'m crying on the phone right now... I\'ve been so scared to lose you since Venom night."' },
+            { speaker: 'narrator', text: 'ON THE CALL — KIDDO\'S VOICE IS SHAKING THROUGH TEARS...' },
+            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Through tears) "Boody, I\'m sorry I\'m crying on the phone right now... I\'ve been so scared to lose you since Venom night."' },
             { speaker: 'her', expr: 'crying', text: '"I\'m deeply in love with you. From the moment I sent \'Hi bestie\', I just wanted to be close to you forever."' },
-            { speaker: 'him', expr: 'blush', text: '"Hey—don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
-            { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you—pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
+            { speaker: 'him', expr: 'blush', text: '"Hey Kiddo—don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
+            { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you, Boody—pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
             { speaker: 'narrator', text: '★ PLAYER 1 & PLAYER 2: CO-OP FOR LIFE ★' }
           ],
           her: [
             { speaker: 'narrator', text: 'ON THE CALL — TEARS FALLING AS YOU FINALLY SPEAK YOUR HEART...' },
-            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "I\'m sorry for calling like this—I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
-            { speaker: 'him', expr: 'blush', text: '"Breathe, dummy—I\'m right here and I\'m not going anywhere. I love you too, so much."' },
-            { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16-bit world—plus flowers and iced coffee—is my gift to you. Always yours ♥"' },
+            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "Boody, I\'m sorry for calling like this—I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
+            { speaker: 'him', expr: 'blush', text: '"Breathe, Kiddo—I\'m right here and I\'m not going anywhere. I love you too, so much."' },
+            { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16-bit world—plus flowers and iced coffee—is my gift to you. From your Kiddo ♥"' },
             { speaker: 'narrator', text: '★ PLAYER 1 & PLAYER 2: CO-OP FOR LIFE ★' }
           ]
         }

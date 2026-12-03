@@ -201,8 +201,7 @@
     const speakerCfg = window.STORY_CONFIG.CHARACTERS[item.speaker];
     const portraitCanvas = document.getElementById('dialogue-portrait');
     window.PixelSprites.drawPortrait(portraitCanvas, item.speaker);
-    document.getElementById('dialogue-speaker').textContent =
-      `${speakerCfg.label} (${speakerCfg.displayName})`;
+    document.getElementById('dialogue-speaker').textContent = speakerCfg.label;
     document.getElementById('dialogue-text').textContent = item.text;
     overlay.classList.remove('hidden');
   }
@@ -810,7 +809,7 @@
       const himFighter = p1.id === 'him' ? p1 : p2;
       herFighter.state = 'offer_peace_gift';
       himFighter.state = 'victory';
-      bannerSub = 'HER PEACE OFFERING: FLOWERS & ICED COFFEE!';
+      bannerSub = 'KIDDO\'S PEACE OFFERING: FLOWERS & ICED COFFEE!';
     } else {
       bannerSub = `${winner.name} WINS ROUND ${roundNum}!`;
     }

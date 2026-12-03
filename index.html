@@ -48,8 +48,8 @@
       <div class="cabinet-bar-right">
         <div class="player-switch" title="Choose who is posting in Hub modes">
           <span class="switch-label">ACTIVE:</span>
-          <button id="btn-identity-him" class="id-pill active" data-player="him">P1 HIM</button>
-          <button id="btn-identity-her" class="id-pill" data-player="her">P2 HER</button>
+          <button id="btn-identity-him" class="id-pill active" data-player="him">P1 BOODY</button>
+          <button id="btn-identity-her" class="id-pill" data-player="her">P2 KIDDO</button>
         </div>
         <button id="btn-install-pwa" class="pixel-btn pixel-btn-sm pixel-btn-gold hidden" title="Install App">
           📲 INSTALL
@@ -71,7 +71,7 @@
       <section id="screen-prologue" class="game-screen active">
         <div class="prologue-wrap">
           <article class="prologue-card">
-            <div class="prologue-seal">♥ A NOTE FROM HER TO HIM ♥</div>
+            <div id="prologue-seal" class="prologue-seal">♥ FROM YOUR KIDDO ♥</div>
             <h1 id="prologue-title" class="prologue-title">FOR YOU — BEFORE WE PLAY</h1>
             <p id="prologue-body" class="prologue-body"></p>
             <div class="prologue-actions">
@@ -206,7 +206,7 @@
             </div>
             <div class="mode-info">
               <h2>SEND A MESSAGE</h2>
-              <p>Live two-way 16-bit Love Inbox tagged with HIM or HER &amp; timestamps.</p>
+              <p>Live two-way 16-bit Love Inbox tagged with BOODY or KIDDO &amp; timestamps.</p>
             </div>
             <span class="mode-arrow">►</span>
           </button>
@@ -301,7 +301,7 @@
       <section id="screen-select" class="game-screen">
         <div class="screen-banner">
           <h2>PLAYER SELECT — STORYLINE ARCADE</h2>
-          <p class="banner-sub">PLAY AS HIM OR HER · CHOOSE STARTING STAGE</p>
+          <p class="banner-sub">PLAY AS BOODY OR KIDDO · CHOOSE STARTING STAGE</p>
         </div>
 
         <div class="select-layout">
@@ -312,7 +312,7 @@
                 <canvas id="select-portrait-her" class="select-portrait-canvas" width="80" height="80"></canvas>
                 <canvas id="preview-her" width="120" height="128"></canvas>
               </div>
-              <div class="fighter-pick-name" id="pick-her-name">HER</div>
+              <div class="fighter-pick-name" id="pick-her-name">KIDDO</div>
               <div class="fighter-pick-title" id="pick-her-title">THE SPARK STRIKER</div>
             </button>
 
@@ -330,7 +330,7 @@
                 <canvas id="preview-him" width="120" height="128"></canvas>
                 <canvas id="select-portrait-him" class="select-portrait-canvas" width="80" height="80"></canvas>
               </div>
-              <div class="fighter-pick-name" id="pick-him-name">HIM</div>
+              <div class="fighter-pick-name" id="pick-him-name">BOODY</div>
               <div class="fighter-pick-title" id="pick-him-title">THE VIKING PROTECTOR</div>
             </button>
           </div>
@@ -338,7 +338,7 @@
           <div class="fighter-dossier pixel-panel">
             <div class="dossier-left">
               <div class="dossier-header">
-                <span id="dossier-name" class="dossier-name">HIM</span>
+                <span id="dossier-name" class="dossier-name">BOODY</span>
                 <span id="dossier-style" class="dossier-style">BALANCED / HEART HADOUKEN</span>
               </div>
               <p id="dossier-bio" class="dossier-bio"></p>
@@ -366,7 +366,7 @@
         <div class="vs-fighters-row">
           <div class="vs-side vs-left">
             <canvas id="vs-portrait-left" width="160" height="160"></canvas>
-            <div id="vs-name-left" class="vs-fighter-name">HIM</div>
+            <div id="vs-name-left" class="vs-fighter-name">BOODY</div>
             <div class="vs-role-tag">YOU</div>
           </div>
           <div class="vs-bolt-center">
@@ -374,7 +374,7 @@
           </div>
           <div class="vs-side vs-right">
             <canvas id="vs-portrait-right" width="160" height="160"></canvas>
-            <div id="vs-name-right" class="vs-fighter-name">HER</div>
+            <div id="vs-name-right" class="vs-fighter-name">KIDDO</div>
             <div id="vs-opponent-tag" class="vs-role-tag">RIVAL</div>
           </div>
         </div>
@@ -407,7 +407,7 @@
             <div class="dialogue-box pixel-panel">
               <canvas id="dialogue-portrait" width="72" height="72"></canvas>
               <div class="dialogue-content">
-                <div id="dialogue-speaker" class="dialogue-speaker">HIM</div>
+                <div id="dialogue-speaker" class="dialogue-speaker">BOODY</div>
                 <p id="dialogue-text" class="dialogue-text"></p>
                 <div class="dialogue-hint">
                   <button id="btn-dialogue-next" class="pixel-btn pixel-btn-sm pixel-btn-gold">
@@ -425,7 +425,7 @@
               <h3 class="result-title">CONTINUE? <span id="continue-countdown" style="color:#38E8FF;">9</span>...</h3>
               <p style="font-size:23px;margin-bottom:12px;">The rain cleared into a starry sky. Pixel flowers &amp; iced coffee in hand...</p>
               <button id="btn-accept-continue" class="pixel-btn pixel-btn-fire pixel-btn-lg">
-                ♥ ACCEPT CONTINUE &amp; OPEN HER GIFT
+                ♥ ACCEPT CONTINUE &amp; OPEN KIDDO'S GIFT
               </button>
             </div>
           </div>
@@ -433,8 +433,8 @@
           <!-- Heartfelt Apology Letter & Gift Reveal -->
           <div id="apology-gift-overlay" class="match-result-overlay hidden">
             <div class="result-card pixel-panel" style="max-width:600px;">
-              <div class="result-badge">HER PEACE OFFERING ♥</div>
-              <h3 id="apology-heading" class="result-title">FOR YOU — A PEACE OFFERING FROM ME</h3>
+              <div class="result-badge">KIDDO'S PEACE OFFERING ♥</div>
+              <h3 id="apology-heading" class="result-title">FOR YOU, BOODY — A PEACE OFFERING FROM KIDDO</h3>
               <p id="apology-letter-body" class="apology-letter-text"></p>
               <div class="memory-card-mini" style="border-color:#FFD13B;">
                 <div id="apology-gift-title" style="font-family:'Press Start 2P',monospace;font-size:9px;color:#FFD13B;margin-bottom:6px;"></div>
@@ -547,7 +547,7 @@
             <div class="status-card-head">
               <canvas id="daily-portrait-him" width="64" height="64"></canvas>
               <div>
-                <div class="status-who">PLAYER 1 · <span id="daily-name-him">HIM</span></div>
+                <div class="status-who">PLAYER 1 · <span id="daily-name-him">BOODY</span></div>
                 <div class="status-mood-row" id="daily-mood-him"></div>
               </div>
             </div>
@@ -559,7 +559,7 @@
             <div class="status-card-head">
               <canvas id="daily-portrait-her" width="64" height="64"></canvas>
               <div>
-                <div class="status-who">PLAYER 2 · <span id="daily-name-her">HER</span></div>
+                <div class="status-who">PLAYER 2 · <span id="daily-name-her">KIDDO</span></div>
                 <div class="status-mood-row" id="daily-mood-her"></div>
               </div>
             </div>
@@ -570,7 +570,7 @@
 
         <form id="daily-form" class="pixel-panel hub-form">
           <div class="form-row-head">
-            <span class="form-title">POST YOUR DAILY STATUS AS <strong id="daily-posting-as">P1 HIM</strong></span>
+            <span class="form-title">POST YOUR DAILY STATUS AS <strong id="daily-posting-as">P1 BOODY</strong></span>
           </div>
           <div class="mood-picker" id="mood-picker" role="radiogroup" aria-label="Select pixel mood icon"></div>
           <div class="input-action-row">
@@ -662,7 +662,7 @@
         <div class="inbox-container pixel-panel">
           <div class="inbox-header-strip">
             <span>CHANNEL: <strong>COUPLE LINK</strong></span>
-            <span>SENDING AS: <strong id="inbox-sending-as" class="tag-p1">PLAYER 1 (HIM)</strong></span>
+            <span>SENDING AS: <strong id="inbox-sending-as" class="tag-p1">PLAYER 1 (BOODY)</strong></span>
           </div>
 
           <div id="inbox-messages" class="inbox-messages" role="log" aria-live="polite"></div>

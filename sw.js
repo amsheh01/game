@@ -2,7 +2,7 @@
    SW.JS — Offline-First PWA Service Worker for LOVE FIGHTER II'
    ========================================================================== */
 
-const CACHE_NAME = 'love-fighter-pwa-v1';
+const CACHE_NAME = 'love-fighter-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

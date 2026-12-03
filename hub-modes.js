@@ -38,10 +38,10 @@
 
     const cfg = window.STORY_CONFIG.CHARACTERS[activeIdentity];
     const pNum = activeIdentity === 'him' ? 'P1' : 'P2';
-    document.getElementById('daily-posting-as').textContent = `${pNum} ${cfg.label} (${cfg.displayName})`;
+    document.getElementById('daily-posting-as').textContent = `${pNum} ${cfg.label}`;
 
     const inboxTag = document.getElementById('inbox-sending-as');
-    inboxTag.textContent = `${pNum === 'P1' ? 'PLAYER 1' : 'PLAYER 2'} (${cfg.label} · ${cfg.displayName})`;
+    inboxTag.textContent = `${pNum === 'P1' ? 'PLAYER 1' : 'PLAYER 2'} (${cfg.label})`;
     inboxTag.className = activeIdentity === 'him' ? 'tag-p1' : 'tag-p2';
   }
 
@@ -123,7 +123,7 @@
 
       const who = document.createElement('span');
       who.className = 'hist-who';
-      who.textContent = item.player === 'him' ? 'P1 HIM:' : 'P2 HER:';
+      who.textContent = item.player === 'him' ? 'P1 BOODY:' : 'P2 KIDDO:';
 
       const msg = document.createElement('span');
       msg.textContent = item.text;
@@ -365,9 +365,7 @@
       const sender = document.createElement('span');
       sender.className = `chat-sender-${m.player}`;
       const cfg = window.STORY_CONFIG.CHARACTERS[m.player] || window.STORY_CONFIG.CHARACTERS.him;
-      sender.textContent = m.player === 'him'
-        ? `HIM · ${cfg.displayName}`
-        : `HER · ${cfg.displayName}`;
+      sender.textContent = cfg.label;
 
       const tm = document.createElement('span');
       tm.className = 'chat-time';
