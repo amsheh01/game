@@ -537,7 +537,7 @@
 
     const marqueeEl = document.getElementById('milestone-marquee-track');
     marqueeEl.textContent =
-      `★ ${daysTogether} DAYS TOGETHER (SINCE 7/11) ★ ${countdown} ★ CO-OP RANK LVL ${level} (${totalXP} XP) · ${streak} DAY STREAK ★`;
+      `★ ${daysTogether} DAYS TOGETHER (SINCE 7/11) ★ ${countdown} ★ COOP RANK LVL ${level} (${totalXP} XP) · ${streak} DAY STREAK ★`;
 
     if (coopMeta.secretUnlocked) {
       const note = window.STORY_CONFIG.SECRET_CHEAT_LOVE_NOTE;
@@ -571,7 +571,7 @@
         card.innerHTML = `
           <div class="memory-stage-tag">★ ${act.dateStamp} · STORYLINE</div>
           <h3 class="memory-title">${act.trophyTitle}</h3>
-          <p class="memory-desc">${act.title} — ${act.location}</p>
+          <p class="memory-desc">${act.title} · ${act.location}</p>
         `;
       } else {
         card.innerHTML = `
@@ -615,7 +615,7 @@
       emptyCard.innerHTML = `
         <div class="memory-stage-tag">NO DATE TROPHIES YET</div>
         <h3 class="memory-title">COMPLETE A MYSTERY DATE</h3>
-        <p class="memory-desc">Accept a date in Mystery Dates and mark it ✓ completed to earn a Date Trophy (+50 Co-Op XP)!</p>
+        <p class="memory-desc">Accept a date in Mystery Dates and mark it ✓ completed to earn a Date Trophy (+50 Coop XP)!</p>
       `;
       datesGrid.appendChild(emptyCard);
     } else {
@@ -636,7 +636,7 @@
 
         const desc = document.createElement('p');
         desc.className = 'memory-desc';
-        desc.textContent = d.desc || 'Completed together (+50 Co-Op XP)!';
+        desc.textContent = d.desc || 'Completed together (+50 Coop XP)!';
 
         card.appendChild(tag);
         card.appendChild(title);
@@ -653,7 +653,7 @@
       { name: 'ROOFTOP TRUCE', desc: 'Clear Stage 4 & Open Apology Gift', ok: unlockedMemoryIds.includes('mem-4') },
       { name: 'DATE NIGHT PRO', desc: 'Complete at least 1 saved Mystery Date', ok: completedDates.length >= 1 },
       { name: 'LOVE SCRIBE', desc: 'Exchange 5+ messages in Love Inbox', ok: messagesList.length >= 5 },
-      { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Co-Op Streak', ok: streak >= 3 },
+      { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Coop Streak', ok: streak >= 3 },
       { name: 'SECRET CHEAT', desc: 'Enter ↑ ↑ ↓ ↓ U J on the homepage', ok: Boolean(coopMeta.secretUnlocked) }
     ];
 
@@ -674,14 +674,14 @@
   function openControlsModal() {
     const body = document.getElementById('modal-body');
     body.innerHTML = `
-      <p>Authentic 6-button Street Fighter II controls (Keyboard &amp; Mobile Pad):</p>
+      <p>Authentic 6 button Street Fighter II controls (Keyboard &amp; Mobile Pad):</p>
       <table class="move-table">
-        <tr><td>MOVE / JUMP / CROUCH-BLOCK</td><td>Arrow Keys or W A S D</td></tr>
+        <tr><td>MOVE / JUMP / CROUCH BLOCK</td><td>Arrow Keys or W A S D</td></tr>
         <tr><td>LIGHT / MED / HEAVY PUNCH</td><td>U / I / O</td></tr>
         <tr><td>LIGHT / MED / HEAVY KICK</td><td>J / K / L</td></tr>
         <tr><td>HEART HADOUKEN</td><td>↓ ↘ → + Punch (U / I / O)</td></tr>
         <tr><td>SUPER COMBO (100% LOVE)</td><td>Q / Space (or ↓ ↘ → + Kick)</td></tr>
-        <tr><td>INSIDE-JOKE TAUNT</td><td>T (or 💬 TAUNT on mobile)</td></tr>
+        <tr><td>INSIDE JOKE TAUNT</td><td>T (or 💬 TAUNT on mobile)</td></tr>
       </table>
     `;
     document.getElementById('arcade-modal').classList.remove('hidden');

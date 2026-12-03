@@ -12,7 +12,7 @@
   let lastMessageCount = -1;
 
   function formatTimeAgo(ts) {
-    if (!ts) return '—';
+    if (!ts) return 'NONE YET';
     const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
     if (diffSec < 60) return 'JUST NOW';
     const diffMin = Math.floor(diffSec / 60);

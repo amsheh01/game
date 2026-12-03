@@ -9,9 +9,9 @@ window.STORY_CONFIG = {
   // 0A. OPENING APOLOGY PROLOGUE (First screen on load — Edit anytime!)
   OPENING_PROLOGUE: {
     seal: '♥ FROM YOUR KIDDO ♥',
-    title: 'FOR YOU — BEFORE WE PLAY',
+    title: 'FOR YOU · BEFORE WE PLAY',
     body:
-      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I created this little world as a way to show you all the other sides of my love for you—from where we started, to every day ahead.",
+      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I created this little world as a way to show you all the other sides of my love for you, from where we started, to every day ahead.",
     buttonText: 'PRESS START / ENTER OUR WORLD →'
   },
 
@@ -21,7 +21,7 @@ window.STORY_CONFIG = {
   // Official Anniversary Countdown targets every September 11 (9/11)
   ANNIVERSARY_MONTH_DAY: '09-11',
   ANNIVERSARY_LABEL: '9/11 ANNIVERSARY',
-  COUPLE_TAGLINE: 'STARTED 7/11 · CELEBRATED 9/11 · CO-OP FOREVER',
+  COUPLE_TAGLINE: 'STARTED 7/11 · CELEBRATED 9/11 · COOP FOREVER',
 
   // 1. FIGHTERS ("BOODY" & "KIDDO") — Customize names, colors, stats & taunts!
   CHARACTERS: {
@@ -30,14 +30,14 @@ window.STORY_CONFIG = {
       label: 'BOODY',
       displayName: 'BOODY',
       title: 'THE VIKING PROTECTOR',
-      style: 'SHOTOKAN HUG-STYLE',
-      bio: 'Swears he remembers every date accurately—yet somehow ended up with a 7/11 start and a 9/11 anniversary. Loyal, goofy, rocking the black high-collar fleece & blue wristband.',
+      style: 'SHOTOKAN HUG STYLE',
+      bio: 'Swears he remembers every date accurately, yet somehow ended up with a 7/11 start and a 9/11 anniversary. Loyal, goofy, rocking the black high collar fleece & blue wristband.',
       hadoukenName: 'HEART HADOUKEN',
-      superName: 'SHINKU HEART-DOUKEN',
+      superName: 'SHINKU HEARTDOUKEN',
       taunts: [
         '"Check the 7/11 receipt!!"',
         '"It\'s 9/11 canon, look it up!"',
-        '"Wait—did u eat yet?"',
+        '"Wait, did u eat yet?"',
         '"Flowers on deck for u!"'
       ],
       stats: {
@@ -79,13 +79,13 @@ window.STORY_CONFIG = {
       label: 'KIDDO',
       displayName: 'KIDDO',
       title: 'THE SPARK STRIKER',
-      style: 'ICED-COFFEE ACROBATICS',
-      bio: 'Lightning-fast combos, sharpest memory in the arena, and never without her iced drink. Never lets Boody live down the 7/11 lore.',
-      hadoukenName: 'ICED-COFFEE HADOUKEN',
+      style: 'ICED COFFEE ACROBATICS',
+      bio: 'Lightning fast combos, sharpest memory in the arena, and never without her iced drink. Never lets Boody live down the 7/11 lore.',
+      hadoukenName: 'ICED COFFEE HADOUKEN',
       superName: 'HYAKURETSU LOVE COMBO',
       taunts: [
-        '"7/11 vs 9/11—don\'t ask!"',
-        '"Sipping iced coffee mid-combo!"',
+        '"7/11 vs 9/11, don\'t ask!"',
+        '"Sipping iced coffee mid combo!"',
         '"Try blocking this smile!"',
         '"Need more iced coffee ♥"'
       ],
@@ -144,28 +144,28 @@ window.STORY_CONFIG = {
       isFinale: false,
       vsQuote: {
         him: '"We started dating on 7/11, celebrate on 9/11... Don\'t question the lore, just fight!"',
-        her: '"Started on 7/11, anniversary on 9/11—don\'t question the lore, just fight!"'
+        her: '"Started on 7/11, anniversary on 9/11. Don\'t question the lore, just fight!"'
       },
       preDialogue: {
         him: [
-          { speaker: 'her', text: 'Hold on—before we start: why DID we start dating on 7/11 and make 9/11 our anniversary?!' },
+          { speaker: 'her', text: 'Hold on, before we start: why DID we start dating on 7/11 and make 9/11 our anniversary?!' },
           { speaker: 'him', text: 'Look, the timeline got patched in Season 2! 7/11 was the spark, 9/11 is the official lore!' },
           { speaker: 'her', text: 'Haha, fair enough! Don\'t question the lore, just fight!' }
         ],
         her: [
-          { speaker: 'him', text: 'Wait—check the neon sign behind us! Why does it keep glitching between 7/11 and 9/11?!' },
+          { speaker: 'him', text: 'Wait, check the neon sign behind us! Why does it keep glitching between 7/11 and 9/11?!' },
           { speaker: 'her', text: 'Because we started dating on 7/11, celebrate our anniversary on 9/11, and our timeline refuses to be normal!' },
           { speaker: 'him', text: 'Don\'t question the lore, just fight!' }
         ]
       },
       postDialogue: {
         him: [
-          { speaker: 'her', text: 'Okay, okay—7/11 OR 9/11, both dates are my favorite chapters with you.' },
+          { speaker: 'her', text: 'Okay, okay, 7/11 OR 9/11, both dates are my favorite chapters with you.' },
           { speaker: 'him', text: 'Lore preserved! Trophy #1 unlocked!' }
         ],
         her: [
           { speaker: 'him', text: 'Alright, you win the calendar debate... this round! Still celebrating both dates!' },
-          { speaker: 'her', text: 'Double anniversary snacks—deal! Trophy #1 unlocked!' }
+          { speaker: 'her', text: 'Double anniversary snacks, deal! Trophy #1 unlocked!' }
         ]
       },
       memoryCard: {
@@ -174,7 +174,7 @@ window.STORY_CONFIG = {
         title: 'THE 7/11 & 9/11 LORE',
         dateTag: '7/11 START · 9/11 ANNIVERSARY',
         description: 'Started on 7/11, officially celebrated on 9/11. A timeline glitch that turned into our favorite story.',
-        quote: '"Don\'t question the lore, just fight—and keep celebrating both!"'
+        quote: '"Don\'t question the lore, just fight, and keep celebrating both!"'
       }
     },
     {
@@ -190,23 +190,23 @@ window.STORY_CONFIG = {
       isFinale: false,
       keepsakesPool: ['BOBA CUP', 'MOVIE TICKET', 'POLAROID', 'PLUSHIE', 'COFFEE CUP'],
       vsQuote: {
-        him: '"Land combos to drop our favorite keepsakes—collect \'em all!"',
-        her: '"Every combo drops a memory keepsake—winner gets extra boba!"'
+        him: '"Land combos to drop our favorite keepsakes and collect \'em all!"',
+        her: '"Every combo drops a memory keepsake, and the winner gets extra boba!"'
       },
       preDialogue: {
         him: [
-          { speaker: 'him', text: 'All our favorite hangouts, late-night snacks, and trips packed into one stage!' },
-          { speaker: 'her', text: 'Watch out! Land a 2-hit combo and see which keepsake drops onto the pier!' }
+          { speaker: 'him', text: 'All our favorite hangouts, late night snacks, and trips packed into one stage!' },
+          { speaker: 'her', text: 'Watch out! Land a 2 hit combo and see which keepsake drops onto the pier!' }
         ],
         her: [
           { speaker: 'her', text: 'Remember all those random trips and midnight food runs? Welcome to the Highlight Reel!' },
-          { speaker: 'him', text: 'Catch me grabbing every keepsake drop mid-combo!' }
+          { speaker: 'him', text: 'Catch me grabbing every keepsake drop mid combo!' }
         ]
       },
       postDialogue: {
         him: [
-          { speaker: 'her', text: 'Best highlight reel ever—and we haven\'t even hit the best adventures yet!' },
-          { speaker: 'him', text: 'Every trip with you is S-tier. Trophy #2 unlocked!' }
+          { speaker: 'her', text: 'Best highlight reel ever, and we haven\'t even hit the best adventures yet!' },
+          { speaker: 'him', text: 'Every trip with you is S tier. Trophy #2 unlocked!' }
         ],
         her: [
           { speaker: 'him', text: 'Look at all those keepsakes we collected! Ready for the boss stage?' },
@@ -236,23 +236,23 @@ window.STORY_CONFIG = {
       bossTitle: 'CEO OF INSIDE JOKES',
       bossQuote: '"NOBODY ESCAPES MY UNDEFEATED SARCASM COMBO!!"',
       vsQuote: {
-        him: '"Warning: Boss Challenger incoming—\'The Inside Joke Boss\'!"',
-        her: '"Time to dethrone the self-proclaimed \'Inside Joke Boss\'!"'
+        him: '"Warning: Boss Challenger incoming, \'The Inside Joke Boss\'!"',
+        her: '"Time to dethrone the self proclaimed \'Inside Joke Boss\'!"'
       },
       preDialogue: {
         him: [
-          { speaker: 'her', text: 'CHALLENGER APPROACHING! You really think you can out-joke the Boss of Inside Jokes?!' },
-          { speaker: 'him', text: 'Half of our vocabulary makes zero sense to anyone else—let\'s settle who started it!' }
+          { speaker: 'her', text: 'CHALLENGER APPROACHING! You really think you can beat the Boss of Inside Jokes?!' },
+          { speaker: 'him', text: 'Half of our vocabulary makes zero sense to anyone else. Let\'s settle who started it!' }
         ],
         her: [
-          { speaker: 'him', text: 'WELCOME TO THE BOSS ROUND! Name three inside jokes without laughing—I dare you!' },
+          { speaker: 'him', text: 'WELCOME TO THE BOSS ROUND! Name three inside jokes without laughing, I dare you!' },
           { speaker: 'her', text: 'Easy! Watch my Heart Hadouken wipe that smirk off your boss health bar!' }
         ]
       },
       postDialogue: {
         him: [
-          { speaker: 'her', text: 'Okay, okay—boss defeated! I\'ll admit your comeback timing was legendary.' },
-          { speaker: 'him', text: 'Co-op inside jokes: undefeated forever. Trophy #3 unlocked!' }
+          { speaker: 'her', text: 'Okay, okay, boss defeated! I\'ll admit your comeback timing was legendary.' },
+          { speaker: 'him', text: 'Our inside jokes are undefeated forever. Trophy #3 unlocked!' }
         ],
         her: [
           { speaker: 'him', text: 'Boss KO\'d! You officially hold the crown for best terrible puns.' },
@@ -280,63 +280,63 @@ window.STORY_CONFIG = {
       isBoss: false,
       isFinale: true,
       vsQuote: {
-        him: '"No storm lasts forever—I\'m right here with flowers, iced coffee, and all my heart."',
+        him: '"No storm lasts forever. I\'m right here with flowers, iced coffee, and all my heart."',
         her: '"Through any storm, I built this world to choose your happiness every single day."'
       },
       preDialogue: {
         him: [
           { speaker: 'her', text: 'I know things got stormy and I\'m truly sorry for any hurt I caused. Let\'s clear these clouds together.' },
-          { speaker: 'him', text: 'Bring your best heart combo—I\'m listening and right here on your team.' }
+          { speaker: 'him', text: 'Bring your best heart combo. I\'m listening and right here on your team.' }
         ],
         her: [
-          { speaker: 'her', text: 'I built this whole world for your happiness—to clear the rain and show you every side of my love for you.' },
-          { speaker: 'him', text: 'Show me everything you\'ve got—then let\'s see those stars come out.' }
+          { speaker: 'her', text: 'I built this whole world for your happiness, to clear the rain and show you every side of my love for you.' },
+          { speaker: 'him', text: 'Show me everything you\'ve got, then let\'s see those stars come out.' }
         ]
       },
       postDialogue: {
         him: [
-          { speaker: 'her', text: 'Look up—the rain stopped and the stars came out! Here—pixel flowers, your favorite iced coffee, and a peace offering from your Kiddo.' }
+          { speaker: 'her', text: 'Look up, the rain stopped and the stars came out! Here are pixel flowers, your favorite iced coffee, and a peace offering from your Kiddo.' }
         ],
         her: [
-          { speaker: 'her', text: 'The sky cleared! Here—flowers, iced coffee, and my whole heart. Thank you for always being my co-op partner, Boody.' }
+          { speaker: 'her', text: 'The sky cleared! Here are flowers, iced coffee, and my whole heart. Thank you for always being my partner, Boody.' }
         ]
       },
       memoryCard: {
         id: 'mem-4',
         stageLabel: 'FINALE TROPHY',
         title: 'THE PEACE OFFERING',
-        dateTag: 'STAGE 4 · CO-OP FOR LIFE',
+        dateTag: 'STAGE 4 · COOP FOR LIFE',
         description: 'Kiddo\'s peace offering to Boody: pixel flowers, iced coffee, a starry sky after the rain, and a promise to always protect each other\'s happiness.',
-        quote: '"BOODY & KIDDO: CO-OP FOR LIFE"'
+        quote: '"BOODY & KIDDO: COOP FOR LIFE"'
       }
     }
   ],
 
   // 3. FINALE "CONTINUE? 9... 8..." APOLOGY LETTER & GIFT (KIDDO -> BOODY, Edit anytime!)
   APOLOGY_LETTER_AND_GIFT: {
-    heading: 'FOR BOODY — FROM YOUR KIDDO',
+    heading: 'FOR BOODY · FROM YOUR KIDDO',
     letter:
-      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story—from the 7/11 & 9/11 lore, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
+      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story, from the 7/11 & 9/11 lore, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
     giftTitle: '★ KIDDO\'S GIFT TO BOODY · REDEEMABLE ANYTIME ★',
     giftDescription:
       '1x Coffee & Date Night on me + your favorite meal + unlimited patience and hugs ♥',
-    finaleBanner: 'BOODY & KIDDO: CO-OP FOR LIFE'
+    finaleBanner: 'BOODY & KIDDO: COOP FOR LIFE'
   },
 
   // 3B. VITAL SAFETY DISCLAIMER (Shown before entering 6-button SF2 Fight Mode)
   SAFETY_DISCLAIMER: {
     title: 'ARCADE SAFETY NOTICE',
     body:
-      'Friendly Reminder: This 16-bit Street Fighter II combat mode is purely a playful, lighthearted arcade game and does NOT represent anything in real life. Every match ends with a mandatory virtual kiss for the loser ♥'
+      'Friendly Reminder: This 16 bit Street Fighter II combat mode is purely a playful, lighthearted arcade game and does NOT represent anything in real life. Every match ends with a mandatory virtual kiss for the loser ♥'
   },
 
   // 3C. QUOTABLE MARQUEE (Daily quotes & reflections shown on the Arcade Hub)
   DAILY_QUOTES: [
     '“In pursuit of your happiness, every level in this world is built for you.”',
-    '“Started on 7/11, celebrated on 9/11—our lore stays undefeated.”',
+    '“Started on 7/11, celebrated on 9/11. Our lore stays undefeated.”',
     '“No matter how many rounds life throws at us, it’s always Boody & Kiddo.”',
     '“Even after a rainy rooftop, our sky always clears into stars.”',
-    '“One iced coffee, one smile, and a lifetime of co-op continues.”'
+    '“One iced coffee, one smile, and a lifetime of adventures together.”'
   ],
 
   // 3D. 4-ACT WALKABLE STORYLINE MODE (Chronological Interactive Story)
@@ -355,8 +355,8 @@ window.STORY_CONFIG = {
         her: 'Explore the university campus and walk over to Boody, the Team President.'
       },
       introBanner: {
-        him: 'University Campus — End of First Year. You are the Team President wrapping up club duties.',
-        her: 'University Campus — End of First Year. You are a Team Member crossing the campus quad.'
+        him: 'University Campus · End of First Year. You are the Team President wrapping up club duties.',
+        her: 'University Campus · End of First Year. You are a Team Member crossing the campus quad.'
       },
       hotspots: [
         {
@@ -367,11 +367,11 @@ window.STORY_CONFIG = {
           radius: 44,
           dialogue: {
             him: [
-              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — BOODY · TEAM MEMBER — KIDDO.' },
-              { speaker: 'him', expr: 'normal', text: 'Being Team President kept me busy all year—but Kiddo always brought the brightest spark to every meeting.' }
+              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT BOODY · TEAM MEMBER KIDDO.' },
+              { speaker: 'him', expr: 'normal', text: 'Being Team President kept me busy all year, but Kiddo always brought the brightest spark to every meeting.' }
             ],
             her: [
-              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — BOODY · TEAM MEMBER — KIDDO.' },
+              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT BOODY · TEAM MEMBER KIDDO.' },
               { speaker: 'her', expr: 'happy', text: 'Boody led the whole team with so much calm and care. Best Team President we could have asked for.' }
             ]
           }
@@ -384,7 +384,7 @@ window.STORY_CONFIG = {
           radius: 44,
           dialogue: {
             him: [
-              { speaker: 'npc', name: 'TEAMMATE', text: 'Great semester, Prez! Everyone\'s heading into summer break—make sure you actually rest!' }
+              { speaker: 'npc', name: 'TEAMMATE', text: 'Great semester, Prez! Everyone\'s heading into summer break, so make sure you actually rest!' }
             ],
             her: [
               { speaker: 'npc', name: 'TEAMMATE', text: 'Our Team President is still over there finishing notes before summer break!' }
@@ -400,15 +400,15 @@ window.STORY_CONFIG = {
         radius: 52,
         dialogue: {
           him: [
-            { speaker: 'her', expr: 'happy', text: 'Hey Team President! Still finishing end-of-year club forms while everyone else already left?' },
+            { speaker: 'her', expr: 'happy', text: 'Hey Team President! Still finishing end of year club forms while everyone else already left?' },
             { speaker: 'him', expr: 'normal', text: 'Just tying up loose ends! Honestly, having you as a team member made this whole first year way more fun.' },
             { speaker: 'her', expr: 'happy', text: 'A compliment from the Team President?! Careful, I might actually text you over summer!' },
             { speaker: 'him', expr: 'normal', text: 'Have an awesome summer break... Little did I know what my phone had coming.' }
           ],
           her: [
-            { speaker: 'him', expr: 'normal', text: 'Hey! Thanks for everything you helped with this year—best team member on campus.' },
+            { speaker: 'him', expr: 'normal', text: 'Hey! Thanks for everything you helped with this year, best team member on campus.' },
             { speaker: 'her', expr: 'happy', text: 'Anytime, Mr. President! You made our whole first year feel like home.' },
-            { speaker: 'him', expr: 'normal', text: 'Enjoy summer break—don\'t be a stranger before next term!' },
+            { speaker: 'him', expr: 'normal', text: 'Enjoy summer break, and don\'t be a stranger before next term!' },
             { speaker: 'her', expr: 'blush', text: 'End of first year... Why do I already want to find an excuse to text him this summer?' }
           ]
         }
@@ -428,7 +428,7 @@ window.STORY_CONFIG = {
         her: 'Walk to the Summer Pier spot to send "Hi bestie" to the Team President!'
       },
       introBanner: {
-        him: 'Summer Break. A quiet sunny afternoon—until your phone suddenly buzzes.',
+        him: 'Summer Break. A quiet sunny afternoon, until your phone suddenly buzzes.',
         her: 'Summer Break. You miss talking to Boody. Time to send the boldest casual text.'
       },
       hotspots: [
@@ -443,7 +443,7 @@ window.STORY_CONFIG = {
               { speaker: 'him', expr: 'normal', text: 'Summer sun is out. Wonder what the campus crew is up to...' }
             ],
             her: [
-              { speaker: 'her', expr: 'happy', text: 'Got my iced coffee ready. Deep breath—time to walk over and hit send!' }
+              { speaker: 'her', expr: 'happy', text: 'Got my iced coffee ready. Deep breath, time to walk over and hit send!' }
             ]
           }
         }
@@ -460,14 +460,14 @@ window.STORY_CONFIG = {
             { speaker: 'narrator', text: 'DING! NEW TEXT MESSAGE FROM KIDDO...' },
             { speaker: 'her', expr: 'texting', bubble: 'Hi bestie', text: '"Hi bestie"' },
             { speaker: 'him', expr: 'confused', bubble: 'What do you mean bestie?', text: '"What do you mean bestie?"' },
-            { speaker: 'him', expr: 'confused', text: 'Wait... since when are we "bestie"?! Why is my brain short-circuiting over two words?!' },
+            { speaker: 'him', expr: 'confused', text: 'Wait... since when are we "bestie"?! Why is my brain spinning over two words?!' },
             { speaker: 'her', expr: 'happy', text: 'Haha! Just rolling with it! So... what are you up to today, bestie?' }
           ],
           her: [
             { speaker: 'narrator', text: 'YOU TYPE OUT TWO LITTLE WORDS AND HIT SEND...' },
             { speaker: 'her', expr: 'texting', bubble: 'Hi bestie', text: '"Hi bestie"' },
             { speaker: 'him', expr: 'confused', bubble: 'What do you mean bestie?', text: '"What do you mean bestie?"' },
-            { speaker: 'her', expr: 'happy', text: 'Boody is SO confused and weirded out right now—it actually worked!!' },
+            { speaker: 'her', expr: 'happy', text: 'Boody is SO confused and weirded out right now. It actually worked!!' },
             { speaker: 'him', expr: 'normal', text: 'Okay fine, "bestie". Tell me everything about your summer.' }
           ]
         },
@@ -475,15 +475,15 @@ window.STORY_CONFIG = {
           { day: 'DAY 1', tag: '2 WEEKS OF DAILY TEXTING', himText: 'Still calling me bestie huh?', herText: 'Locked in forever now!' },
           { day: 'DAY 5', tag: 'LATE NIGHT CHATS', himText: 'Wait it\'s 2 AM already?!', herText: 'Time flies with u!' },
           { day: 'DAY 10', tag: 'EVERY SINGLE DAY', himText: 'Good morning! Iced coffee?', herText: 'Always checking in first ♥' },
-          { day: 'DAY 14', tag: 'RETURN TO UNIVERSITY', himText: 'Back on campus—saved u a seat!', herText: 'Ultra-close best friends!' }
+          { day: 'DAY 14', tag: 'RETURN TO UNIVERSITY', himText: 'Back on campus, saved u a seat!', herText: 'Ultra close best friends!' }
         ],
         dialoguePost: {
           him: [
-            { speaker: 'narrator', text: 'TWO WEEKS LATER — RETURNING TO UNIVERSITY AS ULTRA-CLOSE FRIENDS.' },
-            { speaker: 'him', expr: 'happy', text: 'Two straight weeks of daily texting turned into walking back onto campus as ultra-close friends.' }
+            { speaker: 'narrator', text: 'TWO WEEKS LATER · RETURNING TO UNIVERSITY AS ULTRA CLOSE FRIENDS.' },
+            { speaker: 'him', expr: 'happy', text: 'Two straight weeks of daily texting turned into walking back onto campus as ultra close friends.' }
           ],
           her: [
-            { speaker: 'narrator', text: 'TWO WEEKS LATER — RETURNING TO UNIVERSITY AS ULTRA-CLOSE FRIENDS.' },
+            { speaker: 'narrator', text: 'TWO WEEKS LATER · RETURNING TO UNIVERSITY AS ULTRA CLOSE FRIENDS.' },
             { speaker: 'her', expr: 'happy', text: 'Returning to university together, nobody in the world feels closer than us.' }
           ]
         }
@@ -494,7 +494,7 @@ window.STORY_CONFIG = {
       actNumber: 3,
       title: 'ACT III: THE VENOM MOVIE NIGHT',
       dateStamp: 'NOVEMBER 7, 2024',
-      location: 'CINEMA -> NIGHT BUS / BEDROOM',
+      location: 'CINEMA TO NIGHT BUS / BEDROOM',
       theme: 'cinema',
       trophyId: 'act-mem-3',
       trophyTitle: 'NOV 7 · VENOM NIGHT',
@@ -503,8 +503,8 @@ window.STORY_CONFIG = {
         her: 'Chat about Venom outside the cinema, then head to the Night Bus / Bedtime reflection.'
       },
       introBanner: {
-        him: 'November 7, 2024 — Stepping outside the cinema after watching Marvel\'s Venom!',
-        her: 'November 7, 2024 — Fresh out of the theater after laughing through Venom.'
+        him: 'November 7, 2024 · Stepping outside the cinema after watching Marvel\'s Venom!',
+        her: 'November 7, 2024 · Fresh out of the theater after laughing through Venom.'
       },
       hotspots: [
         {
@@ -515,11 +515,11 @@ window.STORY_CONFIG = {
           radius: 44,
           dialogue: {
             him: [
-              { speaker: 'narrator', text: 'NOVEMBER 7, 2024 — MARVEL\'S "VENOM" STARRING TOM HARDY.' },
+              { speaker: 'narrator', text: 'NOVEMBER 7, 2024 · MARVEL\'S "VENOM" STARRING TOM HARDY.' },
               { speaker: 'him', expr: 'happy', text: 'Tom Hardy arguing with Venom had Kiddo laughing the entire runtime.' }
             ],
             her: [
-              { speaker: 'narrator', text: 'NOVEMBER 7, 2024 — MARVEL\'S "VENOM" STARRING TOM HARDY.' },
+              { speaker: 'narrator', text: 'NOVEMBER 7, 2024 · MARVEL\'S "VENOM" STARRING TOM HARDY.' },
               { speaker: 'her', expr: 'happy', text: 'Honestly, watching Venom with Boody made every silly scene ten times funnier.' }
             ]
           }
@@ -534,9 +534,9 @@ window.STORY_CONFIG = {
         requiresSecondStep: true,
         dialogue: {
           him: [
-            { speaker: 'him', expr: 'happy', text: 'November 7, 2024—officially a legendary movie night! Marvel\'s Venom was wild.' },
-            { speaker: 'her', expr: 'happy', text: 'Tom Hardy was hilarious—and sharing popcorn with you made the whole night fly by.' },
-            { speaker: 'him', expr: 'happy', text: 'Head right toward the bus stop—get home safe and text me when you\'re in bed!' }
+            { speaker: 'him', expr: 'happy', text: 'November 7, 2024: officially a legendary movie night! Marvel\'s Venom was wild.' },
+            { speaker: 'her', expr: 'happy', text: 'Tom Hardy was hilarious, and sharing popcorn with you made the whole night fly by.' },
+            { speaker: 'him', expr: 'happy', text: 'Head right toward the bus stop. Get home safe and text me when you\'re in bed!' }
           ],
           her: [
             { speaker: 'her', expr: 'happy', text: 'I\'m still laughing at Venom! Best movie night of the semester.' },
@@ -554,16 +554,16 @@ window.STORY_CONFIG = {
         cutsceneType: 'bus_bed_monologue',
         dialogue: {
           him: [
-            { speaker: 'narrator', text: 'LATER THAT NIGHT — ON THE BUS & STARING AT THE CEILING IN BED (NOV 7, 2024).' },
+            { speaker: 'narrator', text: 'LATER THAT NIGHT · ON THE BUS & STARING AT THE CEILING IN BED (NOV 7, 2024).' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "Sitting by the bus window watching the streetlights blur... why am I still smiling about tonight?"' },
-            { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'ve fallen for Boody—way deeper than just being friends. From Team President, to \'Hi bestie\', to tonight..."' },
+            { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'ve fallen for Boody, way deeper than just being friends. From Team President, to \'Hi bestie\', to tonight..."' },
             { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "I refuse to lose Boody. Not ever."' }
           ],
           her: [
-            { speaker: 'narrator', text: 'ON THE NIGHT BUS & LYING AWAKE IN BED — NOVEMBER 7, 2024.' },
+            { speaker: 'narrator', text: 'ON THE NIGHT BUS & LYING AWAKE IN BED · NOVEMBER 7, 2024.' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "Watching the city lights pass from the bus window, my heart won\'t calm down after tonight..."' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'m wide awake in bed realizing the truth: I have deep, undeniable feelings for Boody."' },
-            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "Whatever it takes—I refuse to lose Boody."' }
+            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "Whatever it takes, I refuse to lose Boody."' }
           ]
         }
       }
@@ -611,19 +611,19 @@ window.STORY_CONFIG = {
         isFinale: true,
         dialogue: {
           him: [
-            { speaker: 'narrator', text: 'ON THE CALL — KIDDO\'S VOICE IS SHAKING THROUGH TEARS...' },
+            { speaker: 'narrator', text: 'ON THE CALL · KIDDO\'S VOICE IS SHAKING THROUGH TEARS...' },
             { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Through tears) "Boody, I\'m sorry I\'m crying on the phone right now... I\'ve been so scared to lose you since Venom night."' },
             { speaker: 'her', expr: 'crying', text: '"I\'m deeply in love with you. From the moment I sent \'Hi bestie\', I just wanted to be close to you forever."' },
-            { speaker: 'him', expr: 'blush', text: '"Hey Kiddo—don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
-            { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you, Boody—pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
-            { speaker: 'narrator', text: '★ BOODY & KIDDO: CO-OP FOR LIFE ★' }
+            { speaker: 'him', expr: 'blush', text: '"Hey Kiddo, don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
+            { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you, Boody: pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
+            { speaker: 'narrator', text: '★ BOODY & KIDDO: COOP FOR LIFE ★' }
           ],
           her: [
-            { speaker: 'narrator', text: 'ON THE CALL — TEARS FALLING AS YOU FINALLY SPEAK YOUR HEART...' },
-            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "Boody, I\'m sorry for calling like this—I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
-            { speaker: 'him', expr: 'blush', text: '"Breathe, Kiddo—I\'m right here and I\'m not going anywhere. I love you too, so much."' },
-            { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16-bit world—plus flowers and iced coffee—is my gift to you. From your Kiddo ♥"' },
-            { speaker: 'narrator', text: '★ BOODY & KIDDO: CO-OP FOR LIFE ★' }
+            { speaker: 'narrator', text: 'ON THE CALL · TEARS FALLING AS YOU FINALLY SPEAK YOUR HEART...' },
+            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "Boody, I\'m sorry for calling like this. I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
+            { speaker: 'him', expr: 'blush', text: '"Breathe, Kiddo. I\'m right here and I\'m not going anywhere. I love you too, so much."' },
+            { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16 bit world, plus flowers and iced coffee, is my gift to you. From your Kiddo ♥"' },
+            { speaker: 'narrator', text: '★ BOODY & KIDDO: COOP FOR LIFE ★' }
           ]
         }
       }
@@ -632,9 +632,9 @@ window.STORY_CONFIG = {
 
   // 4. SECRET 6-BUTTON CHEAT CODE HIDDEN LOVE NOTE (Up, Up, Down, Down, U, J)
   SECRET_CHEAT_LOVE_NOTE: {
-    title: 'SECRET 6-BUTTON LOVE NOTE UNLOCKED!',
+    title: 'SECRET 6 BUTTON LOVE NOTE UNLOCKED!',
     message:
-      'Psst—you found the secret arcade code! Just wanted to remind you that out of every player in the world, you will ALWAYS be my #1 co-op partner. I love you more than yesterday and less than tomorrow ♥ (+250 Co-Op XP)'
+      'Psst, you found the secret arcade code! Just wanted to remind you that out of every player in the world, you will ALWAYS be my #1 partner. I love you more than yesterday and less than tomorrow ♥ (+250 Coop XP)'
   },
 
   // 5. PIXEL MOOD ICONS FOR DAILY UPDATE BOARD
@@ -651,21 +651,21 @@ window.STORY_CONFIG = {
 
   // 6. RANDOM DATE IDEAS POOL
   DEFAULT_DATE_IDEAS: [
-    { id: 'd1', category: 'Cozy', title: 'Sunset Blanket Fort & Hot Cocoa', desc: 'Build a pillow-and-fairy-lights fort and watch our favorite comfort movie.' },
+    { id: 'd1', category: 'Cozy', title: 'Sunset Blanket Fort & Hot Cocoa', desc: 'Build a pillow and fairy lights fort and watch our favorite comfort movie.' },
     { id: 'd2', category: 'Cozy', title: 'Rainy Cafe Reading & Pastry Date', desc: 'Share two warm drinks, sit by the window, and swap book/music picks.' },
-    { id: 'd3', category: 'Cozy', title: 'Golden Hour Stargazing Picnic', desc: 'Pack snacks, bring a speaker with chill lo-fi, and spot constellations.' },
-    { id: 'd4', category: 'Cozy', title: 'Candlelit Vinyl / Playlist Night', desc: 'Turn off bright lights, make a 10-song playlist for each other, and slow dance.' },
-    { id: 'd5', category: 'Foodie', title: 'Midnight Ramen & Boba Run', desc: 'Hunt down the coziest late-night noodle spot and rate every topping.' },
-    { id: 'd6', category: 'Foodie', title: 'DIY Homemade Pizza Battle', desc: 'Each person crafts a custom personal pizza—taste-test and crown a champion.' },
+    { id: 'd3', category: 'Cozy', title: 'Golden Hour Stargazing Picnic', desc: 'Pack snacks, bring a speaker with chill lo fi, and spot constellations.' },
+    { id: 'd4', category: 'Cozy', title: 'Candlelit Vinyl / Playlist Night', desc: 'Turn off bright lights, make a 10 song playlist for each other, and slow dance.' },
+    { id: 'd5', category: 'Foodie', title: 'Midnight Ramen & Boba Run', desc: 'Hunt down the coziest late night noodle spot and rate every topping.' },
+    { id: 'd6', category: 'Foodie', title: 'DIY Homemade Pizza Battle', desc: 'Each person crafts a custom personal pizza. Taste test and crown a champion.' },
     { id: 'd7', category: 'Foodie', title: 'Street Taco & Ice Cream Crawl', desc: 'Pick 3 local spots in one evening and share one dish at every stop.' },
-    { id: 'd8', category: 'Foodie', title: 'Sunday Pancake & Coffee Lab', desc: 'Flip pixel-shaped pancakes and invent ridiculous signature iced lattes.' },
+    { id: 'd8', category: 'Foodie', title: 'Sunday Pancake & Coffee Lab', desc: 'Flip pixel shaped pancakes and invent ridiculous signature iced lattes.' },
     { id: 'd9', category: 'Adventure', title: '7/11 Snack Run + Rooftop Walk', desc: 'Grab crazy convenience store snacks in honor of our 7/11 lore and catch sunset.' },
-    { id: 'd10', category: 'Adventure', title: 'Retro Arcade Token Showdown', desc: 'Hit a local arcade, play co-op beat-em-ups, and win a prize for each other.' },
+    { id: 'd10', category: 'Adventure', title: 'Retro Arcade Token Showdown', desc: 'Hit a local arcade, play arcade classics, and win a prize for each other.' },
     { id: 'd11', category: 'Adventure', title: 'Mystery Neighborhood Photo Walk', desc: 'Take candid photos of each other in a part of town we never explore.' },
     { id: 'd12', category: 'Adventure', title: 'Sunrise Lookout & Bakery Mission', desc: 'Wake up early once, catch the sunrise, and reward ourselves with fresh croissants.' },
-    { id: 'd13', category: 'Stay-In', title: '2-Player Co-Op Game Marathon', desc: 'Pick a classic couch co-op game with snacks on deck—no rage-quitting allowed!' },
-    { id: 'd14', category: 'Stay-In', title: 'Spa Masks & Back-Rub Championship', desc: 'Sheet masks, soothing music, and 15-minute shoulder massages each.' },
-    { id: 'd15', category: 'Stay-In', title: 'Blind Taste-Test Snack Challenge', desc: 'Buy 6 weird snacks/sodas, blindfold each other, and guess the flavors.' },
-    { id: 'd16', category: 'Stay-In', title: 'PowerPoint Night: Silly Presentations', desc: 'Make a 5-slide deck on a hilarious topic ("Our 7/11 vs 9/11 Lore", "Why u are cute").' }
+    { id: 'd13', category: 'Stay-In', title: '2 Player Arcade Game Marathon', desc: 'Pick a classic couch game with snacks on deck. No rage quitting allowed!' },
+    { id: 'd14', category: 'Stay-In', title: 'Spa Masks & Back Rub Championship', desc: 'Sheet masks, soothing music, and 15 minute shoulder massages each.' },
+    { id: 'd15', category: 'Stay-In', title: 'Blind Taste Test Snack Challenge', desc: 'Buy 6 weird snacks/sodas, blindfold each other, and guess the flavors.' },
+    { id: 'd16', category: 'Stay-In', title: 'PowerPoint Night: Silly Presentations', desc: 'Make a 5 slide deck on a hilarious topic ("Our 7/11 vs 9/11 Lore", "Why u are cute").' }
   ]
 };

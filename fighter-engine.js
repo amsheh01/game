@@ -116,7 +116,7 @@
     onMatchCompleteCallback = onComplete;
 
     document.getElementById('fight-stage-label').textContent =
-      `STAGE ${stageData.number}: ${stageData.title} — ${stageData.location}`;
+      `STAGE ${stageData.number}: ${stageData.title} · ${stageData.location}`;
 
     roundNum = 1;
     collectedKeepsakes = 0;
@@ -261,7 +261,7 @@
     document.getElementById('apology-gift-title').textContent = gift.giftTitle;
     document.getElementById('apology-gift-desc').textContent = gift.giftDescription;
     document.getElementById('apology-coop-banner').textContent =
-      gift.finaleBanner || 'BOODY & KIDDO: CO-OP FOR LIFE';
+      gift.finaleBanner || 'BOODY & KIDDO: COOP FOR LIFE';
     document.getElementById('apology-gift-overlay').classList.remove('hidden');
   }
 

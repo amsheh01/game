@@ -82,7 +82,7 @@
           id: 'seed-d1',
           player: 'him',
           mood: 'in_love',
-          text: 'Ready for a co-op coffee run whenever you are!',
+          text: 'Ready for a coffee run together whenever you are!',
           createdAt: now - 1000 * 60 * 35
         },
         {
@@ -107,7 +107,7 @@
         {
           id: 'seed-m2',
           player: 'her',
-          text: 'Kiddo is ready! Miss you — pick a Mystery Date for this weekend ♥',
+          text: 'Kiddo is ready! Miss you. Pick a Mystery Date for this weekend ♥',
           createdAt: now - 1000 * 60 * 8
         }
       ];

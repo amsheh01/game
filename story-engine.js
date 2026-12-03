@@ -109,7 +109,7 @@
     const intro = actData.introBanner && actData.introBanner[playerId];
     if (intro) {
       openDialogue(
-        [{ speaker: 'narrator', text: `[${actData.dateStamp} — ${actData.location}] ${intro}` }],
+        [{ speaker: 'narrator', text: `[${actData.dateStamp} · ${actData.location}] ${intro}` }],
         () => { mode = 'explore'; }
       );
     } else {
@@ -351,10 +351,10 @@
     const hasNext = actIndex < window.STORY_CONFIG.STORY_ACTS.length - 1;
     if (hasNext) {
       title.textContent = `${actData.title} COMPLETE!`;
-      desc.textContent = `Unlocked Trophy: "${actData.trophyTitle}" (+100 Co-Op XP). Ready for the next chapter?`;
+      desc.textContent = `Unlocked Trophy: "${actData.trophyTitle}" (+100 Coop XP). Ready for the next chapter?`;
     } else {
       const gift = window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
-      title.textContent = gift.finaleBanner || 'BOODY & KIDDO: CO-OP FOR LIFE';
+      title.textContent = gift.finaleBanner || 'BOODY & KIDDO: COOP FOR LIFE';
       desc.innerHTML = `
         <div style="color:#FFD13B;margin-bottom:6px;">${gift.giftTitle}</div>
         <div>${gift.giftDescription}</div>
@@ -724,7 +724,7 @@
 
     ctx.fillStyle = '#38E8FF';
     ctx.font = '9px "Press Start 2P", monospace';
-    ctx.fillText('RETURNING TO UNIVERSITY AS ULTRA-CLOSE FRIENDS...', W / 2, 314);
+    ctx.fillText('RETURNING TO UNIVERSITY AS ULTRA CLOSE FRIENDS...', W / 2, 314);
   }
 
   function render() {
