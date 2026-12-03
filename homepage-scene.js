@@ -367,8 +367,14 @@
         ctx.fillRect(Math.round(sp.x), Math.round(sp.y + 2), 5, 2);
         ctx.fillRect(Math.round(sp.x + 1), Math.round(sp.y + 4), 3, 1);
       } else {
-        ctx.fillStyle = sp.kind === 'cyan' ? '#38E8FF' : '#FFD13B';
-        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 3, 3);
+        const confettiMap = {
+          gold: '#FFD13B',
+          cyan: '#38E8FF',
+          mint: '#38e57c',
+          cream: '#FFF6E5'
+        };
+        ctx.fillStyle = confettiMap[sp.kind] || '#FFD13B';
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), 3, 2);
       }
     }
 
@@ -404,13 +410,14 @@
   function triggerSecretCelebration() {
     if (!canvas) return;
     const w = canvas.width;
-    for (let i = 0; i < 90; i++) {
+    const kinds = ['heart', 'gold', 'cyan', 'heart', 'mint', 'cream'];
+    for (let i = 0; i < 140; i++) {
       secretParticles.push({
         x: Math.random() * w,
-        y: -Math.random() * 140,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: 0.9 + Math.random() * 1.4,
-        kind: i % 3 === 0 ? 'heart' : i % 3 === 1 ? 'gold' : 'cyan'
+        y: -Math.random() * 160,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: 0.9 + Math.random() * 1.5,
+        kind: kinds[i % kinds.length]
       });
     }
   }

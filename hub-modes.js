@@ -10,6 +10,22 @@
   let currentRolledDate = null;
   let spinning = false;
   let lastMessageCount = -1;
+  let knownMessageIds = new Set();
+  let popupTimer = null;
+  let calendarEventsList = [];
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let selectedDateKey = formatDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+  let lastSleepYesIdx = -1;
+  let lastSleepNoIdx = -1;
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatDateKey(y, mZero, d) {
+    return `${y}-${pad2(mZero + 1)}-${pad2(d)}`;
+  }
 
   function formatTimeAgo(ts) {
     if (!ts) return 'NONE YET';
@@ -35,6 +51,14 @@
 
     document.getElementById('btn-identity-him').classList.toggle('active', activeIdentity === 'him');
     document.getElementById('btn-identity-her').classList.toggle('active', activeIdentity === 'her');
+    ['btn-home-msg-him', 'btn-inbox-him'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', activeIdentity === 'him');
+    });
+    ['btn-home-msg-her', 'btn-inbox-her'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', activeIdentity === 'her');
+    });
 
     const cfg = window.STORY_CONFIG.CHARACTERS[activeIdentity];
     const pNum = activeIdentity === 'him' ? 'P1' : 'P2';
@@ -319,7 +343,58 @@
     });
   }
 
-  // ---- 3. 16-BIT LOVE INBOX ----
+  // ---- 3. 16-BIT LOVE INBOX & LIVE MESSAGE POPUP ----
+  function showLiveMessagePopup(msg) {
+    const popup = document.getElementById('live-msg-popup');
+    if (!popup || !msg) return;
+
+    const cfg = window.STORY_CONFIG.CHARACTERS[msg.player] || window.STORY_CONFIG.CHARACTERS.him;
+    const senderEl = document.getElementById('live-msg-sender');
+    const timeEl = document.getElementById('live-msg-time');
+    const textEl = document.getElementById('live-msg-text');
+
+    if (senderEl) {
+      senderEl.textContent = `NEW MESSAGE FROM ${cfg.label} ♥`;
+      senderEl.style.color = msg.player === 'her' ? '#FF4D79' : '#38E8FF';
+    }
+    if (timeEl) timeEl.textContent = formatClock(msg.createdAt) || 'JUST NOW';
+    if (textEl) textEl.textContent = msg.text;
+
+    popup.classList.remove('hidden');
+    if (popupTimer) clearTimeout(popupTimer);
+    popupTimer = setTimeout(() => {
+      popup.classList.add('hidden');
+    }, 7000);
+  }
+
+  function renderHomeRecentMessages(sorted) {
+    const box = document.getElementById('home-msg-recent');
+    if (!box) return;
+    box.innerHTML = '';
+    const recent = sorted.slice(-3);
+    if (!recent.length) {
+      box.innerHTML = '<div class="home-msg-empty">No messages yet. Say hi!</div>';
+      return;
+    }
+    recent.forEach((m) => {
+      const row = document.createElement('div');
+      row.className = `home-msg-row from-${m.player}`;
+      const cfg = window.STORY_CONFIG.CHARACTERS[m.player] || window.STORY_CONFIG.CHARACTERS.him;
+      const who = document.createElement('strong');
+      who.textContent = `${cfg.label}: `;
+      who.style.color = m.player === 'her' ? '#FF4D79' : '#38E8FF';
+      const txt = document.createElement('span');
+      txt.textContent = m.text;
+      const tm = document.createElement('small');
+      tm.textContent = ` ${formatClock(m.createdAt)}`;
+      tm.className = 'home-msg-tm';
+      row.appendChild(who);
+      row.appendChild(txt);
+      row.appendChild(tm);
+      box.appendChild(row);
+    });
+  }
+
   function initLoveInbox() {
     document.getElementById('inbox-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -330,6 +405,63 @@
       window.AudioSFX.messageSent();
       input.value = '';
     });
+
+    const homeMsgForm = document.getElementById('home-msg-form');
+    if (homeMsgForm) {
+      homeMsgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('home-msg-input');
+        const text = input.value.trim();
+        if (!text) return;
+        await window.FirebaseSync.sendLoveMessage({ player: activeIdentity, text });
+        window.AudioSFX.messageSent();
+        input.value = '';
+      });
+    }
+
+    ['btn-home-msg-him', 'btn-inbox-him'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', () => {
+          window.AudioSFX.cursor();
+          setIdentity('him');
+        });
+      }
+    });
+    ['btn-home-msg-her', 'btn-inbox-her'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', () => {
+          window.AudioSFX.cursor();
+          setIdentity('her');
+        });
+      }
+    });
+
+    const openInboxBtn = document.getElementById('btn-open-full-inbox');
+    if (openInboxBtn) {
+      openInboxBtn.addEventListener('click', () => {
+        window.AudioSFX.confirm();
+        if (window.ArcadeRouter) window.ArcadeRouter.showScreen('inbox');
+      });
+    }
+
+    const popOpen = document.getElementById('btn-live-msg-open');
+    const popClose = document.getElementById('btn-live-msg-close');
+    const popBox = document.getElementById('live-msg-popup');
+    if (popOpen) {
+      popOpen.addEventListener('click', () => {
+        window.AudioSFX.confirm();
+        if (popBox) popBox.classList.add('hidden');
+        if (window.ArcadeRouter) window.ArcadeRouter.showScreen('inbox');
+      });
+    }
+    if (popClose) {
+      popClose.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        if (popBox) popBox.classList.add('hidden');
+      });
+    }
 
     document.querySelectorAll('.emote-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -346,13 +478,24 @@
     const container = document.getElementById('inbox-messages');
     const sorted = [...messages].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-    if (lastMessageCount >= 0 && sorted.length > lastMessageCount) {
-      const newest = sorted[sorted.length - 1];
-      if (newest && newest.player !== activeIdentity) {
+    if (lastMessageCount >= 0) {
+      const incoming = sorted.filter((m) => m && m.id && !knownMessageIds.has(m.id));
+      const partnerMsg = incoming.reverse().find((m) => m.player !== activeIdentity);
+      if (partnerMsg) {
         window.AudioSFX.messageSent();
+        showLiveMessagePopup(partnerMsg);
+      } else if (incoming.length > 0 && sorted.length > lastMessageCount) {
+        const newest = sorted[sorted.length - 1];
+        if (newest && newest.player !== activeIdentity) {
+          window.AudioSFX.messageSent();
+          showLiveMessagePopup(newest);
+        }
       }
     }
+    knownMessageIds = new Set(sorted.map((m) => m.id).filter(Boolean));
     lastMessageCount = sorted.length;
+
+    renderHomeRecentMessages(sorted);
 
     container.innerHTML = '';
     sorted.forEach((m) => {
@@ -400,6 +543,223 @@
     initDailyBoard();
     initDatesGenerator();
     initLoveInbox();
+    initSharedCalendar();
+    initSleepWidget();
+  }
+
+  // ---- 4. HOMEPAGE SHARED CALENDAR ----
+  function renderCalendar() {
+    const grid = document.getElementById('cal-grid');
+    const monthLbl = document.getElementById('cal-month-label');
+    if (!grid || !monthLbl) return;
+
+    const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    monthLbl.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+    const specials = window.STORY_CONFIG.SPECIAL_CALENDAR_DATES || {};
+    const firstDow = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const now = new Date();
+    const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+    grid.innerHTML = '';
+    for (let i = 0; i < firstDow; i++) {
+      const pad = document.createElement('div');
+      pad.className = 'cal-cell cal-pad';
+      grid.appendChild(pad);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = formatDateKey(calYear, calMonth, day);
+      const mmdd = `${pad2(calMonth + 1)}-${pad2(day)}`;
+      const special = specials[mmdd];
+      const dayEvents = calendarEventsList.filter((ev) => ev.dateKey === key);
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell';
+      if (key === todayKey) cell.classList.add('is-today');
+      if (key === selectedDateKey) cell.classList.add('is-selected');
+      if (mmdd === '07-11') cell.classList.add('is-special-dating');
+      if (mmdd === '09-11') cell.classList.add('is-special-anniv');
+      if (dayEvents.length > 0) cell.classList.add('has-events');
+
+      const num = document.createElement('span');
+      num.className = 'cal-day-num';
+      num.textContent = String(day);
+      cell.appendChild(num);
+
+      const badgeRow = document.createElement('span');
+      badgeRow.className = 'cal-day-badges';
+      if (special) badgeRow.textContent += special.icon;
+      if (dayEvents.length > 0) badgeRow.textContent += dayEvents[0].icon || '•';
+      cell.appendChild(badgeRow);
+
+      cell.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        selectedDateKey = key;
+        renderCalendar();
+      });
+
+      grid.appendChild(cell);
+    }
+
+    renderSelectedCalendarDay();
+  }
+
+  function renderSelectedCalendarDay() {
+    const labelEl = document.getElementById('cal-selected-date-label');
+    const listEl = document.getElementById('cal-day-events-list');
+    if (!labelEl || !listEl) return;
+
+    const parts = selectedDateKey.split('-');
+    const mmdd = `${parts[1]}-${parts[2]}`;
+    const specials = window.STORY_CONFIG.SPECIAL_CALENDAR_DATES || {};
+    const special = specials[mmdd];
+    const dayEvents = calendarEventsList.filter((ev) => ev.dateKey === selectedDateKey);
+
+    labelEl.textContent = `DATE: ${selectedDateKey}`;
+    listEl.innerHTML = '';
+
+    if (special) {
+      const li = document.createElement('li');
+      li.className = 'cal-ev-item is-special';
+      li.innerHTML = `<span>${special.icon} <strong>${special.title}</strong> · ${special.note}</span>`;
+      listEl.appendChild(li);
+    }
+
+    dayEvents.forEach((ev) => {
+      const li = document.createElement('li');
+      li.className = 'cal-ev-item';
+      const txt = document.createElement('span');
+      txt.textContent = `${ev.icon || '♥'} ${ev.title}${ev.note ? ' · ' + ev.note : ''}`;
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'pixel-btn pixel-btn-sm cal-ev-del';
+      del.textContent = '✕';
+      del.addEventListener('click', () => {
+        window.AudioSFX.cancel();
+        window.FirebaseSync.deleteCalendarEvent(ev.id);
+      });
+
+      li.appendChild(txt);
+      li.appendChild(del);
+      listEl.appendChild(li);
+    });
+
+    if (!special && dayEvents.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'cal-ev-empty';
+      empty.textContent = 'No plans on this day yet. Add one below!';
+      listEl.appendChild(empty);
+    }
+  }
+
+  function initSharedCalendar() {
+    const prevBtn = document.getElementById('btn-cal-prev');
+    const nextBtn = document.getElementById('btn-cal-next');
+    const todayBtn = document.getElementById('btn-cal-today');
+    const form = document.getElementById('cal-event-form');
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        calMonth -= 1;
+        if (calMonth < 0) {
+          calMonth = 11;
+          calYear -= 1;
+        }
+        renderCalendar();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        calMonth += 1;
+        if (calMonth > 11) {
+          calMonth = 0;
+          calYear += 1;
+        }
+        renderCalendar();
+      });
+    }
+    if (todayBtn) {
+      todayBtn.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        const now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth();
+        selectedDateKey = formatDateKey(calYear, calMonth, now.getDate());
+        renderCalendar();
+      });
+    }
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const titleEl = document.getElementById('cal-event-title');
+        const noteEl = document.getElementById('cal-event-note');
+        const iconEl = document.getElementById('cal-event-icon');
+        const title = titleEl ? titleEl.value.trim() : '';
+        if (!title) return;
+
+        await window.FirebaseSync.addCalendarEvent({
+          dateKey: selectedDateKey,
+          title,
+          note: noteEl ? noteEl.value.trim() : '',
+          icon: iconEl ? iconEl.value : '♥',
+          addedBy: activeIdentity
+        });
+        window.AudioSFX.confirm();
+        if (titleEl) titleEl.value = '';
+        if (noteEl) noteEl.value = '';
+      });
+    }
+
+    window.FirebaseSync.subscribeCalendarEvents((list) => {
+      calendarEventsList = list || [];
+      renderCalendar();
+    });
+    renderCalendar();
+  }
+
+  // ---- 5. TOP CORNER "IS KIDDO SLEEPING?" WIDGET ----
+  function pickRandomNonRepeat(arr, lastIdx) {
+    if (!arr || !arr.length) return { idx: 0, text: '' };
+    if (arr.length === 1) return { idx: 0, text: arr[0] };
+    let idx = Math.floor(Math.random() * arr.length);
+    if (idx === lastIdx) idx = (idx + 1) % arr.length;
+    return { idx, text: arr[idx] };
+  }
+
+  function initSleepWidget() {
+    const yesBtn = document.getElementById('btn-sleep-yes');
+    const noBtn = document.getElementById('btn-sleep-no');
+    const replyEl = document.getElementById('sleep-widget-reply');
+    if (!yesBtn || !noBtn || !replyEl) return;
+
+    const showReply = (text, tone) => {
+      replyEl.textContent = text;
+      replyEl.classList.remove('is-yes', 'is-no', 'pop');
+      void replyEl.offsetWidth;
+      replyEl.classList.add(tone, 'pop');
+    };
+
+    yesBtn.addEventListener('click', () => {
+      const cfg = window.STORY_CONFIG.SLEEP_WIDGET || {};
+      const pick = pickRandomNonRepeat(cfg.yesMessages, lastSleepYesIdx);
+      lastSleepYesIdx = pick.idx;
+      window.AudioSFX.cursor();
+      showReply(pick.text, 'is-yes');
+    });
+
+    noBtn.addEventListener('click', () => {
+      const cfg = window.STORY_CONFIG.SLEEP_WIDGET || {};
+      const pick = pickRandomNonRepeat(cfg.noMessages, lastSleepNoIdx);
+      lastSleepNoIdx = pick.idx;
+      window.AudioSFX.confirm();
+      showReply(pick.text, 'is-no');
+    });
   }
 
   window.HubModes = {

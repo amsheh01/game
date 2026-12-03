@@ -2129,6 +2129,518 @@ input, textarea, select {
   overflow-y: auto;
 }
 
+/* ==================== LIVE INCOMING MESSAGE BANNER ==================== */
+.live-msg-popup {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 600;
+  width: min(92vw, 460px);
+  background: rgba(18, 16, 30, 0.97);
+  border: 3px solid var(--border-gold);
+  box-shadow: 0 6px 0 #07050e, 0 0 22px rgba(255, 77, 121, 0.45);
+  padding: 12px 14px;
+  animation: livePopIn 0.25s ease-out;
+}
+
+@keyframes livePopIn {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.live-msg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 8px;
+  margin-bottom: 6px;
+}
+
+.live-msg-sender {
+  color: var(--accent-pink);
+}
+
+.live-msg-time {
+  color: var(--text-muted);
+}
+
+.live-msg-text {
+  font-size: 9px;
+  line-height: 1.65;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.live-msg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* ==================== TOP CORNER "IS KIDDO SLEEPING?" WIDGET ==================== */
+.menu-hero-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.menu-hero-row .title-lockup {
+  margin-bottom: 0;
+}
+
+.sleep-widget {
+  width: 245px;
+  padding: 10px 12px;
+  border-color: var(--border-gold);
+  background: rgba(18, 16, 30, 0.94);
+  text-align: center;
+}
+
+.sleep-widget-q {
+  font-size: 8.5px;
+  color: var(--border-gold);
+  margin-bottom: 8px;
+}
+
+.sleep-widget-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sleep-btn-yes {
+  border-color: var(--accent-cyan);
+  background: #133057;
+}
+
+.sleep-btn-no {
+  border-color: var(--accent-pink);
+  background: #5c163a;
+}
+
+.sleep-widget-reply {
+  font-size: 7.5px;
+  line-height: 1.55;
+  min-height: 30px;
+  padding: 6px;
+  background: #0d0b18;
+  border: 2px solid #352d59;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sleep-widget-reply.is-yes {
+  border-color: var(--accent-cyan);
+  color: #b7f6ff;
+}
+
+.sleep-widget-reply.is-no {
+  border-color: var(--accent-pink);
+  color: #ffd1df;
+}
+
+.sleep-widget-reply.pop {
+  animation: sleepReplyPop 0.24s ease-out;
+}
+
+@keyframes sleepReplyPop {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+
+/* ==================== HOMEPAGE CALENDAR + LEAVE A MESSAGE ==================== */
+.homepage-widgets-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.cal-widget,
+.leave-msg-widget {
+  padding: 12px 14px;
+}
+
+.cal-head,
+.leave-msg-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cal-title {
+  font-size: 10px;
+  color: var(--border-gold);
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 7px;
+}
+
+.cal-leg-item {
+  padding: 2px 5px;
+  border: 1px solid #443b6e;
+  background: #12101E;
+}
+
+.leg-dating {
+  color: var(--accent-pink);
+  border-color: var(--accent-pink);
+}
+
+.leg-anniv {
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-month-label {
+  font-size: 8px;
+  color: var(--text-main);
+  min-width: 72px;
+  text-align: center;
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-weekdays {
+  font-size: 6.5px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.cal-cell {
+  min-height: 36px;
+  background: #12101E;
+  border: 2px solid #352d59;
+  color: var(--text-main);
+  font-family: var(--font-pixel);
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.cal-cell:hover {
+  border-color: var(--border-gold);
+}
+
+.cal-cell.cal-pad {
+  background: rgba(18, 16, 30, 0.35);
+  border-color: transparent;
+  cursor: default;
+}
+
+.cal-cell.is-today {
+  border-color: var(--border-gold);
+}
+
+.cal-cell.is-selected {
+  background: #2b2250;
+  border-color: #FFF6E5;
+  box-shadow: 0 0 8px rgba(255, 246, 229, 0.35);
+}
+
+.cal-cell.is-special-dating {
+  border-color: var(--accent-pink);
+  background: rgba(255, 77, 121, 0.22);
+}
+
+.cal-cell.is-special-anniv {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 232, 255, 0.2);
+}
+
+.cal-cell.has-events .cal-day-num {
+  color: var(--border-gold);
+}
+
+.cal-day-num {
+  font-size: 7.5px;
+}
+
+.cal-day-badges {
+  font-size: 8px;
+  line-height: 1;
+  min-height: 9px;
+}
+
+.cal-day-detail {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px solid #352d59;
+}
+
+.cal-detail-head {
+  font-size: 8px;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.cal-day-events-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.cal-ev-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 7.5px;
+  padding: 5px 7px;
+  background: #12101E;
+  border: 2px solid #443b6e;
+}
+
+.cal-ev-item.is-special {
+  border-color: var(--border-gold);
+  color: var(--border-gold);
+}
+
+.cal-ev-empty {
+  font-size: 7.5px;
+  color: var(--text-muted);
+}
+
+.cal-event-form {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.cal-icon-select {
+  padding: 6px 4px;
+  font-size: 9px;
+}
+
+.sender-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sender-chip {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  padding: 4px 7px;
+  background: #12101E;
+  border: 2px solid #443b6e;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.sender-chip[data-player="him"].active {
+  background: #133c6e;
+  border-color: var(--accent-cyan);
+  color: #FFF6E5;
+}
+
+.sender-chip[data-player="her"].active {
+  background: #6b1542;
+  border-color: var(--accent-pink);
+  color: #FFF6E5;
+}
+
+.leave-msg-sub {
+  font-size: 7.5px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.home-msg-recent {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 155px;
+  overflow-y: auto;
+}
+
+.home-msg-row {
+  font-size: 8px;
+  line-height: 1.5;
+  padding: 6px 8px;
+  background: #12101E;
+  border-left: 3px solid var(--border-light);
+  word-break: break-word;
+}
+
+.home-msg-row.from-him {
+  border-left-color: var(--accent-cyan);
+}
+
+.home-msg-row.from-her {
+  border-left-color: var(--accent-pink);
+}
+
+.home-msg-tm {
+  font-size: 6.5px;
+  color: var(--text-muted);
+}
+
+.home-msg-empty {
+  font-size: 8px;
+  color: var(--text-muted);
+  padding: 8px;
+  text-align: center;
+}
+
+.leave-msg-foot {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ==================== LET'S GO ON A DATE MINI GAMES ==================== */
+.date-mini-locs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.date-loc-btn.active {
+  background: var(--accent-pink);
+  border-color: var(--border-gold);
+  color: #FFF6E5;
+}
+
+.happy-bar-panel {
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-color: var(--border-gold);
+}
+
+.happy-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  margin-bottom: 6px;
+}
+
+.happy-bar-label {
+  color: var(--accent-pink);
+}
+
+.happy-bar-pct {
+  color: var(--border-gold);
+}
+
+.happy-bar-track {
+  width: 100%;
+  height: 18px;
+  background: #12101E;
+  border: 2px solid #564B8A;
+  padding: 2px;
+}
+
+.happy-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FF4D79, #FFD13B, #38E8FF);
+  transition: width 0.35s ease;
+}
+
+#date-mini-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 270;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.date-mini-controls {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.date-mini-prompt {
+  font-size: 10px;
+  color: var(--border-gold);
+  margin-bottom: 8px;
+}
+
+.date-mini-reaction {
+  font-size: 8.5px;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
+  min-height: 22px;
+}
+
+.date-mini-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.date-choice-btn {
+  font-size: 8.5px;
+  padding: 10px 8px;
+  border-color: var(--accent-pink);
+}
+
+.date-choice-btn:hover {
+  border-color: var(--border-gold);
+  background: #3a2356;
+}
+
+.date-mini-cal-save {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cal-date-input {
+  max-width: 170px;
+}
+
+.date-mini-cal-status {
+  font-size: 8px;
+  color: var(--accent-green);
+  margin-top: 6px;
+  min-height: 14px;
+}
+
 /* Responsive Tweaks */
 @media (max-width: 760px) {
   .protagonist-grid,
@@ -2137,8 +2649,16 @@ input, textarea, select {
   .dates-layout,
   .fighter-dossier,
   .trophy-summary-row,
-  .coop-hud-strip {
+  .coop-hud-strip,
+  .menu-hero-row,
+  .homepage-widgets-grid,
+  .date-mini-choices,
+  .cal-event-form {
     grid-template-columns: 1fr;
+  }
+
+  .sleep-widget {
+    width: 100%;
   }
 
   .sky-preview-bar {

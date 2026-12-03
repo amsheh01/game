@@ -30,7 +30,8 @@
     savedDates: `${ROOM_PREFIX}_saved_dates`,
     customIdeas: `${ROOM_PREFIX}_custom_date_ideas`,
     memories: `${ROOM_PREFIX}_unlocked_memories`,
-    coopMeta: `${ROOM_PREFIX}_coop_meta`
+    coopMeta: `${ROOM_PREFIX}_coop_meta`,
+    calendarEvents: `${ROOM_PREFIX}_calendar_events`
   };
 
   const listeners = {
@@ -40,6 +41,7 @@
     customIdeas: new Set(),
     memories: new Set(),
     coopMeta: new Set(),
+    calendarEvents: new Set(),
     mode: new Set()
   };
 
@@ -144,6 +146,10 @@
         bonusXp: 0
       }));
     }
+
+    if (!localStorage.getItem(KEYS.calendarEvents)) {
+      localStorage.setItem(KEYS.calendarEvents, JSON.stringify([]));
+    }
   }
 
   function readLocal(channel) {
@@ -185,7 +191,7 @@
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
-    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta'].forEach(emitLocal);
+    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
   }
 
   function init() {
@@ -271,6 +277,16 @@
       },
       (err) => switchToLocalFallback(err)
     );
+
+    col('calendar_events')
+      .orderBy('createdAt', 'asc')
+      .onSnapshot(
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          listeners.calendarEvents.forEach((cb) => cb(items));
+        },
+        (err) => switchToLocalFallback(err)
+      );
   }
 
   function uid() {
@@ -322,6 +338,50 @@
       listeners.coopMeta.add(cb);
       if (!isLiveFirebase) cb(readLocal('coopMeta'));
       return () => listeners.coopMeta.delete(cb);
+    },
+
+    subscribeCalendarEvents(cb) {
+      listeners.calendarEvents.add(cb);
+      if (!isLiveFirebase) cb(readLocal('calendarEvents'));
+      return () => listeners.calendarEvents.delete(cb);
+    },
+
+    async addCalendarEvent({ dateKey, title, note, icon, addedBy }) {
+      const entry = {
+        id: uid(),
+        dateKey,
+        title: (title || '').trim().slice(0, 60),
+        note: (note || '').trim().slice(0, 120),
+        icon: icon || '♥',
+        addedBy: addedBy || 'him',
+        createdAt: Date.now()
+      };
+      if (isLiveFirebase && db) {
+        try {
+          await db.collection(`${ROOM_PREFIX}_calendar_events`).add(entry);
+          this.recordActivityDay();
+          return entry;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const list = [...readLocal('calendarEvents'), entry];
+      writeLocal('calendarEvents', list);
+      this.recordActivityDay();
+      return entry;
+    },
+
+    async deleteCalendarEvent(id) {
+      if (isLiveFirebase && db) {
+        try {
+          await db.collection(`${ROOM_PREFIX}_calendar_events`).doc(id).delete();
+          return;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const list = readLocal('calendarEvents').filter((ev) => ev.id !== id);
+      writeLocal('calendarEvents', list);
     },
 
     async recordActivityDay() {

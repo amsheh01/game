@@ -17,11 +17,16 @@
   let touchPadMode = 'auto'; // 'auto' | 'on' | 'off'
   let deferredInstallPrompt = null;
 
-  // Secret 6-button cheat code on homepage: Up, Up, Down, Down, U, J
-  const SECRET_CODE = ['UP', 'UP', 'DOWN', 'DOWN', 'KeyU', 'KeyJ'];
+  // Secret 6-button cheat codes on homepage:
+  // Sequence A: U, I, O, J, K, L
+  // Sequence B: Up, Up, Down, Down, U, J
+  const SECRET_CODES = [
+    ['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'],
+    ['UP', 'UP', 'DOWN', 'DOWN', 'KeyU', 'KeyJ']
+  ];
   let secretBuffer = [];
 
-  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
+  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'dates', 'inbox'];
 
   function showScreen(name) {
     if (currentScreen === 'fight' && name !== 'fight') {
@@ -32,6 +37,9 @@
     }
     if (currentScreen === 'select' && name !== 'select') {
       stopSelectPreviews();
+    }
+    if (currentScreen === 'date-game' && name !== 'date-game' && window.DateMiniGame) {
+      window.DateMiniGame.stopLoop();
     }
 
     currentScreen = name;
@@ -56,8 +64,12 @@
       updateCharacterDossier();
     } else if (name === 'memories') {
       renderTrophyRoom();
+    } else if (name === 'date-game' && window.DateMiniGame) {
+      window.DateMiniGame.startLoop();
     }
   }
+
+  window.ArcadeRouter = { showScreen };
 
   // ---- CABINET HEADER CONTROLS ----
   function initHeaderToggles() {
@@ -245,12 +257,11 @@
     });
   }
 
-  // ---- SECRET 6-BUTTON CHEAT CODE ON HOMEPAGE (Up, Up, Down, Down, U, J) ----
+  // ---- SECRET 6 BUTTON CHEAT CODES ON HOMEPAGE (U I O J K L or Up Up Down Down U J) ----
   function mapKeyToSecretToken(code) {
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'UP') return 'UP';
     if (code === 'ArrowDown' || code === 'KeyS' || code === 'DOWN') return 'DOWN';
-    if (code === 'KeyU') return 'KeyU';
-    if (code === 'KeyJ') return 'KeyJ';
+    if (['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'].includes(code)) return code;
     return null;
   }
 
@@ -261,16 +272,37 @@
       secretBuffer = [];
       return;
     }
-    if (SECRET_CODE[secretBuffer.length] === token) {
-      secretBuffer.push(token);
-      if (window.AudioSFX) window.AudioSFX.cursor();
-      if (secretBuffer.length === SECRET_CODE.length) {
-        secretBuffer = [];
-        activateSecretOverdrive();
-      }
-    } else {
-      secretBuffer = token === SECRET_CODE[0] ? [token] : [];
+    secretBuffer.push(token);
+    if (secretBuffer.length > 6) {
+      secretBuffer = secretBuffer.slice(-6);
     }
+    if (window.AudioSFX) window.AudioSFX.cursor();
+
+    const matched = SECRET_CODES.some(
+      (code) =>
+        secretBuffer.length === code.length &&
+        code.every((k, idx) => secretBuffer[idx] === k)
+    );
+    if (matched) {
+      secretBuffer = [];
+      activateSecretOverdrive();
+    }
+  }
+
+  function openSecretBonusModal() {
+    const note = window.STORY_CONFIG.SECRET_CHEAT_LOVE_NOTE;
+    const titleEl = document.getElementById('secret-modal-title');
+    const bodyEl = document.getElementById('secret-modal-body');
+    const modal = document.getElementById('secret-note-modal');
+    if (titleEl) titleEl.textContent = note.title;
+    if (bodyEl) bodyEl.textContent = note.message;
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeSecretBonusModal() {
+    window.AudioSFX.cancel();
+    const modal = document.getElementById('secret-note-modal');
+    if (modal) modal.classList.add('hidden');
   }
 
   function activateSecretOverdrive() {
@@ -283,6 +315,7 @@
     document.getElementById('secret-note-body').textContent = note.message;
     document.getElementById('arcade-logo').classList.add('overdrive');
     document.getElementById('secret-toast').classList.remove('hidden');
+    openSecretBonusModal();
   }
 
   function initSecretTitleCheat() {
@@ -306,6 +339,24 @@
       });
       pad.querySelectorAll('.secret-key-btn').forEach((btn) => {
         btn.addEventListener('click', () => handleSecretKey(btn.dataset.key));
+      });
+    }
+
+    const closeBtn = document.getElementById('btn-close-secret-modal');
+    const okBtn = document.getElementById('btn-secret-modal-ok');
+    const againBtn = document.getElementById('btn-secret-celebrate-again');
+    const modal = document.getElementById('secret-note-modal');
+    if (closeBtn) closeBtn.addEventListener('click', closeSecretBonusModal);
+    if (okBtn) okBtn.addEventListener('click', closeSecretBonusModal);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target.id === 'secret-note-modal') closeSecretBonusModal();
+      });
+    }
+    if (againBtn) {
+      againBtn.addEventListener('click', () => {
+        window.AudioSFX.secretUnlock();
+        window.HomepageScene.triggerSecretCelebration();
       });
     }
   }
@@ -727,6 +778,14 @@
     initHeaderToggles();
     initMainMenu();
     initCharacterSelect();
+    if (window.DateMiniGame) window.DateMiniGame.init();
+    const miniMenuBtn = document.getElementById('btn-date-mini-menu');
+    if (miniMenuBtn) {
+      miniMenuBtn.addEventListener('click', () => {
+        window.AudioSFX.cancel();
+        showScreen('menu');
+      });
+    }
     window.HubModes.init();
     showScreen('prologue');
 

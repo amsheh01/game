@@ -630,11 +630,146 @@ window.STORY_CONFIG = {
     }
   ],
 
-  // 4. SECRET 6-BUTTON CHEAT CODE HIDDEN LOVE NOTE (Up, Up, Down, Down, U, J)
+  // 4. SECRET 6 BUTTON CHEAT CODE HIDDEN BONUS NOTE (U, I, O, J, K, L or Up, Up, Down, Down, U, J)
   SECRET_CHEAT_LOVE_NOTE: {
-    title: 'SECRET 6 BUTTON LOVE NOTE UNLOCKED!',
+    title: 'SECRET BONUS NOTE',
     message:
       'Psst, you found the secret arcade code! Just wanted to remind you that out of every player in the world, you will ALWAYS be my #1 partner. I love you more than yesterday and less than tomorrow ♥ (+250 Coop XP)'
+  },
+
+  // 4B. TOP CORNER "IS KIDDO SLEEPING?" WIDGET VARIATIONS
+  SLEEP_WIDGET: {
+    question: 'IS KIDDO SLEEPING?',
+    yesMessages: [
+      'She must be dreaming about you ♥',
+      'Kiddo is recharging... probably dreaming of you!',
+      'Sweet dreams about your next date together ★',
+      'Shh... sleeping tight and dreaming of Boody ♥'
+    ],
+    noMessages: [
+      'She must miss you ♥',
+      'Go talk to her right now!',
+      "I'm sure she thinks about you!",
+      'Sure she wants to kiss you rn ♥',
+      'Send Kiddo a sweet note in the inbox!'
+    ]
+  },
+
+  // 4C. PRE MARKED SPECIAL DATES ON SHARED CALENDAR (MM-DD annual milestones)
+  SPECIAL_CALENDAR_DATES: {
+    '07-11': {
+      title: 'Started Dating',
+      note: '7/11 Spark Day ♥',
+      icon: '♥'
+    },
+    '09-11': {
+      title: 'Official Anniversary',
+      note: '9/11 Anniversary ★',
+      icon: '★'
+    }
+  },
+
+  // 4D. "LET'S GO ON A DATE" INTERACTIVE MINI GAMES
+  DATE_ADVENTURES: {
+    cafe: {
+      id: 'cafe',
+      title: 'CAFE DATE',
+      subtitle: 'Cozy coffee corner, warm pastries & sweet talks',
+      calendarTitle: 'Cozy Pixel Cafe Date',
+      calendarIcon: '☕',
+      steps: [
+        {
+          prompt: 'Step 1: Order your drinks at the pixel counter!',
+          choices: [
+            { label: 'Two Iced Lattes & Caramel', reaction: 'Kiddo lights up! Exact usual order unlocked ♥', happyGain: 35, prop: 'iced_coffee' },
+            { label: 'Hot Cocoa & Marshmallows', reaction: 'Warm mugs and extra whipped cream smiles!', happyGain: 34, prop: 'cocoa' },
+            { label: 'Sparkling Iced Matcha', reaction: 'Refreshing sips and cute clinks across the counter!', happyGain: 32, prop: 'matcha' }
+          ]
+        },
+        {
+          prompt: 'Step 2: Pick something sweet from the pastry case!',
+          choices: [
+            { label: 'Warm Glazed Croissant', reaction: 'Sharing flaky bites makes both hearts float!', happyGain: 35, prop: 'croissant' },
+            { label: 'Strawberry Shortcake', reaction: 'Two forks, one berry slice, huge grins ♥', happyGain: 35, prop: 'cake' },
+            { label: 'Cinnamon Sugar Swirl', reaction: 'Sweetest aroma in the whole 16 bit cafe!', happyGain: 33, prop: 'swirl' }
+          ]
+        },
+        {
+          prompt: 'Step 3: Choose your cozy corner activity!',
+          choices: [
+            { label: 'Window Booth Hand Holding', reaction: 'Golden light hits the booth as you laugh together ♥', happyGain: 36, prop: 'hearts' },
+            { label: 'Swap Headphones Playlist', reaction: 'Listening to each other\'s favorite song on repeat ★', happyGain: 35, prop: 'music' },
+            { label: 'Doodle Cute Napkin Notes', reaction: 'Saving little doodles as pocket keepsakes ♥', happyGain: 35, prop: 'doodle' }
+          ]
+        }
+      ]
+    },
+    museum: {
+      id: 'museum',
+      title: 'MUSEUM DATE',
+      subtitle: 'Pixel galleries, starry halls & souvenir Polaroids',
+      calendarTitle: 'Starry Pixel Museum Date',
+      calendarIcon: '🖼',
+      steps: [
+        {
+          prompt: 'Step 1: Pick which wing of the pixel museum to explore first!',
+          choices: [
+            { label: 'Starry Cosmos Hall', reaction: 'Walking hand in hand beneath glowing pixel nebulae ★', happyGain: 35, prop: 'cosmos' },
+            { label: 'Retro Arcade History', reaction: 'Geeking out over classic cabinets together ♥', happyGain: 34, prop: 'arcade_art' },
+            { label: 'Botanical Glass Wing', reaction: 'Every pixel blossom looks calmer beside you ♥', happyGain: 34, prop: 'botanical' }
+          ]
+        },
+        {
+          prompt: 'Step 2: Stop at a favorite exhibit together!',
+          choices: [
+            { label: 'Whisper Silly Art Captions', reaction: 'Trying not to burst out laughing in the quiet hall!', happyGain: 35, prop: 'laugh' },
+            { label: 'Sketch Each Other\'s Portrait', reaction: '10/10 masterpiece... totally museum worthy ♥', happyGain: 35, prop: 'sketch' },
+            { label: 'Read Old Love Letters', reaction: 'Stealing a glance that says everything without words ♥', happyGain: 34, prop: 'letters' }
+          ]
+        },
+        {
+          prompt: 'Step 3: Strike a pose by the marble arch!',
+          choices: [
+            { label: 'Take a Pixel Photo Together', reaction: '*CLICK!* Flash! Instant museum Polaroid keepsake ★', happyGain: 38, prop: 'photo' },
+            { label: 'Sweet Forehead Kiss Snap', reaction: '*CLICK!* Frame of the year right there ♥', happyGain: 38, prop: 'photo' },
+            { label: 'Silly Peace Sign Selfie', reaction: '*CLICK!* Pure chaotic joy captured forever ★', happyGain: 36, prop: 'photo' }
+          ]
+        }
+      ]
+    },
+    picnic: {
+      id: 'picnic',
+      title: 'PICNIC DATE',
+      subtitle: 'Checkered blanket, golden sunset & stargazing',
+      calendarTitle: 'Sunset & Stargazing Picnic',
+      calendarIcon: '🌙',
+      steps: [
+        {
+          prompt: 'Step 1: Unpack the checkered pixel picnic basket!',
+          choices: [
+            { label: 'Strawberries & Iced Coffee', reaction: 'Fresh berries plus Kiddo\'s favorite sip ♥', happyGain: 35, prop: 'berries' },
+            { label: 'Warm Tacos & Boba', reaction: 'Ultimate park feast unlocked!', happyGain: 34, prop: 'tacos' },
+            { label: 'Cheese Board & Cookies', reaction: 'Cozy snack spread all across the blanket ♥', happyGain: 34, prop: 'cookies' }
+          ]
+        },
+        {
+          prompt: 'Step 2: Pick the soundtrack on the portable speaker!',
+          choices: [
+            { label: 'Chill Lo Fi Sunset Beats', reaction: 'Soft warm breeze and leaning shoulders together ♥', happyGain: 35, prop: 'lofi' },
+            { label: '8 Bit Romantic Chiptunes', reaction: 'Our very own SNES sunset soundtrack ★', happyGain: 35, prop: 'chiptune' },
+            { label: 'Slow Acoustic Love Songs', reaction: 'Humming along quietly side by side ♥', happyGain: 34, prop: 'acoustic' }
+          ]
+        },
+        {
+          prompt: 'Step 3: Night falls over the park. Look up together!',
+          choices: [
+            { label: 'Connect Pixel Constellations', reaction: 'Look! The stars drew a glowing heart in the sky ♥', happyGain: 36, prop: 'stargaze' },
+            { label: 'Make a Shooting Star Wish', reaction: 'Both of us wished for the exact same thing ★', happyGain: 38, prop: 'stargaze' },
+            { label: 'Cozy Blanket Hug Watch', reaction: 'Warmest night sky under a thousand pixel stars ♥', happyGain: 36, prop: 'stargaze' }
+          ]
+        }
+      ]
+    }
   },
 
   // 5. PIXEL MOOD ICONS FOR DAILY UPDATE BOARD

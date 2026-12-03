@@ -32,6 +32,19 @@
     <button type="button" class="sky-mode-btn active" data-sky="live">LIVE</button>
   </div>
 
+  <!-- Live Floating 16-Bit Incoming Message Banner -->
+  <div id="live-msg-popup" class="live-msg-popup pixel-panel hidden" role="status" aria-live="polite">
+    <div class="live-msg-head">
+      <span id="live-msg-sender" class="live-msg-sender">NEW MESSAGE FROM KIDDO ♥</span>
+      <span id="live-msg-time" class="live-msg-time">JUST NOW</span>
+    </div>
+    <p id="live-msg-text" class="live-msg-text"></p>
+    <div class="live-msg-actions">
+      <button type="button" id="btn-live-msg-open" class="pixel-btn pixel-btn-sm pixel-btn-gold">OPEN INBOX ►</button>
+      <button type="button" id="btn-live-msg-close" class="pixel-btn pixel-btn-sm">✕</button>
+    </div>
+  </div>
+
   <div class="arcade-shell">
     <!-- Top Arcade Cabinet Header Bar -->
     <header class="cabinet-bar">
@@ -105,28 +118,44 @@
           </div>
         </div>
 
-        <div class="title-lockup" id="title-lockup">
-          <div class="title-super-tag">SNES / CPS2 CHAMPION EDITION</div>
-          <h1 class="arcade-logo" id="arcade-logo">
-            <span class="logo-line-1">LOVE FIGHTER II'</span>
-            <span class="logo-line-2">HEART EDITION</span>
-          </h1>
-          <div class="insert-coin-blink">
-            ★ PRESS START OR SELECT A MODE ★
-            <button id="btn-secret-pad-toggle" class="secret-coin-btn" title="Secret 6 Button Input">●</button>
+        <div class="menu-hero-row">
+          <div class="title-lockup" id="title-lockup">
+            <div class="title-super-tag">SNES / CPS2 CHAMPION EDITION</div>
+            <h1 class="arcade-logo" id="arcade-logo">
+              <span class="logo-line-1">LOVE FIGHTER II'</span>
+              <span class="logo-line-2">HEART EDITION</span>
+            </h1>
+            <div class="insert-coin-blink">
+              ★ PRESS START OR SELECT A MODE ★
+              <button id="btn-secret-pad-toggle" class="secret-coin-btn" title="Secret 6 Button Input">●</button>
+            </div>
+            <div id="secret-toast" class="secret-toast hidden">
+              <div id="secret-note-title" style="color:#E62E45;margin-bottom:6px;">SECRET BONUS NOTE!</div>
+              <div id="secret-note-body" style="font-size:9px;line-height:1.6;"></div>
+            </div>
+            <!-- Touch helper for secret 6 button codes (U I O J K L or Up Up Down Down U J) -->
+            <div id="secret-touch-pad" class="secret-touch-pad hidden">
+              <span class="secret-pad-label">6 BTN CODE:</span>
+              <button type="button" class="secret-key-btn" data-key="UP">▲</button>
+              <button type="button" class="secret-key-btn" data-key="DOWN">▼</button>
+              <button type="button" class="secret-key-btn" data-key="KeyU">U</button>
+              <button type="button" class="secret-key-btn" data-key="KeyI">I</button>
+              <button type="button" class="secret-key-btn" data-key="KeyO">O</button>
+              <button type="button" class="secret-key-btn" data-key="KeyJ">J</button>
+              <button type="button" class="secret-key-btn" data-key="KeyK">K</button>
+              <button type="button" class="secret-key-btn" data-key="KeyL">L</button>
+            </div>
           </div>
-          <div id="secret-toast" class="secret-toast hidden">
-            <div id="secret-note-title" style="color:#E62E45;margin-bottom:6px;">SECRET LOVE NOTE UNLOCKED!</div>
-            <div id="secret-note-body" style="font-size:9px;line-height:1.6;"></div>
-          </div>
-          <!-- Touch helper for Up, Up, Down, Down, U, J secret code on mobile -->
-          <div id="secret-touch-pad" class="secret-touch-pad hidden">
-            <span class="secret-pad-label">SECRET CODE:</span>
-            <button type="button" class="secret-key-btn" data-key="UP">▲</button>
-            <button type="button" class="secret-key-btn" data-key="DOWN">▼</button>
-            <button type="button" class="secret-key-btn" data-key="KeyU">U</button>
-            <button type="button" class="secret-key-btn" data-key="KeyJ">J</button>
-          </div>
+
+          <!-- Top-Corner "Is kiddo sleeping?" Widget -->
+          <aside id="sleep-corner-widget" class="sleep-widget pixel-panel" aria-label="Is kiddo sleeping widget">
+            <div class="sleep-widget-q">IS KIDDO SLEEPING?</div>
+            <div class="sleep-widget-btns">
+              <button type="button" id="btn-sleep-yes" class="pixel-btn pixel-btn-sm sleep-btn-yes">YES</button>
+              <button type="button" id="btn-sleep-no" class="pixel-btn pixel-btn-sm sleep-btn-no">NO</button>
+            </div>
+            <div id="sleep-widget-reply" class="sleep-widget-reply">Tap YES or NO ♥</div>
+          </aside>
         </div>
 
         <!-- Co-Op XP & Streak Counter -->
@@ -187,6 +216,18 @@
             <span class="mode-arrow">►</span>
           </button>
 
+          <button class="mode-card mode-dates" data-nav="date-game">
+            <div class="mode-badge">MINI GAME</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="dates" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>LET'S GO ON A DATE</h2>
+              <p>Play Cafe, Museum &amp; Picnic mini games and fill the HAPPY BAR to 100%!</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+
           <button class="mode-card mode-dates" data-nav="dates">
             <div class="mode-badge">ROULETTE</div>
             <div class="mode-icon-box">
@@ -223,6 +264,72 @@
             <span class="mode-arrow">►</span>
           </button>
         </nav>
+
+        <!-- Homepage Shared Calendar + Quick Leave a Message Hub -->
+        <div class="homepage-widgets-grid">
+          <section id="homepage-calendar-panel" class="pixel-panel cal-widget" aria-label="Shared Couple Calendar">
+            <div class="cal-head">
+              <div>
+                <h2 class="cal-title">★ SHARED CALENDAR ★</h2>
+                <div class="cal-legend">
+                  <span class="cal-leg-item leg-dating">♥ 7/11 STARTED DATING</span>
+                  <span class="cal-leg-item leg-anniv">★ 9/11 ANNIVERSARY</span>
+                </div>
+              </div>
+              <div class="cal-nav">
+                <button type="button" id="btn-cal-prev" class="pixel-btn pixel-btn-sm">◄</button>
+                <span id="cal-month-label" class="cal-month-label">DEC 2026</span>
+                <button type="button" id="btn-cal-next" class="pixel-btn pixel-btn-sm">►</button>
+                <button type="button" id="btn-cal-today" class="pixel-btn pixel-btn-sm pixel-btn-gold">TODAY</button>
+              </div>
+            </div>
+
+            <div class="cal-weekdays">
+              <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+            </div>
+            <div id="cal-grid" class="cal-grid"></div>
+
+            <div id="cal-day-detail" class="cal-day-detail">
+              <div class="cal-detail-head">
+                <strong id="cal-selected-date-label">SELECT A DAY</strong>
+              </div>
+              <ul id="cal-day-events-list" class="cal-day-events-list"></ul>
+              <form id="cal-event-form" class="cal-event-form">
+                <select id="cal-event-icon" class="pixel-select cal-icon-select" title="Choose Icon">
+                  <option value="♥">♥</option>
+                  <option value="★">★</option>
+                  <option value="☕">☕</option>
+                  <option value="🖼">🖼</option>
+                  <option value="🌙">🌙</option>
+                  <option value="🎬">🎬</option>
+                  <option value="🎉">🎉</option>
+                </select>
+                <input id="cal-event-title" type="text" maxlength="60" class="pixel-input" placeholder="Date or milestone title..." required />
+                <input id="cal-event-note" type="text" maxlength="100" class="pixel-input" placeholder="Short note (optional)..." />
+                <button type="submit" class="pixel-btn pixel-btn-sm pixel-btn-fire">+ ADD</button>
+              </form>
+            </div>
+          </section>
+
+          <section id="homepage-leave-message-panel" class="pixel-panel leave-msg-widget" aria-label="Leave a Message">
+            <div class="leave-msg-head">
+              <h2 class="cal-title">★ LEAVE A MESSAGE ★</h2>
+              <div class="sender-toggle-group" role="group" aria-label="Sender identity">
+                <button type="button" id="btn-home-msg-him" class="sender-chip active" data-player="him">BOODY</button>
+                <button type="button" id="btn-home-msg-her" class="sender-chip" data-player="her">KIDDO</button>
+              </div>
+            </div>
+            <p class="leave-msg-sub">Pushes live in real time to your partner's screen ♥</p>
+            <form id="home-msg-form" class="input-action-row">
+              <input id="home-msg-input" type="text" maxlength="240" class="pixel-input" placeholder="Drop a live note..." required />
+              <button type="submit" class="pixel-btn pixel-btn-sm pixel-btn-fire">SEND ♥</button>
+            </form>
+            <div id="home-msg-recent" class="home-msg-recent"></div>
+            <div class="leave-msg-foot">
+              <button type="button" id="btn-open-full-inbox" class="pixel-btn pixel-btn-sm">OPEN FULL INBOX ►</button>
+            </div>
+          </section>
+        </div>
 
         <div class="menu-footer-actions">
           <button id="btn-open-controls" class="pixel-btn">
@@ -652,6 +759,57 @@
         </div>
       </section>
 
+      <!-- ==================== 7B. LET'S GO ON A DATE MINI GAMES ==================== -->
+      <section id="screen-date-game" class="game-screen">
+        <div class="screen-banner">
+          <h2>LET'S GO ON A DATE</h2>
+          <p class="banner-sub">CHOOSE A LOCATION &amp; FILL THE HAPPY BAR TO 100%</p>
+        </div>
+
+        <div class="date-mini-locs">
+          <button type="button" class="pixel-btn date-loc-btn active" data-adv="cafe">☕ CAFE DATE</button>
+          <button type="button" class="pixel-btn date-loc-btn" data-adv="museum">🖼 MUSEUM DATE</button>
+          <button type="button" class="pixel-btn date-loc-btn" data-adv="picnic">🌙 PICNIC DATE</button>
+        </div>
+
+        <div class="happy-bar-panel pixel-panel">
+          <div class="happy-bar-head">
+            <span class="happy-bar-label">♥ HAPPY BAR</span>
+            <strong id="happy-bar-pct" class="happy-bar-pct">0%</strong>
+          </div>
+          <div class="happy-bar-track">
+            <div id="happy-bar-fill" class="happy-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="arena-frame">
+          <canvas id="date-mini-canvas" width="640" height="270"></canvas>
+
+          <div id="date-mini-clear" class="match-result-overlay hidden">
+            <div class="result-card pixel-panel">
+              <div class="result-badge">100% HAPPINESS ACHIEVED ★</div>
+              <h3 class="result-title">DATE CLEAR! HAPPY BAR FULL ♥</h3>
+              <p id="date-mini-clear-sub" class="result-subtitle"></p>
+              <div class="date-mini-cal-save">
+                <input type="date" id="date-mini-cal-input" class="pixel-input cal-date-input" />
+                <button type="button" id="btn-date-mini-add-cal" class="pixel-btn pixel-btn-gold">♥ ADD TO CALENDAR</button>
+              </div>
+              <div id="date-mini-cal-status" class="date-mini-cal-status"></div>
+              <div class="result-buttons" style="margin-top:10px;">
+                <button type="button" id="btn-date-mini-replay" class="pixel-btn pixel-btn-fire">PLAY AGAIN</button>
+                <button type="button" id="btn-date-mini-menu" class="pixel-btn">HUB MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pixel-panel date-mini-controls">
+          <div id="date-mini-prompt" class="date-mini-prompt">Step 1...</div>
+          <div id="date-mini-reaction" class="date-mini-reaction">Pick an option below!</div>
+          <div id="date-mini-choices" class="date-mini-choices"></div>
+        </div>
+      </section>
+
       <!-- ==================== 8. 16-BIT LOVE INBOX ==================== -->
       <section id="screen-inbox" class="game-screen">
         <div class="screen-banner">
@@ -662,7 +820,11 @@
         <div class="inbox-container pixel-panel">
           <div class="inbox-header-strip">
             <span>CHANNEL: <strong>COUPLE LINK</strong></span>
-            <span>SENDING AS: <strong id="inbox-sending-as" class="tag-p1">PLAYER 1 (BOODY)</strong></span>
+            <div class="sender-toggle-group" role="group" aria-label="Inbox sender identity">
+              <span>SENDING AS: <strong id="inbox-sending-as" class="tag-p1">PLAYER 1 (BOODY)</strong></span>
+              <button type="button" id="btn-inbox-him" class="sender-chip active" data-player="him">BOODY</button>
+              <button type="button" id="btn-inbox-her" class="sender-chip" data-player="her">KIDDO</button>
+            </div>
           </div>
 
           <div id="inbox-messages" class="inbox-messages" role="log" aria-live="polite"></div>
@@ -717,6 +879,23 @@
     </div>
   </div>
 
+  <!-- Hidden Secret 6-Button Bonus Note Modal -->
+  <div id="secret-note-modal" class="arcade-modal hidden" role="dialog" aria-modal="true">
+    <div class="arcade-modal-box pixel-panel" style="border-color:#FFD13B;">
+      <div class="modal-head">
+        <h3 id="secret-modal-title" style="color:#FFD13B;">SECRET BONUS NOTE</h3>
+        <button id="btn-close-secret-modal" class="pixel-btn pixel-btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="secret-modal-body" style="color:#FFF6E5;line-height:1.8;margin-bottom:16px;"></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" id="btn-secret-celebrate-again" class="pixel-btn pixel-btn-fire">♥ MORE HEARTS &amp; CONFETTI</button>
+          <button type="button" id="btn-secret-modal-ok" class="pixel-btn pixel-btn-gold">AWESOME ★</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Compat SDK (Optional: automatically falls back to localStorage if offline or unconfigured) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -730,6 +909,7 @@
   <script src="fighter-engine.js"></script>
   <script src="story-engine.js"></script>
   <script src="hub-modes.js"></script>
+  <script src="date-minigame.js"></script>
   <script src="homepage-scene.js"></script>
   <script src="app.js"></script>
 </body>
