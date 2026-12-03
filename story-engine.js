@@ -354,7 +354,7 @@
       desc.textContent = `Unlocked Trophy: "${actData.trophyTitle}" (+100 Co-Op XP). Ready for the next chapter?`;
     } else {
       const gift = window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
-      title.textContent = gift.finaleBanner || 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE';
+      title.textContent = gift.finaleBanner || 'BOODY & KIDDO: CO-OP FOR LIFE';
       desc.innerHTML = `
         <div style="color:#FFD13B;margin-bottom:6px;">${gift.giftTitle}</div>
         <div>${gift.giftDescription}</div>

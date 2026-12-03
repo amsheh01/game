@@ -261,7 +261,7 @@
     document.getElementById('apology-gift-title').textContent = gift.giftTitle;
     document.getElementById('apology-gift-desc').textContent = gift.giftDescription;
     document.getElementById('apology-coop-banner').textContent =
-      gift.finaleBanner || 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE';
+      gift.finaleBanner || 'BOODY & KIDDO: CO-OP FOR LIFE';
     document.getElementById('apology-gift-overlay').classList.remove('hidden');
   }
 

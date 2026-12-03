@@ -2,7 +2,7 @@
    SW.JS — Offline-First PWA Service Worker for LOVE FIGHTER II'
    ========================================================================== */
 
-const CACHE_NAME = 'love-fighter-pwa-v2';
+const CACHE_NAME = 'love-fighter-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -53,18 +53,14 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(new Request(req, { cache: 'no-cache' }))
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

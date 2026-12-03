@@ -101,13 +101,13 @@
         {
           id: 'seed-m1',
           player: 'him',
-          text: 'Player 1 has entered the arena! How is your day going?',
+          text: 'Boody has entered the arena! How is your day going?',
           createdAt: now - 1000 * 60 * 20
         },
         {
           id: 'seed-m2',
           player: 'her',
-          text: 'Player 2 ready! Miss you — pick a Mystery Date for this weekend ♥',
+          text: 'Kiddo is ready! Miss you — pick a Mystery Date for this weekend ♥',
           createdAt: now - 1000 * 60 * 8
         }
       ];

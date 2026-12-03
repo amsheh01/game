@@ -80,7 +80,7 @@ window.STORY_CONFIG = {
       displayName: 'KIDDO',
       title: 'THE SPARK STRIKER',
       style: 'ICED-COFFEE ACROBATICS',
-      bio: 'Lightning-fast combos, sharpest memory in the arena, and never without her iced drink. Never lets him live down the 7/11 lore.',
+      bio: 'Lightning-fast combos, sharpest memory in the arena, and never without her iced drink. Never lets Boody live down the 7/11 lore.',
       hadoukenName: 'ICED-COFFEE HADOUKEN',
       superName: 'HYAKURETSU LOVE COMBO',
       taunts: [
@@ -295,10 +295,10 @@ window.STORY_CONFIG = {
       },
       postDialogue: {
         him: [
-          { speaker: 'her', text: 'Look up—the rain stopped and the stars came out! Here—pixel flowers, your favorite iced coffee, and a peace offering from me to you.' }
+          { speaker: 'her', text: 'Look up—the rain stopped and the stars came out! Here—pixel flowers, your favorite iced coffee, and a peace offering from your Kiddo.' }
         ],
         her: [
-          { speaker: 'her', text: 'The sky cleared! Here—flowers, iced coffee, and my whole heart. Thank you for always being my Player 2.' }
+          { speaker: 'her', text: 'The sky cleared! Here—flowers, iced coffee, and my whole heart. Thank you for always being my co-op partner, Boody.' }
         ]
       },
       memoryCard: {
@@ -307,7 +307,7 @@ window.STORY_CONFIG = {
         title: 'THE PEACE OFFERING',
         dateTag: 'STAGE 4 · CO-OP FOR LIFE',
         description: 'Kiddo\'s peace offering to Boody: pixel flowers, iced coffee, a starry sky after the rain, and a promise to always protect each other\'s happiness.',
-        quote: '"PLAYER 1 & PLAYER 2: CO-OP FOR LIFE"'
+        quote: '"BOODY & KIDDO: CO-OP FOR LIFE"'
       }
     }
   ],
@@ -320,7 +320,7 @@ window.STORY_CONFIG = {
     giftTitle: '★ KIDDO\'S GIFT TO BOODY · REDEEMABLE ANYTIME ★',
     giftDescription:
       '1x Coffee & Date Night on me + your favorite meal + unlimited patience and hugs ♥',
-    finaleBanner: 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE'
+    finaleBanner: 'BOODY & KIDDO: CO-OP FOR LIFE'
   },
 
   // 3B. VITAL SAFETY DISCLAIMER (Shown before entering 6-button SF2 Fight Mode)
@@ -334,7 +334,7 @@ window.STORY_CONFIG = {
   DAILY_QUOTES: [
     '“In pursuit of your happiness, every level in this world is built for you.”',
     '“Started on 7/11, celebrated on 9/11—our lore stays undefeated.”',
-    '“No matter how many rounds life throws at us, it’s always Player 1 & Player 2.”',
+    '“No matter how many rounds life throws at us, it’s always Boody & Kiddo.”',
     '“Even after a rainy rooftop, our sky always clears into stars.”',
     '“One iced coffee, one smile, and a lifetime of co-op continues.”'
   ],
@@ -429,7 +429,7 @@ window.STORY_CONFIG = {
       },
       introBanner: {
         him: 'Summer Break. A quiet sunny afternoon—until your phone suddenly buzzes.',
-        her: 'Summer Break. You miss talking to him. Time to send the boldest casual text.'
+        her: 'Summer Break. You miss talking to Boody. Time to send the boldest casual text.'
       },
       hotspots: [
         {
@@ -467,7 +467,7 @@ window.STORY_CONFIG = {
             { speaker: 'narrator', text: 'YOU TYPE OUT TWO LITTLE WORDS AND HIT SEND...' },
             { speaker: 'her', expr: 'texting', bubble: 'Hi bestie', text: '"Hi bestie"' },
             { speaker: 'him', expr: 'confused', bubble: 'What do you mean bestie?', text: '"What do you mean bestie?"' },
-            { speaker: 'her', expr: 'happy', text: 'He is SO confused and weirded out right now—it actually worked!!' },
+            { speaker: 'her', expr: 'happy', text: 'Boody is SO confused and weirded out right now—it actually worked!!' },
             { speaker: 'him', expr: 'normal', text: 'Okay fine, "bestie". Tell me everything about your summer.' }
           ]
         },
@@ -516,11 +516,11 @@ window.STORY_CONFIG = {
           dialogue: {
             him: [
               { speaker: 'narrator', text: 'NOVEMBER 7, 2024 — MARVEL\'S "VENOM" STARRING TOM HARDY.' },
-              { speaker: 'him', expr: 'happy', text: 'Tom Hardy arguing with Venom had her laughing the entire runtime.' }
+              { speaker: 'him', expr: 'happy', text: 'Tom Hardy arguing with Venom had Kiddo laughing the entire runtime.' }
             ],
             her: [
               { speaker: 'narrator', text: 'NOVEMBER 7, 2024 — MARVEL\'S "VENOM" STARRING TOM HARDY.' },
-              { speaker: 'her', expr: 'happy', text: 'Honestly, watching Venom with him made every silly scene ten times funnier.' }
+              { speaker: 'her', expr: 'happy', text: 'Honestly, watching Venom with Boody made every silly scene ten times funnier.' }
             ]
           }
         }
@@ -557,13 +557,13 @@ window.STORY_CONFIG = {
             { speaker: 'narrator', text: 'LATER THAT NIGHT — ON THE BUS & STARING AT THE CEILING IN BED (NOV 7, 2024).' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "Sitting by the bus window watching the streetlights blur... why am I still smiling about tonight?"' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'ve fallen for Boody—way deeper than just being friends. From Team President, to \'Hi bestie\', to tonight..."' },
-            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "I refuse to lose him. Not ever."' }
+            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "I refuse to lose Boody. Not ever."' }
           ],
           her: [
             { speaker: 'narrator', text: 'ON THE NIGHT BUS & LYING AWAKE IN BED — NOVEMBER 7, 2024.' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "Watching the city lights pass from the bus window, my heart won\'t calm down after tonight..."' },
             { speaker: 'her-thought', expr: 'blush', text: '[KIDDO\'S INNER MONOLOGUE]: "I\'m wide awake in bed realizing the truth: I have deep, undeniable feelings for Boody."' },
-            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "Whatever it takes—I refuse to lose him."' }
+            { speaker: 'her-thought', expr: 'determined', text: '[KIDDO\'S INNER MONOLOGUE]: "Whatever it takes—I refuse to lose Boody."' }
           ]
         }
       }
@@ -579,11 +579,11 @@ window.STORY_CONFIG = {
       trophyTitle: 'THE CONFESSION & GIFT',
       objective: {
         him: 'Walk to the glowing ♥ Phone Call spot on the overlook to hear Kiddo\'s confession!',
-        her: 'Walk to the glowing ♥ Phone Call spot to finally tell him everything over call.'
+        her: 'Walk to the glowing ♥ Phone Call spot to finally tell Boody everything over call.'
       },
       introBanner: {
-        him: 'Your phone is ringing under the night sky. Walk to the glowing ♥ spot to answer her call.',
-        her: 'Hands shaking with your phone in hand... Walk to the glowing ♥ spot to call him.'
+        him: 'Your phone is ringing under the night sky. Walk to the glowing ♥ spot to answer Kiddo\'s call.',
+        her: 'Hands shaking with your phone in hand... Walk to the glowing ♥ spot to call Boody.'
       },
       hotspots: [
         {
@@ -597,7 +597,7 @@ window.STORY_CONFIG = {
               { speaker: 'him', expr: 'normal', text: 'From Year 1 team duties, to "Hi bestie", to Venom on Nov 7... everything led to this call.' }
             ],
             her: [
-              { speaker: 'her', expr: 'crying', text: 'I can\'t hold it inside anymore... even if my voice shakes, I have to tell him on this call.' }
+              { speaker: 'her', expr: 'crying', text: 'I can\'t hold it inside anymore... even if my voice shakes, I have to tell Boody on this call.' }
             ]
           }
         }
@@ -616,14 +616,14 @@ window.STORY_CONFIG = {
             { speaker: 'her', expr: 'crying', text: '"I\'m deeply in love with you. From the moment I sent \'Hi bestie\', I just wanted to be close to you forever."' },
             { speaker: 'him', expr: 'blush', text: '"Hey Kiddo—don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
             { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you, Boody—pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
-            { speaker: 'narrator', text: '★ PLAYER 1 & PLAYER 2: CO-OP FOR LIFE ★' }
+            { speaker: 'narrator', text: '★ BOODY & KIDDO: CO-OP FOR LIFE ★' }
           ],
           her: [
             { speaker: 'narrator', text: 'ON THE CALL — TEARS FALLING AS YOU FINALLY SPEAK YOUR HEART...' },
             { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "Boody, I\'m sorry for calling like this—I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
             { speaker: 'him', expr: 'blush', text: '"Breathe, Kiddo—I\'m right here and I\'m not going anywhere. I love you too, so much."' },
             { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16-bit world—plus flowers and iced coffee—is my gift to you. From your Kiddo ♥"' },
-            { speaker: 'narrator', text: '★ PLAYER 1 & PLAYER 2: CO-OP FOR LIFE ★' }
+            { speaker: 'narrator', text: '★ BOODY & KIDDO: CO-OP FOR LIFE ★' }
           ]
         }
       }
