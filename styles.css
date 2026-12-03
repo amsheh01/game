@@ -18,7 +18,8 @@
   --text-main: #FFF6E5;
   --text-muted: #B8B0D4;
   --font-pixel: 'Press Start 2P', 'Courier New', monospace;
-  --font-retro: 'VT323', 'Courier New', monospace;
+  --font-retro: 'Press Start 2P', 'Courier New', monospace;
+  --px-outline: 2px 2px 0 #12101E, -1px -1px 0 #12101E, 1px -1px 0 #12101E, -1px 1px 0 #12101E;
 }
 
 * {
@@ -32,7 +33,10 @@ html, body {
   min-height: 100%;
   background: #12101E;
   color: var(--text-main);
-  font-family: var(--font-retro);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1.6;
+  text-shadow: var(--px-outline);
   overflow-x: hidden;
   user-select: none;
 }
@@ -277,12 +281,13 @@ input, textarea, select {
 
 .pixel-input,
 .pixel-select {
-  font-family: var(--font-retro);
-  font-size: 22px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1.5;
   background: #070a18;
-  color: #fff;
-  border: 3px solid #4457a6;
-  padding: 7px 10px;
+  color: #FFF6E5;
+  border: 3px solid #564B8A;
+  padding: 9px 10px;
   outline: none;
 }
 
@@ -650,10 +655,26 @@ input, textarea, select {
   line-height: 1.4;
 }
 
+.quotable-marquee-wrap {
+  border-color: var(--accent-cyan);
+  margin-top: -6px;
+}
+
+.marquee-track-slow {
+  color: var(--accent-cyan);
+  animation-duration: 30s;
+}
+
+.mode-trophy .mode-badge {
+  background: var(--border-gold);
+  color: #12101E;
+  text-shadow: none;
+}
+
 .mode-info p {
-  font-size: 20px;
-  line-height: 1.15;
-  color: #d6defc;
+  font-size: 8.5px;
+  line-height: 1.6;
+  color: #FFF6E5;
 }
 
 .mode-arrow {
@@ -838,9 +859,9 @@ input, textarea, select {
 }
 
 .dossier-bio {
-  font-size: 22px;
-  line-height: 1.2;
-  color: #e4e9ff;
+  font-size: 9px;
+  line-height: 1.65;
+  color: #FFF6E5;
   margin-bottom: 8px;
 }
 
@@ -955,8 +976,9 @@ input, textarea, select {
 
 .vs-quote-box {
   text-align: center;
-  font-size: 25px;
-  color: #fff;
+  font-size: 10px;
+  line-height: 1.65;
+  color: #FFF6E5;
   margin-bottom: 14px;
 }
 
@@ -1047,9 +1069,9 @@ input, textarea, select {
 }
 
 .dialogue-text {
-  font-size: 24px;
-  line-height: 1.15;
-  color: #fff;
+  font-size: 10px;
+  line-height: 1.65;
+  color: #FFF6E5;
   margin-bottom: 8px;
 }
 
@@ -1095,12 +1117,12 @@ input, textarea, select {
 }
 
 .memory-card-mini {
-  background: #070b1f;
+  background: #12101E;
   border: 2px solid var(--accent-cyan);
   padding: 10px;
   margin-bottom: 12px;
-  font-size: 21px;
-  line-height: 1.2;
+  font-size: 9px;
+  line-height: 1.65;
 }
 
 .result-buttons {
@@ -1342,7 +1364,8 @@ input, textarea, select {
 }
 
 .achievement-desc {
-  font-size: 20px;
+  font-size: 8.5px;
+  line-height: 1.6;
   color: var(--text-main);
 }
 
@@ -1371,13 +1394,14 @@ input, textarea, select {
 }
 
 .memory-desc {
-  font-size: 22px;
-  line-height: 1.2;
-  color: #e6ecff;
+  font-size: 9px;
+  line-height: 1.6;
+  color: #FFF6E5;
 }
 
 .memory-quote {
-  font-size: 20px;
+  font-size: 8.5px;
+  line-height: 1.6;
   color: var(--accent-pink);
   border-left: 3px solid var(--accent-pink);
   padding-left: 8px;
@@ -1429,13 +1453,13 @@ input, textarea, select {
 }
 
 .status-message {
-  font-size: 25px;
-  line-height: 1.15;
-  color: #fff;
-  min-height: 54px;
-  background: #080c1f;
-  border: 2px solid #28356b;
-  padding: 8px 10px;
+  font-size: 10px;
+  line-height: 1.65;
+  color: #FFF6E5;
+  min-height: 58px;
+  background: #12101E;
+  border: 2px solid #352d59;
+  padding: 10px;
   margin-bottom: 6px;
 }
 
@@ -1527,10 +1551,11 @@ input, textarea, select {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  background: #090d22;
+  background: #12101E;
   border-left: 3px solid #4e66bd;
-  padding: 6px 10px;
-  font-size: 20px;
+  padding: 8px 10px;
+  font-size: 8.5px;
+  line-height: 1.5;
 }
 
 .daily-history-item.is-her {
@@ -1621,8 +1646,9 @@ input, textarea, select {
 }
 
 .slot-desc {
-  font-size: 21px;
-  color: #d6defc;
+  font-size: 9px;
+  line-height: 1.6;
+  color: #FFF6E5;
 }
 
 .slot-actions {
@@ -1679,8 +1705,9 @@ input, textarea, select {
 }
 
 .saved-date-title {
-  font-size: 22px;
-  color: #fff;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #FFF6E5;
 }
 
 .saved-date-item.done .saved-date-title {
@@ -1757,9 +1784,9 @@ input, textarea, select {
 .chat-time { color: var(--text-muted); }
 
 .chat-text {
-  font-size: 23px;
-  line-height: 1.15;
-  color: #fff;
+  font-size: 9.5px;
+  line-height: 1.6;
+  color: #FFF6E5;
   word-break: break-word;
 }
 
@@ -1815,8 +1842,8 @@ input, textarea, select {
 }
 
 .modal-body {
-  font-size: 22px;
-  line-height: 1.25;
+  font-size: 9.5px;
+  line-height: 1.65;
 }
 
 .move-table {
@@ -1962,9 +1989,10 @@ input, textarea, select {
 }
 
 .story-objective-sub {
-  font-size: 21px;
+  font-size: 9px;
+  line-height: 1.5;
   color: var(--accent-cyan);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .story-act-pills {
@@ -2060,13 +2088,14 @@ input, textarea, select {
 }
 
 .prologue-body {
-  font-family: var(--font-retro);
-  font-size: clamp(23px, 3vw, 27px);
-  line-height: 1.35;
+  font-family: var(--font-pixel);
+  font-size: clamp(9.5px, 1.5vw, 11.5px);
+  line-height: 1.85;
   color: #FFF6E5;
+  text-shadow: var(--px-outline);
   border-top: 2px solid #352d59;
   border-bottom: 2px solid #352d59;
-  padding: 18px 6px;
+  padding: 18px 8px;
   margin-bottom: 22px;
 }
 
@@ -2088,15 +2117,15 @@ input, textarea, select {
 }
 
 .apology-letter-text {
-  font-size: 22px;
-  line-height: 1.22;
+  font-size: 9.5px;
+  line-height: 1.7;
   color: var(--text-main);
   text-align: left;
   background: #12101E;
   border: 2px solid var(--accent-pink);
   padding: 10px 12px;
   margin-bottom: 10px;
-  max-height: 130px;
+  max-height: 140px;
   overflow-y: auto;
 }
 

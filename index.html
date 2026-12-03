@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#12101E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LOVE FIGHTER II' — 16-Bit Relationship Arcade</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
@@ -45,6 +51,9 @@
           <button id="btn-identity-him" class="id-pill active" data-player="him">P1 HIM</button>
           <button id="btn-identity-her" class="id-pill" data-player="her">P2 HER</button>
         </div>
+        <button id="btn-install-pwa" class="pixel-btn pixel-btn-sm pixel-btn-gold hidden" title="Install App">
+          📲 INSTALL
+        </button>
         <button id="btn-reread-note" class="pixel-btn pixel-btn-sm" title="Re-read Opening Note">
           ✉ RE-READ NOTE
         </button>
@@ -86,6 +95,16 @@
           </div>
         </div>
 
+        <!-- Quotable Marquee (Driven by story-config.js DAILY_QUOTES) -->
+        <div class="milestone-marquee-wrap quotable-marquee-wrap" aria-label="Daily Quote Marquee">
+          <span class="marquee-badge" style="background:#FF4D79;color:#12101E;">QUOTE</span>
+          <div class="marquee-viewport">
+            <div id="quotable-marquee-track" class="marquee-track marquee-track-slow">
+              ♥ LOADING QUOTE... ♥
+            </div>
+          </div>
+        </div>
+
         <div class="title-lockup" id="title-lockup">
           <div class="title-super-tag">SNES / CPS-2 CHAMPION EDITION</div>
           <h1 class="arcade-logo" id="arcade-logo">
@@ -97,8 +116,8 @@
             <button id="btn-secret-pad-toggle" class="secret-coin-btn" title="Secret 6-Button Input">●</button>
           </div>
           <div id="secret-toast" class="secret-toast hidden">
-            <div id="secret-note-title" style="color:#E62E45;margin-bottom:4px;">SECRET LOVE NOTE UNLOCKED!</div>
-            <div id="secret-note-body" style="font-family:'VT323',monospace;font-size:21px;line-height:1.15;"></div>
+            <div id="secret-note-title" style="color:#E62E45;margin-bottom:6px;">SECRET LOVE NOTE UNLOCKED!</div>
+            <div id="secret-note-body" style="font-size:9px;line-height:1.6;"></div>
           </div>
           <!-- Touch helper for Up, Up, Down, Down, U, J secret code on mobile -->
           <div id="secret-touch-pad" class="secret-touch-pad hidden">
@@ -132,14 +151,26 @@
         </div>
 
         <nav class="main-menu-grid" aria-label="Arcade Modes">
-          <button class="mode-card mode-story" data-nav="select">
-            <div class="mode-badge">4 STAGES</div>
+          <button class="mode-card mode-story" data-nav="story">
+            <div class="mode-badge">4 ACTS</div>
             <div class="mode-icon-box">
               <canvas class="menu-sprite-icon" data-icon="story" width="48" height="48"></canvas>
             </div>
             <div class="mode-info">
-              <h2>STORYLINE ARCADE</h2>
-              <p>Play as Him or Her across 4 stages (7/11 Incident to Rainy Rooftop Finale).</p>
+              <h2>STORYLINE MODE</h2>
+              <p>Walk Campus, "Hi Bestie", Nov 7 Venom Bus/Bed &amp; Call Confession.</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+
+          <button class="mode-card mode-story" data-nav="select">
+            <div class="mode-badge">6-BTN VS</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="story" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>ARCADE BATTLE</h2>
+              <p>6-button SF2 fights: 7/11 Lore, Highlight Reel, Boss &amp; Peace Offering.</p>
             </div>
             <span class="mode-arrow">►</span>
           </button>
@@ -179,15 +210,90 @@
             </div>
             <span class="mode-arrow">►</span>
           </button>
+
+          <button class="mode-card mode-trophy" data-nav="memories">
+            <div class="mode-badge">GALLERY</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="dates" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>TROPHY ROOM</h2>
+              <p>Unlocked stage trophies, completed dates &amp; badges (<span id="menu-memory-count">0</span>).</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
         </nav>
 
         <div class="menu-footer-actions">
-          <button id="btn-open-memories" class="pixel-btn pixel-btn-gold">
-            ★ TROPHY ROOM (<span id="menu-memory-count">0</span>)
-          </button>
           <button id="btn-open-controls" class="pixel-btn">
             ? CONTROLS &amp; MOVES
           </button>
+        </div>
+      </section>
+
+      <!-- ==================== 1B. 4-ACT WALKABLE STORYLINE MODE ==================== -->
+      <section id="screen-story" class="game-screen">
+        <div class="story-topbar">
+          <div>
+            <div id="story-act-title" class="fight-stage-label">ACT I: THE TEAM DYNAMIC</div>
+            <div id="story-objective-text" class="story-objective-sub">Walk around and interact!</div>
+          </div>
+          <div class="story-act-pills" id="story-act-pills">
+            <button type="button" class="act-pill active" data-act="0">ACT I</button>
+            <button type="button" class="act-pill" data-act="1">ACT II</button>
+            <button type="button" class="act-pill" data-act="2">ACT III</button>
+            <button type="button" class="act-pill" data-act="3">ACT IV</button>
+          </div>
+        </div>
+
+        <div class="arena-frame">
+          <canvas id="story-canvas" width="640" height="360"></canvas>
+
+          <div id="story-dialogue-overlay" class="dialogue-overlay hidden">
+            <div id="story-dialogue-box" class="dialogue-box pixel-panel">
+              <canvas id="story-dialogue-portrait" width="72" height="72"></canvas>
+              <div class="dialogue-content">
+                <div id="story-dialogue-speaker" class="dialogue-speaker">PROTAGONIST</div>
+                <p id="story-dialogue-text" class="dialogue-text"></p>
+                <div class="dialogue-hint">
+                  <button id="btn-story-dialogue-next" class="pixel-btn pixel-btn-sm pixel-btn-gold">
+                    NEXT ►
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="story-clear-overlay" class="match-result-overlay hidden">
+            <div class="result-card pixel-panel">
+              <div class="result-badge">CHAPTER COMPLETE ♥</div>
+              <h3 id="story-clear-title" class="result-title">ACT COMPLETE!</h3>
+              <div id="story-clear-desc" class="memory-card-mini"></div>
+              <div class="result-buttons">
+                <button id="btn-story-next-act" class="pixel-btn pixel-btn-fire">NEXT ACT ►</button>
+                <button id="btn-story-replay" class="pixel-btn">REPLAY ACT</button>
+                <button id="btn-story-menu" class="pixel-btn">HUB MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <span><strong>MOVE:</strong> WASD / ARROW KEYS</span>
+          <span><strong>INTERACT / ADVANCE:</strong> E / SPACE / ENTER</span>
+        </div>
+
+        <div class="story-mobile-pad">
+          <div class="dpad-zone dpad-zone-sm" id="story-touch-dpad">
+            <div class="dpad-cross">
+              <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+              <div class="dpad-btn dpad-left" data-dir="left">◄</div>
+              <div class="dpad-center">●</div>
+              <div class="dpad-btn dpad-right" data-dir="right">►</div>
+              <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+            </div>
+          </div>
+          <button id="story-touch-act" class="pixel-btn pixel-btn-fire pixel-btn-lg">► ACT / TALK</button>
         </div>
       </section>
 
@@ -595,6 +701,22 @@
     </div>
   </div>
 
+  <!-- Vital Safety Disclaimer Modal (Before entering SF2 Fight Mode) -->
+  <div id="safety-disclaimer-modal" class="arcade-modal hidden" role="dialog" aria-modal="true">
+    <div class="arcade-modal-box pixel-panel" style="border-color:#FF4D79;">
+      <div class="modal-head">
+        <h3 id="safety-modal-title" style="color:#FF4D79;">ARCADE SAFETY NOTICE</h3>
+      </div>
+      <div class="modal-body">
+        <p id="safety-modal-body" style="margin-bottom:16px;"></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+          <button id="btn-safety-cancel" class="pixel-btn">BACK</button>
+          <button id="btn-safety-confirm" class="pixel-btn pixel-btn-fire">♥ I UNDERSTAND — ENTER ARENA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Compat SDK (Optional: automatically falls back to localStorage if offline or unconfigured) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -606,6 +728,7 @@
   <script src="pixel-sprites.js"></script>
   <script src="stage-renderer.js"></script>
   <script src="fighter-engine.js"></script>
+  <script src="story-engine.js"></script>
   <script src="hub-modes.js"></script>
   <script src="homepage-scene.js"></script>
   <script src="app.js"></script>

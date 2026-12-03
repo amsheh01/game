@@ -918,28 +918,70 @@
       if (phaseFrames <= 0) {
         const needed = stageData.roundsToWin || 2;
         if (p1.roundsWon >= needed || p2.roundsWon >= needed) {
-          const playerWon = p1.roundsWon >= needed;
-          if (playerWon) {
-            window.AudioSFX.victory();
-            window.FirebaseSync.unlockMemoryCard(stageData.memoryCard.id);
-            dialogueMode = 'post';
-            dialogueQueue = stageData.postDialogue[playerId] || [];
-            dialogueIdx = 0;
-            if (dialogueQueue.length > 0) {
-              phase = 'postDialogue';
-              showCurrentDialogue();
-            } else {
-              phase = 'ended';
-              showMatchResultOverlay(true);
-            }
-          } else {
-            phase = 'ended';
-            showMatchResultOverlay(false);
-          }
+          // Mandatory Victory Condition: losing character receives a mandatory virtual kiss cutscene!
+          const winner = p1.roundsWon >= needed ? p1 : p2;
+          const loser = winner === p1 ? p2 : p1;
+          phase = 'virtualKiss';
+          phaseFrames = 135;
+          winner.x = 282;
+          winner.y = GROUND_Y;
+          winner.facing = 1;
+          winner.state = 'kiss_giver';
+          loser.x = 358;
+          loser.y = GROUND_Y;
+          loser.facing = -1;
+          loser.state = 'kiss_receiver';
+          bannerText = '♥ MANDATORY VIRTUAL KISS ♥';
+          bannerSub = `${winner.name} SENDS ${loser.name} A VIRTUAL KISS!`;
+          window.AudioSFX.messageSent();
         } else {
           roundNum += 1;
           resetRoundObjects();
           beginRoundIntro();
+        }
+      }
+    } else if (phase === 'virtualKiss') {
+      phaseFrames -= 1;
+      if (phaseFrames % 18 === 0) {
+        window.AudioSFX.messageSent();
+        floatingTexts.push({
+          x: 320 + (Math.random() - 0.5) * 32,
+          y: GROUND_Y - 82,
+          text: '♥ KISS ♥',
+          color: '#FF4D79',
+          age: 0,
+          maxAge: 34
+        });
+      }
+      if (phaseFrames <= 0) {
+        bannerText = '';
+        bannerSub = '';
+        const needed = stageData.roundsToWin || 2;
+        const playerWon = p1.roundsWon >= needed;
+        if (playerWon) {
+          if (stageData.isFinale) {
+            const herFighter = p1.id === 'her' ? p1 : p2;
+            const himFighter = p1.id === 'him' ? p1 : p2;
+            herFighter.state = 'offer_peace_gift';
+            himFighter.state = 'victory';
+          }
+          window.AudioSFX.victory();
+          window.FirebaseSync.unlockMemoryCard(stageData.memoryCard.id);
+          dialogueMode = 'post';
+          dialogueQueue = stageData.postDialogue[playerId] || [];
+          dialogueIdx = 0;
+          if (dialogueQueue.length > 0) {
+            phase = 'postDialogue';
+            showCurrentDialogue();
+          } else if (stageData.isFinale) {
+            startContinueCountdown();
+          } else {
+            phase = 'ended';
+            showMatchResultOverlay(true);
+          }
+        } else {
+          phase = 'ended';
+          showMatchResultOverlay(false);
         }
       }
     }

@@ -6,6 +6,7 @@
   let currentScreen = 'prologue';
   let chosenFighter = localStorage.getItem('love_fighter_identity') || 'him';
   let chosenStageIdx = 0;
+  let chosenActIdx = 0;
   let unlockedMemoryIds = [];
   let savedDatesList = [];
   let dailyUpdatesList = [];
@@ -14,16 +15,20 @@
   let previewAnimId = null;
   let previewTick = 0;
   let touchPadMode = 'auto'; // 'auto' | 'on' | 'off'
+  let deferredInstallPrompt = null;
 
   // Secret 6-button cheat code on homepage: Up, Up, Down, Down, U, J
   const SECRET_CODE = ['UP', 'UP', 'DOWN', 'DOWN', 'KeyU', 'KeyJ'];
   let secretBuffer = [];
 
-  const SCREENS = ['prologue', 'menu', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
+  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
 
   function showScreen(name) {
     if (currentScreen === 'fight' && name !== 'fight') {
       window.FighterEngine.stop();
+    }
+    if (currentScreen === 'story' && name !== 'story') {
+      window.StoryEngine.stop();
     }
     if (currentScreen === 'select' && name !== 'select') {
       stopSelectPreviews();
@@ -44,7 +49,9 @@
     const rereadBtn = document.getElementById('btn-reread-note');
     if (rereadBtn) rereadBtn.classList.toggle('hidden', name === 'prologue');
 
-    if (name === 'select') {
+    if (name === 'story') {
+      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+    } else if (name === 'select') {
       startSelectPreviews();
       updateCharacterDossier();
     } else if (name === 'memories') {
@@ -136,11 +143,6 @@
       });
     });
 
-    document.getElementById('btn-open-memories').addEventListener('click', () => {
-      window.AudioSFX.confirm();
-      showScreen('memories');
-    });
-
     document.getElementById('btn-open-controls').addEventListener('click', () => {
       window.AudioSFX.confirm();
       openControlsModal();
@@ -156,8 +158,59 @@
       if (e.target.id === 'arcade-modal') closeModal();
     });
 
+    // Keep Storyline Act POV synced if top header identity switches mid-act
+    document.getElementById('btn-identity-him').addEventListener('click', () => {
+      chosenFighter = 'him';
+      if (currentScreen === 'story') {
+        window.StoryEngine.startAct({ chosenPlayerId: 'him', startActIdx: chosenActIdx });
+      }
+    });
+    document.getElementById('btn-identity-her').addEventListener('click', () => {
+      chosenFighter = 'her';
+      if (currentScreen === 'story') {
+        window.StoryEngine.startAct({ chosenPlayerId: 'her', startActIdx: chosenActIdx });
+      }
+    });
+
     initSecretTitleCheat();
     initOpeningPrologue();
+    initStorylineControls();
+    initQuotableMarquee();
+  }
+
+  function initQuotableMarquee() {
+    const quotes = window.STORY_CONFIG.DAILY_QUOTES || [];
+    const track = document.getElementById('quotable-marquee-track');
+    if (!track || !quotes.length) return;
+    track.textContent = quotes.join('   ♥   ');
+  }
+
+  function initStorylineControls() {
+    document.querySelectorAll('.act-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        chosenActIdx = Number(btn.dataset.act) || 0;
+        window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+      });
+    });
+
+    document.getElementById('btn-story-next-act').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      if (chosenActIdx < window.STORY_CONFIG.STORY_ACTS.length - 1) {
+        chosenActIdx += 1;
+        window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+      }
+    });
+
+    document.getElementById('btn-story-replay').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+    });
+
+    document.getElementById('btn-story-menu').addEventListener('click', () => {
+      window.AudioSFX.cancel();
+      showScreen('menu');
+    });
   }
 
   // ---- OPENING APOLOGY PROLOGUE ----
@@ -294,6 +347,20 @@
 
     document.getElementById('btn-start-arcade').addEventListener('click', () => {
       window.AudioSFX.confirm();
+      const disc = window.STORY_CONFIG.SAFETY_DISCLAIMER;
+      document.getElementById('safety-modal-title').textContent = disc.title;
+      document.getElementById('safety-modal-body').textContent = disc.body;
+      document.getElementById('safety-disclaimer-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-safety-cancel').addEventListener('click', () => {
+      window.AudioSFX.cancel();
+      document.getElementById('safety-disclaimer-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-safety-confirm').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      document.getElementById('safety-disclaimer-modal').classList.add('hidden');
       openVSScreen();
     });
 
@@ -484,15 +551,35 @@
 
   function renderTrophyRoom() {
     const { totalXP, level, streak, completedDates } = computeCoopProgress();
-    const totalMemories = window.STORY_CONFIG.STORY_STAGES.length;
+    const totalMemories = window.STORY_CONFIG.STORY_ACTS.length + window.STORY_CONFIG.STORY_STAGES.length;
 
     document.getElementById('trophy-mem-count').textContent = `${unlockedMemoryIds.length} / ${totalMemories}`;
     document.getElementById('trophy-date-count').textContent = String(completedDates.length);
     document.getElementById('trophy-coop-level').textContent = `LVL ${level} (${totalXP} XP)`;
 
-    // 1. 4-Stage Storyline Trophies
+    // 1. 4-Act Storyline + 4-Stage SF2 Battle Trophies
     const grid = document.getElementById('memories-grid');
     grid.innerHTML = '';
+
+    window.STORY_CONFIG.STORY_ACTS.forEach((act) => {
+      const unlocked = unlockedMemoryIds.includes(act.trophyId);
+      const card = document.createElement('article');
+      card.className = `pixel-panel memory-card ${unlocked ? '' : 'locked'}`;
+      if (unlocked) {
+        card.innerHTML = `
+          <div class="memory-stage-tag">★ ${act.dateStamp} · STORYLINE</div>
+          <h3 class="memory-title">${act.trophyTitle}</h3>
+          <p class="memory-desc">${act.title} — ${act.location}</p>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="memory-stage-tag">LOCKED · ACT ${act.actNumber}</div>
+          <h3 class="memory-title">??? (${act.title})</h3>
+          <p class="memory-desc">Complete Act ${act.actNumber} in Storyline Mode to unlock this Trophy!</p>
+        `;
+      }
+      grid.appendChild(card);
+    });
 
     window.STORY_CONFIG.STORY_STAGES.forEach((st) => {
       const mem = st.memoryCard;
@@ -603,10 +690,35 @@
     document.getElementById('arcade-modal').classList.add('hidden');
   }
 
+  function initPWA() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    const installBtn = document.getElementById('btn-install-pwa');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        window.AudioSFX.confirm();
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+  }
+
   // ---- BOOT ----
   document.addEventListener('DOMContentLoaded', () => {
     window.FirebaseSync.init();
     window.HomepageScene.init();
+    initPWA();
     initHeaderToggles();
     initMainMenu();
     initCharacterSelect();

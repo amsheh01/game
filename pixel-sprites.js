@@ -524,6 +524,25 @@
       px(1 + leanX, ty, 4, 8, OUTLINE);
       px(2 + leanX, ty + 1, 2, 6, isHer ? p.jacket : p.jacketShade);
       if (!isHer) px(2 + leanX, ty + 2, 2, 1, p.wristband);
+    } else if (st === 'kiss_giver') {
+      // Lean forward blowing/giving a mandatory virtual kiss!
+      px(3 + leanX, ty + 1, 5, 3, isHer ? p.jacket : p.jacketShade);
+      if (!isHer) px(6 + leanX, ty + 1, 2, 2, p.wristband);
+      const floatX = 11 + Math.round((tick % 24) * 0.45);
+      const floatY = hy + 1 - Math.round(Math.sin(tick * 0.25) * 2);
+      px(floatX, floatY, 2, 2, '#FF4D79');
+      px(floatX + 3, floatY, 2, 2, '#FF4D79');
+      px(floatX, floatY + 2, 5, 2, '#FF4D79');
+      px(floatX + 1, floatY + 4, 3, 1, '#FF4D79');
+    } else if (st === 'kiss_receiver') {
+      // Shy blushing pose receiving the mandatory virtual kiss!
+      px(-4 + leanX, ty + 2, 3, 4, isHer ? p.jacketShade : p.jacket);
+      px(3 + leanX, ty + 2, 3, 4, isHer ? p.jacket : p.jacketShade);
+      px(2 + leanX, hy + 5, 2, 1, '#FF4D79');
+      const bob = Math.sin(tick * 0.2) * 2;
+      px(-2, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
+      px(1, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
+      px(-2, hy - 6 + bob * 0.25, 5, 2, '#FF4D79');
     } else if (st === 'offer_peace_gift' || st === 'kneel_flowers') {
       // Offering pixel flowers AND (for HER) an iced coffee cup!
       px(3 + leanX, ty + 2, 7, 3, isHer ? p.jacket : p.jacketShade);
@@ -712,91 +731,122 @@
     // Legs / Shoes
     const leftLegY = stepFrame === 1 ? -4 : -3;
     const rightLegY = stepFrame === 3 ? -4 : -3;
-    px(-4, leftLegY - 2, 3, 4, p.pants || '#1e1b4b');
-    px(1, rightLegY - 2, 3, 4, p.pants || '#1e1b4b');
-    px(-4, leftLegY + 1, 3, 2, isHer ? '#FFF6E5' : '#2c2540');
-    px(1, rightLegY + 1, 3, 2, isHer ? '#FFF6E5' : '#2c2540');
+    px(-4, leftLegY - 2, 3, 4, p.pants || '#1F222E');
+    px(1, rightLegY - 2, 3, 4, p.pants || '#1F222E');
+    px(-4, leftLegY + 1, 3, 2, isHer ? (p.sneakers || '#F5F6FA') : (p.sneakers || '#181920'));
+    px(1, rightLegY + 1, 3, 2, isHer ? (p.sneakers || '#F5F6FA') : (p.sneakers || '#181920'));
 
     // Torso / Jacket
     px(-5, -11, 10, 7, OUTLINE);
-    px(-4, -10, 8, 5, p.shirt || p.outfit);
-    px(-4, -7, 8, 2, p.shirtShade || p.outfitShade);
     if (isHer) {
-      px(-5, -6, 10, 2, '#2B2447'); // skirt hem
-      px(-1, -10, 2, 4, '#FFD13B'); // ribbon/collar detail
+      px(-4, -10, 8, 5, p.jacket || '#F5F6FA');
+      px(-4, -7, 8, 2, p.jacketShade || '#D5D9E4');
+      px(0, -10, 1, 5, p.zipper || '#B8C0CC'); // silver zipper
     } else if (isHim) {
-      px(-1, -10, 2, 4, '#FFF6E5'); // tee/zipper stripe
+      px(-4, -10, 8, 5, p.jacket || '#181920');
+      px(-4, -10, 8, 1, p.jacketShade || '#2A2C38'); // high collar rim
+      px(0, -10, 1, 5, '#2f3242');
+      px(1, -9, 2, 2, p.crest || '#EAEAEA'); // white Viking crest on left chest
+    } else {
+      px(-4, -10, 8, 5, p.shirt || '#64748b');
+      px(-4, -7, 8, 2, p.shirtShade || '#475569');
     }
 
-    // Arms (holding glowing phone if 'texting', raised if 'confused')
+    // Arms
     const armSwing = moving ? (stepFrame === 1 ? 1 : stepFrame === 3 ? -1 : 0) : 0;
+    const armCol = isHer ? (p.jacket || '#F5F6FA') : isHim ? (p.jacket || '#181920') : (p.shirt || '#64748b');
     if (expr === 'texting') {
-      px(-6, -10, 2, 4, p.shirt || p.outfit);
-      px(4, -10, 2, 4, p.shirt || p.outfit);
+      px(-6, -10, 2, 4, armCol);
+      px(4, -10, 2, 4, armCol);
       px(-2, -9, 4, 3, p.skin);
-      // Glowing pixel smartphone
-      px(-2, -10, 4, 3, '#12101E');
+      px(-2, -10, 4, 3, OUTLINE);
       px(-1, -9, 2, 2, '#38E8FF');
+    } else if (expr === 'crying') {
+      // Holding phone to ear while crying on call!
+      px(-6, -10, 2, 4, armCol);
+      px(4, -13, 2, 4, armCol);
+      px(4, -15, 2, 3, OUTLINE); // phone at ear
+      px(5, -14, 1, 2, '#38E8FF');
+    } else if (expr === 'offer_peace_gift') {
+      // HER holding flowers + iced coffee cup!
+      px(-6, -10, 2, 4, armCol);
+      px(-8, -13, 2, 4, p.cup || '#CFE8F5');
+      px(-8, -12, 2, 3, p.coffee || '#6E472B');
+      px(-7, -15, 1, 3, p.straw || '#E2B66D');
+      px(4, -10, 2, 4, armCol);
+      px(5, -13, 2, 4, '#38e57c');
+      px(4, -16, 3, 3, '#FF4D79');
+      px(6, -15, 2, 2, '#FFD13B');
     } else if (expr === 'confused') {
-      px(-7, -12, 2, 4, p.shirt || p.outfit);
-      px(-7, -13, 2, 2, p.skin); // hand up scratching head!
-      px(5, -10, 2, 4, p.shirt || p.outfit);
+      px(-7, -12, 2, 4, armCol);
+      px(-7, -13, 2, 2, p.skin);
+      px(5, -10, 2, 4, armCol);
       px(5, -6, 2, 2, p.skin);
     } else {
-      px(-6, -10 + armSwing, 2, 4, p.shirt || p.outfit);
+      px(-6, -10 + armSwing, 2, 4, armCol);
+      if (isHim) px(-6, -7 + armSwing, 2, 1, p.wristband || '#2D6CDF'); // blue wristband on right wrist!
       px(-6, -6 + armSwing, 2, 2, p.skin);
-      px(4, -10 - armSwing, 2, 4, p.shirt || p.outfit);
+      px(4, -10 - armSwing, 2, 4, armCol);
       px(4, -6 - armSwing, 2, 2, p.skin);
+      if (isHer && !moving) {
+        // Clear iced coffee cup in HER idle stance
+        px(5, -11, 3, 4, OUTLINE);
+        px(6, -10, 1, 2, p.coffee || '#6E472B');
+        px(6, -12, 1, 2, p.straw || '#E2B66D');
+      }
     }
 
     // Head
     px(-5, -19, 10, 9, OUTLINE);
-    px(-4, -18, 8, 7, p.skin);
+    if (isHer) {
+      // Soft taupe-grey hijab (#8D847E) over black inner layer (#16161C)
+      px(-4, -18, 8, 8, p.hijab || '#8D847E');
+      px(-3, -17, 6, 6, p.innerLayer || '#16161C');
+      px(-3, -16, 6, 5, p.skin);
+    } else {
+      px(-4, -18, 8, 7, p.skin);
+    }
 
     if (dir === 'up') {
-      // Back of hair
-      px(-4, -18, 8, 7, p.hair);
       if (isHer) {
-        px(-6, -18, 2, 3, p.headband);
-        px(4, -18, 2, 3, p.headband);
-      } else if (isHim) {
-        px(-4, -16, 8, 2, p.headband);
+        px(-4, -18, 8, 8, p.hijab || '#8D847E');
+      } else {
+        px(-4, -18, 8, 7, p.hair || '#1C1B22');
       }
     } else {
-      // Hair top & bangs
-      px(-4, -19, 8, 3, p.hair);
-      if (isHer) {
-        px(-6, -19, 2, 3, p.hair);
-        px(4, -19, 2, 3, p.hair);
-        px(-6, -19, 2, 1, p.headband);
-        px(4, -19, 2, 1, p.headband);
-        px(-4, -17, 2, 2, p.hair);
-        px(2, -17, 2, 2, p.hair);
-      } else if (isHim) {
-        px(-3, -20, 2, 2, p.hair);
-        px(1, -20, 3, 2, p.hair);
-        px(-4, -17, 8, 1, p.headband);
+      if (!isHer) {
+        px(-4, -19, 8, 3, p.hair || '#1C1B22');
+        px(-2, -19, 4, 1, '#2f2e3b');
       }
 
-      // Face / Eyes according to direction & expression
       const eyeShift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
       if (expr === 'confused') {
-        // Weirded-out asymmetrical eyes + wavy mouth
         px(-3 + eyeShift, -15, 2, 2, '#FFF6E5');
         px(1 + eyeShift, -14, 2, 1, OUTLINE);
         px(-2 + eyeShift, -15, 1, 1, OUTLINE);
         px(-1 + eyeShift, -12, 3, 1, OUTLINE);
       } else {
-        px(-3 + eyeShift, -15, 2, 2, OUTLINE);
-        px(1 + eyeShift, -15, 2, 2, OUTLINE);
-        px(-3 + eyeShift, -15, 1, 1, '#FFF6E5');
-        px(1 + eyeShift, -15, 1, 1, '#FFF6E5');
-        if (expr === 'blush') {
+        const eyeCol = isHer ? (p.eyes || '#2E1A12') : OUTLINE;
+        px(-3 + eyeShift, -15, 2, 2, '#FFF6E5');
+        px(1 + eyeShift, -15, 2, 2, '#FFF6E5');
+        px(-2 + eyeShift, -15, 1, 2, eyeCol);
+        px(2 + eyeShift, -15, 1, 2, eyeCol);
+
+        if (isHim) {
+          // Full neat beard & mustache (#1C1B22) + friendly grin
+          px(-3 + eyeShift, -13, 6, 3, p.beard || '#1C1B22');
+          px(-1 + eyeShift, -12, 2, 1, '#FFF6E5');
+        }
+        if (expr === 'crying') {
+          // Animated pixel tears streaming down!
+          const tearOffset = Math.floor(tick / 6) % 2;
+          px(-3 + eyeShift, -13 + tearOffset, 1, 2, '#38E8FF');
+          px(2 + eyeShift, -13 + ((tearOffset + 1) % 2), 1, 2, '#38E8FF');
+        } else if (expr === 'blush') {
           px(-4 + eyeShift, -13, 2, 1, '#FF4D79');
           px(2 + eyeShift, -13, 2, 1, '#FF4D79');
-        }
-        if (expr === 'happy') {
-          px(-1 + eyeShift, -12, 2, 1, '#b8254f');
+        } else if (expr === 'happy' && isHer) {
+          px(-1 + eyeShift, -12, 2, 1, '#b84a5e');
         }
       }
     }

@@ -1,0 +1,25 @@
+{
+  "name": "LOVE FIGHTER II' — 16-Bit Relationship Arcade",
+  "short_name": "Love Fighter II'",
+  "description": "A 16-bit SNES / CPS-2 Street Fighter II-themed relationship web game & shared hub.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12101E",
+  "theme_color": "#12101E",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

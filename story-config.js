@@ -322,6 +322,313 @@ window.STORY_CONFIG = {
     finaleBanner: 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE'
   },
 
+  // 3B. VITAL SAFETY DISCLAIMER (Shown before entering 6-button SF2 Fight Mode)
+  SAFETY_DISCLAIMER: {
+    title: 'ARCADE SAFETY NOTICE',
+    body:
+      'Friendly Reminder: This 16-bit Street Fighter II combat mode is purely a playful, lighthearted arcade game and does NOT represent anything in real life. Every match ends with a mandatory virtual kiss for the loser ♥'
+  },
+
+  // 3C. QUOTABLE MARQUEE (Daily quotes & reflections shown on the Arcade Hub)
+  DAILY_QUOTES: [
+    '“In pursuit of your happiness, every level in this world is built for you.”',
+    '“Started on 7/11, celebrated on 9/11—our lore stays undefeated.”',
+    '“No matter how many rounds life throws at us, it’s always Player 1 & Player 2.”',
+    '“Even after a rainy rooftop, our sky always clears into stars.”',
+    '“One iced coffee, one smile, and a lifetime of co-op continues.”'
+  ],
+
+  // 3D. 4-ACT WALKABLE STORYLINE MODE (Chronological Interactive Story)
+  STORY_ACTS: [
+    {
+      id: 'act-1',
+      actNumber: 1,
+      title: 'ACT I: THE TEAM DYNAMIC',
+      dateStamp: 'END OF FIRST YEAR',
+      location: 'UNIVERSITY CAMPUS',
+      theme: 'campus',
+      trophyId: 'act-mem-1',
+      trophyTitle: 'CAMPUS BEGINNINGS',
+      objective: {
+        him: 'Walk around campus, check the Team Board, and talk to HER near the quad.',
+        her: 'Explore the university campus and walk over to HIM, the Team President.'
+      },
+      introBanner: {
+        him: 'University Campus — End of First Year. You are the Team President wrapping up club duties.',
+        her: 'University Campus — End of First Year. You are a Team Member crossing the campus quad.'
+      },
+      hotspots: [
+        {
+          id: 'board',
+          label: 'TEAM BOARD',
+          x: 155,
+          y: 162,
+          radius: 44,
+          dialogue: {
+            him: [
+              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — HIM (KAI) · TEAM MEMBER — HER (ARIA).' },
+              { speaker: 'him', expr: 'normal', text: 'Being Team President kept me busy all year—but she always brought the brightest spark to every meeting.' }
+            ],
+            her: [
+              { speaker: 'narrator', text: 'UNIVERSITY TEAM ROSTER: PRESIDENT — HIM (KAI) · TEAM MEMBER — HER (ARIA).' },
+              { speaker: 'her', expr: 'happy', text: 'He led the whole team with so much calm and care. Best Team President we could have asked for.' }
+            ]
+          }
+        },
+        {
+          id: 'teammate',
+          label: 'TEAMMATE',
+          x: 295,
+          y: 268,
+          radius: 44,
+          dialogue: {
+            him: [
+              { speaker: 'npc', name: 'TEAMMATE', text: 'Great semester, Prez! Everyone\'s heading into summer break—make sure you actually rest!' }
+            ],
+            her: [
+              { speaker: 'npc', name: 'TEAMMATE', text: 'Our Team President is still over there finishing notes before summer break!' }
+            ]
+          }
+        }
+      ],
+      mainTrigger: {
+        id: 'partner-act1',
+        label: 'TALK TO PARTNER',
+        x: 492,
+        y: 210,
+        radius: 52,
+        dialogue: {
+          him: [
+            { speaker: 'her', expr: 'happy', text: 'Hey Team President! Still finishing end-of-year club forms while everyone else already left?' },
+            { speaker: 'him', expr: 'normal', text: 'Just tying up loose ends! Honestly, having you as a team member made this whole first year way more fun.' },
+            { speaker: 'her', expr: 'happy', text: 'A compliment from the Team President?! Careful, I might actually text you over summer!' },
+            { speaker: 'him', expr: 'normal', text: 'Have an awesome summer break... Little did I know what my phone had coming.' }
+          ],
+          her: [
+            { speaker: 'him', expr: 'normal', text: 'Hey! Thanks for everything you helped with this year—best team member on campus.' },
+            { speaker: 'her', expr: 'happy', text: 'Anytime, Mr. President! You made our whole first year feel like home.' },
+            { speaker: 'him', expr: 'normal', text: 'Enjoy summer break—don\'t be a stranger before next term!' },
+            { speaker: 'her', expr: 'blush', text: 'End of first year... Why do I already want to find an excuse to text him this summer?' }
+          ]
+        }
+      }
+    },
+    {
+      id: 'act-2',
+      actNumber: 2,
+      title: 'ACT II: THE "HI BESTIE" SPARK',
+      dateStamp: 'SUMMER BREAK',
+      location: 'SUNNY SUMMER BOARDWALK',
+      theme: 'summer',
+      trophyId: 'act-mem-2',
+      trophyTitle: 'HI BESTIE SPARK',
+      objective: {
+        him: 'Walk to the glowing Phone Notification spot to check the incoming summer text!',
+        her: 'Walk to the Summer Pier spot to send "Hi bestie" to the Team President!'
+      },
+      introBanner: {
+        him: 'Summer Break. A quiet sunny afternoon—until your phone suddenly buzzes.',
+        her: 'Summer Break. You miss talking to him. Time to send the boldest casual text.'
+      },
+      hotspots: [
+        {
+          id: 'icecream',
+          label: 'ICED COFFEE CART',
+          x: 150,
+          y: 204,
+          radius: 44,
+          dialogue: {
+            him: [
+              { speaker: 'him', expr: 'normal', text: 'Summer sun is out. Wonder what the campus crew is up to...' }
+            ],
+            her: [
+              { speaker: 'her', expr: 'happy', text: 'Got my iced coffee ready. Deep breath—time to walk over and hit send!' }
+            ]
+          }
+        }
+      ],
+      mainTrigger: {
+        id: 'summer-spark',
+        label: 'PHONE CUTSCENE',
+        x: 470,
+        y: 215,
+        radius: 54,
+        cutsceneType: 'hi_bestie_montage',
+        dialoguePre: {
+          him: [
+            { speaker: 'narrator', text: 'DING! NEW TEXT MESSAGE FROM HER...' },
+            { speaker: 'her', expr: 'texting', bubble: 'Hi bestie', text: '"Hi bestie"' },
+            { speaker: 'him', expr: 'confused', bubble: 'What do you mean bestie?', text: '"What do you mean bestie?"' },
+            { speaker: 'him', expr: 'confused', text: 'Wait... since when are we "bestie"?! Why is my brain short-circuiting over two words?!' },
+            { speaker: 'her', expr: 'happy', text: 'Haha! Just rolling with it! So... what are you up to today, bestie?' }
+          ],
+          her: [
+            { speaker: 'narrator', text: 'YOU TYPE OUT TWO LITTLE WORDS AND HIT SEND...' },
+            { speaker: 'her', expr: 'texting', bubble: 'Hi bestie', text: '"Hi bestie"' },
+            { speaker: 'him', expr: 'confused', bubble: 'What do you mean bestie?', text: '"What do you mean bestie?"' },
+            { speaker: 'her', expr: 'happy', text: 'He is SO confused and weirded out right now—it actually worked!!' },
+            { speaker: 'him', expr: 'normal', text: 'Okay fine, "bestie". Tell me everything about your summer.' }
+          ]
+        },
+        montage: [
+          { day: 'DAY 1', tag: '2 WEEKS OF DAILY TEXTING', himText: 'Still calling me bestie huh?', herText: 'Locked in forever now!' },
+          { day: 'DAY 5', tag: 'LATE NIGHT CHATS', himText: 'Wait it\'s 2 AM already?!', herText: 'Time flies with u!' },
+          { day: 'DAY 10', tag: 'EVERY SINGLE DAY', himText: 'Good morning! Iced coffee?', herText: 'Always checking in first ♥' },
+          { day: 'DAY 14', tag: 'RETURN TO UNIVERSITY', himText: 'Back on campus—saved u a seat!', herText: 'Ultra-close best friends!' }
+        ],
+        dialoguePost: {
+          him: [
+            { speaker: 'narrator', text: 'TWO WEEKS LATER — RETURNING TO UNIVERSITY AS ULTRA-CLOSE FRIENDS.' },
+            { speaker: 'him', expr: 'happy', text: 'Two straight weeks of daily texting turned into walking back onto campus as ultra-close friends.' }
+          ],
+          her: [
+            { speaker: 'narrator', text: 'TWO WEEKS LATER — RETURNING TO UNIVERSITY AS ULTRA-CLOSE FRIENDS.' },
+            { speaker: 'her', expr: 'happy', text: 'Returning to university together, nobody in the world feels closer than us.' }
+          ]
+        }
+      }
+    },
+    {
+      id: 'act-3',
+      actNumber: 3,
+      title: 'ACT III: THE VENOM MOVIE NIGHT',
+      dateStamp: 'NOVEMBER 7, 2024',
+      location: 'CINEMA -> NIGHT BUS / BEDROOM',
+      theme: 'cinema',
+      trophyId: 'act-mem-3',
+      trophyTitle: 'NOV 7 · VENOM NIGHT',
+      objective: {
+        him: 'Talk outside the Venom cinema, then walk to the Night Bus / Home stop!',
+        her: 'Chat about Venom outside the cinema, then head to the Night Bus / Bedtime reflection.'
+      },
+      introBanner: {
+        him: 'November 7, 2024 — Stepping outside the cinema after watching Marvel\'s Venom!',
+        her: 'November 7, 2024 — Fresh out of the theater after laughing through Venom.'
+      },
+      hotspots: [
+        {
+          id: 'poster',
+          label: 'VENOM POSTER',
+          x: 165,
+          y: 165,
+          radius: 44,
+          dialogue: {
+            him: [
+              { speaker: 'narrator', text: 'NOVEMBER 7, 2024 — MARVEL\'S "VENOM" STARRING TOM HARDY.' },
+              { speaker: 'him', expr: 'happy', text: 'Tom Hardy arguing with Venom had her laughing the entire runtime.' }
+            ],
+            her: [
+              { speaker: 'narrator', text: 'NOVEMBER 7, 2024 — MARVEL\'S "VENOM" STARRING TOM HARDY.' },
+              { speaker: 'her', expr: 'happy', text: 'Honestly, watching Venom with him made every silly scene ten times funnier.' }
+            ]
+          }
+        }
+      ],
+      mainTrigger: {
+        id: 'cinema-chat',
+        label: 'DISCUSS VENOM',
+        x: 335,
+        y: 225,
+        radius: 48,
+        requiresSecondStep: true,
+        dialogue: {
+          him: [
+            { speaker: 'him', expr: 'happy', text: 'November 7, 2024—officially a legendary movie night! Marvel\'s Venom was wild.' },
+            { speaker: 'her', expr: 'happy', text: 'Tom Hardy was hilarious—and sharing popcorn with you made the whole night fly by.' },
+            { speaker: 'him', expr: 'happy', text: 'Head right toward the bus stop—get home safe and text me when you\'re in bed!' }
+          ],
+          her: [
+            { speaker: 'her', expr: 'happy', text: 'I\'m still laughing at Venom! Best movie night of the semester.' },
+            { speaker: 'him', expr: 'happy', text: 'Anytime! Catch the bus safely and text me once you\'re home.' },
+            { speaker: 'her', expr: 'blush', text: 'Okay... heading onto the night bus now.' }
+          ]
+        }
+      },
+      walkHomeTrigger: {
+        id: 'bus-bed-monologue',
+        label: 'NIGHT BUS / HOME',
+        x: 556,
+        y: 230,
+        radius: 50,
+        cutsceneType: 'bus_bed_monologue',
+        dialogue: {
+          him: [
+            { speaker: 'narrator', text: 'LATER THAT NIGHT — ON THE BUS & STARING AT THE CEILING IN BED (NOV 7, 2024).' },
+            { speaker: 'her-thought', expr: 'blush', text: '[HER INNER MONOLOGUE]: "Sitting by the bus window watching the streetlights blur... why am I still smiling about tonight?"' },
+            { speaker: 'her-thought', expr: 'blush', text: '[HER INNER MONOLOGUE]: "I\'ve fallen for him—way deeper than just being friends. From Team President, to \'Hi bestie\', to tonight..."' },
+            { speaker: 'her-thought', expr: 'determined', text: '[HER INNER MONOLOGUE]: "I refuse to lose him. Not ever."' }
+          ],
+          her: [
+            { speaker: 'narrator', text: 'ON THE NIGHT BUS & LYING AWAKE IN BED — NOVEMBER 7, 2024.' },
+            { speaker: 'her-thought', expr: 'blush', text: '[INNER MONOLOGUE]: "Watching the city lights pass from the bus window, my heart won\'t calm down after tonight..."' },
+            { speaker: 'her-thought', expr: 'blush', text: '[INNER MONOLOGUE]: "I\'m wide awake in bed realizing the truth: I have deep, undeniable feelings for him."' },
+            { speaker: 'her-thought', expr: 'determined', text: '[INNER MONOLOGUE]: "Whatever it takes—I refuse to lose him."' }
+          ]
+        }
+      }
+    },
+    {
+      id: 'act-4',
+      actNumber: 4,
+      title: 'ACT IV: THE CONFESSION',
+      dateStamp: 'THE CALL & GIFT',
+      location: 'MOONLIT CALL SPOT',
+      theme: 'overlook',
+      trophyId: 'act-mem-4',
+      trophyTitle: 'THE CONFESSION & GIFT',
+      objective: {
+        him: 'Walk to the glowing ♥ Phone Call spot on the overlook to hear HER confession!',
+        her: 'Walk to the glowing ♥ Phone Call spot to finally tell him everything over call.'
+      },
+      introBanner: {
+        him: 'Your phone is ringing under the night sky. Walk to the glowing ♥ spot to answer her call.',
+        her: 'Hands shaking with your phone in hand... Walk to the glowing ♥ spot to call him.'
+      },
+      hotspots: [
+        {
+          id: 'lantern',
+          label: 'MEMORY LANTERN',
+          x: 225,
+          y: 215,
+          radius: 44,
+          dialogue: {
+            him: [
+              { speaker: 'him', expr: 'normal', text: 'From Year 1 team duties, to "Hi bestie", to Venom on Nov 7... everything led to this call.' }
+            ],
+            her: [
+              { speaker: 'her', expr: 'crying', text: 'I can\'t hold it inside anymore... even if my voice shakes, I have to tell him on this call.' }
+            ]
+          }
+        }
+      ],
+      mainTrigger: {
+        id: 'confession-spot',
+        label: '♥ ANSWER CALL',
+        x: 505,
+        y: 205,
+        radius: 56,
+        isFinale: true,
+        dialogue: {
+          him: [
+            { speaker: 'narrator', text: 'ON THE CALL — HER VOICE IS SHAKING THROUGH TEARS...' },
+            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Through tears) "I\'m sorry I\'m crying on the phone right now... I\'ve been so scared to lose you since Venom night."' },
+            { speaker: 'her', expr: 'crying', text: '"I\'m deeply in love with you. From the moment I sent \'Hi bestie\', I just wanted to be close to you forever."' },
+            { speaker: 'him', expr: 'blush', text: '"Hey—don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
+            { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you—pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
+            { speaker: 'narrator', text: '★ PLAYER 1 & PLAYER 2: CO-OP FOR LIFE ★' }
+          ],
+          her: [
+            { speaker: 'narrator', text: 'ON THE CALL — TEARS FALLING AS YOU FINALLY SPEAK YOUR HEART...' },
+            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "I\'m sorry for calling like this—I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
+            { speaker: 'him', expr: 'blush', text: '"Breathe, dummy—I\'m right here and I\'m not going anywhere. I love you too, so much."' },
+            { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16-bit world—plus flowers and iced coffee—is my gift to you. Always yours ♥"' },
+            { speaker: 'narrator', text: '★ PLAYER 1 & PLAYER 2: CO-OP FOR LIFE ★' }
+          ]
+        }
+      }
+    }
+  ],
+
   // 4. SECRET 6-BUTTON CHEAT CODE HIDDEN LOVE NOTE (Up, Up, Down, Down, U, J)
   SECRET_CHEAT_LOVE_NOTE: {
     title: 'SECRET 6-BUTTON LOVE NOTE UNLOCKED!',
