@@ -7,9 +7,16 @@
   let chosenFighter = 'him';
   let chosenStageIdx = 0;
   let unlockedMemoryIds = [];
+  let savedDatesList = [];
+  let dailyUpdatesList = [];
+  let messagesList = [];
+  let coopMeta = { streakCount: 1, secretUnlocked: false };
   let previewAnimId = null;
   let previewTick = 0;
   let touchPadMode = 'auto'; // 'auto' | 'on' | 'off'
+
+  const SECRET_CODE = ['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'];
+  let secretBuffer = [];
 
   const SCREENS = ['menu', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
 
@@ -34,7 +41,7 @@
       startSelectPreviews();
       updateCharacterDossier();
     } else if (name === 'memories') {
-      renderMemoriesGallery();
+      renderTrophyRoom();
     }
   }
 
@@ -136,6 +143,55 @@
     document.getElementById('arcade-modal').addEventListener('click', (e) => {
       if (e.target.id === 'arcade-modal') closeModal();
     });
+
+    initSecretTitleCheat();
+  }
+
+  // ---- SECRET 6-BUTTON TITLE CHEAT CODE (U -> I -> O -> J -> K -> L) ----
+  function handleSecretKey(code) {
+    if (currentScreen !== 'menu') return;
+    if (SECRET_CODE[secretBuffer.length] === code) {
+      secretBuffer.push(code);
+      if (window.AudioSFX) window.AudioSFX.cursor();
+      if (secretBuffer.length === SECRET_CODE.length) {
+        secretBuffer = [];
+        activateSecretOverdrive();
+      }
+    } else {
+      secretBuffer = code === SECRET_CODE[0] ? [code] : [];
+    }
+  }
+
+  function activateSecretOverdrive() {
+    window.AudioSFX.secretUnlock();
+    window.HomepageScene.triggerSecretCelebration();
+    window.FirebaseSync.unlockSecretCheat();
+    document.getElementById('arcade-logo').classList.add('overdrive');
+    document.getElementById('secret-toast').classList.remove('hidden');
+  }
+
+  function initSecretTitleCheat() {
+    window.addEventListener('keydown', (e) => {
+      if (currentScreen !== 'menu' || e.repeat) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'].includes(e.code)) {
+        handleSecretKey(e.code);
+      }
+    });
+
+    const toggleBtn = document.getElementById('btn-secret-pad-toggle');
+    const pad = document.getElementById('secret-touch-pad');
+    if (toggleBtn && pad) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.AudioSFX.cursor();
+        pad.classList.toggle('hidden');
+      });
+      pad.querySelectorAll('.secret-key-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleSecretKey(btn.dataset.key));
+      });
+    }
   }
 
   // ---- CHARACTER SELECT & VS SCREEN ----
@@ -291,11 +347,68 @@
     });
   }
 
-  // ---- MEMORY CARDS GALLERY ----
-  function renderMemoriesGallery() {
+  // ---- CO-OP XP, MILESTONE MARQUEE & TROPHY ROOM ----
+  function getDaysTogether() {
+    const raw = window.STORY_CONFIG.ANNIVERSARY_DATE || '2024-06-15';
+    const start = new Date(`${raw}T00:00:00`);
+    if (Number.isNaN(start.getTime())) return 1;
+    return Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000));
+  }
+
+  function computeCoopProgress() {
+    const completedDates = savedDatesList.filter((d) => d.done);
+    const totalXP =
+      unlockedMemoryIds.length * 100 +
+      completedDates.length * 50 +
+      savedDatesList.length * 20 +
+      dailyUpdatesList.length * 15 +
+      messagesList.length * 10 +
+      (coopMeta.secretUnlocked ? 250 : 0);
+
+    const level = Math.floor(totalXP / 100) + 1;
+    const levelProgress = totalXP % 100;
+    const streak = Math.max(1, coopMeta.streakCount || 1);
+    return { totalXP, level, levelProgress, streak, completedDates };
+  }
+
+  function updateHomepageHUD() {
+    const { totalXP, level, levelProgress, streak, completedDates } = computeCoopProgress();
+    const daysTogether = getDaysTogether();
+    const nextDate = savedDatesList.find((d) => !d.done);
+    const nextDateLabel = nextDate ? nextDate.title.toUpperCase() : 'SPIN MYSTERY STAGE FOR NEXT DATE!';
+
+    document.getElementById('coop-level').textContent = `LVL ${level}`;
+    document.getElementById('coop-xp-text').textContent = `${levelProgress} / 100 XP (${totalXP} TOTAL)`;
+    document.getElementById('coop-xp-fill').style.width = `${levelProgress}%`;
+    document.getElementById('coop-streak').textContent = `${streak} ${streak === 1 ? 'DAY' : 'DAYS'}`;
+
+    const trophyTotal = unlockedMemoryIds.length + completedDates.length;
+    document.getElementById('menu-memory-count').textContent = String(trophyTotal);
+
+    const marqueeEl = document.getElementById('milestone-marquee-track');
+    marqueeEl.textContent =
+      `★ ${daysTogether} DAYS TOGETHER ★ NEXT DATE: ${nextDateLabel} ★ CO-OP LEVEL ${level} (${totalXP} XP) ★ ${window.STORY_CONFIG.COUPLE_TAGLINE || 'PLAYER 1 & PLAYER 2'} ★`;
+
+    if (coopMeta.secretUnlocked) {
+      document.getElementById('arcade-logo').classList.add('overdrive');
+    }
+
+    if (currentScreen === 'memories') {
+      renderTrophyRoom();
+    }
+  }
+
+  function renderTrophyRoom() {
+    const { totalXP, level, streak, completedDates } = computeCoopProgress();
+    const totalMemories = window.STORY_CONFIG.STORY_STAGES.length;
+
+    document.getElementById('trophy-mem-count').textContent = `${unlockedMemoryIds.length} / ${totalMemories}`;
+    document.getElementById('trophy-date-count').textContent = String(completedDates.length);
+    document.getElementById('trophy-coop-level').textContent = `LVL ${level} (${totalXP} XP)`;
+
+    // 1. Storyline Memory Cards
     const grid = document.getElementById('memories-grid');
     grid.innerHTML = '';
-
     window.STORY_CONFIG.STORY_STAGES.forEach((st) => {
       const mem = st.memoryCard;
       const unlocked = unlockedMemoryIds.includes(mem.id);
@@ -317,6 +430,67 @@
         `;
       }
       grid.appendChild(card);
+    });
+
+    // 2. Completed Date Trophies
+    const datesGrid = document.getElementById('completed-dates-grid');
+    datesGrid.innerHTML = '';
+    if (completedDates.length === 0) {
+      const emptyCard = document.createElement('article');
+      emptyCard.className = 'pixel-panel memory-card locked';
+      emptyCard.innerHTML = `
+        <div class="memory-stage-tag">NO DATE TROPHIES YET</div>
+        <h3 class="memory-title">COMPLETE A MYSTERY DATE</h3>
+        <p class="memory-desc">Accept a date in Mystery Dates and mark it ✓ completed to earn a Date Trophy (+50 Co-Op XP)!</p>
+      `;
+      datesGrid.appendChild(emptyCard);
+    } else {
+      completedDates.forEach((d) => {
+        const card = document.createElement('article');
+        card.className = 'pixel-panel memory-card';
+        const dateStr = d.completedAt
+          ? new Date(d.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+          : 'COMPLETED ♥';
+
+        const tag = document.createElement('div');
+        tag.className = 'memory-stage-tag';
+        tag.textContent = `🏆 ${d.category.toUpperCase()} · ${dateStr}`;
+
+        const title = document.createElement('h3');
+        title.className = 'memory-title';
+        title.textContent = d.title;
+
+        const desc = document.createElement('p');
+        desc.className = 'memory-desc';
+        desc.textContent = d.desc || 'Completed together (+50 Co-Op XP)!';
+
+        card.appendChild(tag);
+        card.appendChild(title);
+        card.appendChild(desc);
+        datesGrid.appendChild(card);
+      });
+    }
+
+    // 3. Co-Op Arcade Badges
+    const badges = [
+      { name: 'FIRST SPARK', desc: 'Unlock Stage 1 Memory Card', ok: unlockedMemoryIds.includes('mem-1') },
+      { name: 'PEACE MAKER', desc: 'Complete Stage 3 Peace-Offering Finale', ok: unlockedMemoryIds.includes('mem-3') },
+      { name: 'DATE NIGHT PRO', desc: 'Complete at least 1 saved Mystery Date', ok: completedDates.length >= 1 },
+      { name: 'LOVE SCRIBE', desc: 'Exchange 5+ messages in Love Inbox', ok: messagesList.length >= 5 },
+      { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Co-Op Streak', ok: streak >= 3 },
+      { name: '6-BTN MASTER', desc: 'Enter the secret 6-button title code', ok: Boolean(coopMeta.secretUnlocked) }
+    ];
+
+    const achGrid = document.getElementById('achievements-grid');
+    achGrid.innerHTML = '';
+    badges.forEach((b) => {
+      const el = document.createElement('div');
+      el.className = `pixel-panel achievement-badge ${b.ok ? '' : 'locked'}`;
+      el.innerHTML = `
+        <div class="achievement-name">${b.ok ? '★ ' : '🔒 '}${b.name}</div>
+        <div class="achievement-desc">${b.desc}</div>
+      `;
+      achGrid.appendChild(el);
     });
   }
 
@@ -346,6 +520,7 @@
   // ---- BOOT ----
   document.addEventListener('DOMContentLoaded', () => {
     window.FirebaseSync.init();
+    window.HomepageScene.init();
     initHeaderToggles();
     initMainMenu();
     initCharacterSelect();
@@ -353,9 +528,23 @@
 
     window.FirebaseSync.subscribeMemories((ids) => {
       unlockedMemoryIds = ids || [];
-      const total = window.STORY_CONFIG.STORY_STAGES.length;
-      document.getElementById('menu-memory-count').textContent = `${unlockedMemoryIds.length}/${total}`;
-      if (currentScreen === 'memories') renderMemoriesGallery();
+      updateHomepageHUD();
+    });
+    window.FirebaseSync.subscribeSavedDates((list) => {
+      savedDatesList = list || [];
+      updateHomepageHUD();
+    });
+    window.FirebaseSync.subscribeDailyUpdates((list) => {
+      dailyUpdatesList = list || [];
+      updateHomepageHUD();
+    });
+    window.FirebaseSync.subscribeMessages((list) => {
+      messagesList = list || [];
+      updateHomepageHUD();
+    });
+    window.FirebaseSync.subscribeCoopMeta((meta) => {
+      coopMeta = meta || { streakCount: 1, secretUnlocked: false };
+      updateHomepageHUD();
     });
   });
 })();

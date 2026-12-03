@@ -29,7 +29,8 @@
     messages: `${ROOM_PREFIX}_love_messages`,
     savedDates: `${ROOM_PREFIX}_saved_dates`,
     customIdeas: `${ROOM_PREFIX}_custom_date_ideas`,
-    memories: `${ROOM_PREFIX}_unlocked_memories`
+    memories: `${ROOM_PREFIX}_unlocked_memories`,
+    coopMeta: `${ROOM_PREFIX}_coop_meta`
   };
 
   const listeners = {
@@ -38,6 +39,7 @@
     savedDates: new Set(),
     customIdeas: new Set(),
     memories: new Set(),
+    coopMeta: new Set(),
     mode: new Set()
   };
 
@@ -132,6 +134,15 @@
     if (!localStorage.getItem(KEYS.memories)) {
       localStorage.setItem(KEYS.memories, JSON.stringify([]));
     }
+
+    if (!localStorage.getItem(KEYS.coopMeta)) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      localStorage.setItem(KEYS.coopMeta, JSON.stringify({
+        streakCount: 1,
+        lastActiveDay: todayKey,
+        secretUnlocked: false
+      }));
+    }
   }
 
   function readLocal(channel) {
@@ -173,7 +184,7 @@
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
-    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories'].forEach(emitLocal);
+    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta'].forEach(emitLocal);
   }
 
   function init() {
@@ -251,6 +262,14 @@
       },
       (err) => switchToLocalFallback(err)
     );
+
+    col('coop_meta').doc('shared').onSnapshot(
+      (doc) => {
+        const data = doc.exists ? doc.data() : { streakCount: 1, lastActiveDay: '', secretUnlocked: false };
+        listeners.coopMeta.forEach((cb) => cb(data));
+      },
+      (err) => switchToLocalFallback(err)
+    );
   }
 
   function uid() {
@@ -298,6 +317,49 @@
       return () => listeners.memories.delete(cb);
     },
 
+    subscribeCoopMeta(cb) {
+      listeners.coopMeta.add(cb);
+      if (!isLiveFirebase) cb(readLocal('coopMeta'));
+      return () => listeners.coopMeta.delete(cb);
+    },
+
+    async recordActivityDay() {
+      const today = new Date().toISOString().slice(0, 10);
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (isLiveFirebase && db) {
+        try {
+          const ref = db.collection(`${ROOM_PREFIX}_coop_meta`).doc('shared');
+          const snap = await ref.get();
+          const cur = snap.exists ? snap.data() : { streakCount: 0, lastActiveDay: '', secretUnlocked: false };
+          if (cur.lastActiveDay !== today) {
+            const nextStreak = cur.lastActiveDay === yesterday ? (cur.streakCount || 0) + 1 : Math.max(1, cur.streakCount || 1);
+            await ref.set({ ...cur, streakCount: nextStreak, lastActiveDay: today }, { merge: true });
+          }
+          return;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false };
+      if (cur.lastActiveDay !== today) {
+        const nextStreak = cur.lastActiveDay === yesterday ? (cur.streakCount || 0) + 1 : Math.max(1, cur.streakCount || 1);
+        writeLocal('coopMeta', { ...cur, streakCount: nextStreak, lastActiveDay: today });
+      }
+    },
+
+    async unlockSecretCheat() {
+      if (isLiveFirebase && db) {
+        try {
+          await db.collection(`${ROOM_PREFIX}_coop_meta`).doc('shared').set({ secretUnlocked: true }, { merge: true });
+          return;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false };
+      writeLocal('coopMeta', { ...cur, secretUnlocked: true });
+    },
+
     async postDailyUpdate({ player, mood, text }) {
       const entry = {
         id: uid(),
@@ -309,6 +371,7 @@
       if (isLiveFirebase && db) {
         try {
           await db.collection(`${ROOM_PREFIX}_daily_updates`).add(entry);
+          this.recordActivityDay();
           return entry;
         } catch (err) {
           switchToLocalFallback(err);
@@ -316,6 +379,7 @@
       }
       const list = [entry, ...readLocal('daily')].slice(0, 30);
       writeLocal('daily', list);
+      this.recordActivityDay();
       return entry;
     },
 
@@ -329,6 +393,7 @@
       if (isLiveFirebase && db) {
         try {
           await db.collection(`${ROOM_PREFIX}_love_messages`).add(entry);
+          this.recordActivityDay();
           return entry;
         } catch (err) {
           switchToLocalFallback(err);
@@ -336,6 +401,7 @@
       }
       const list = [...readLocal('messages'), entry].slice(-100);
       writeLocal('messages', list);
+      this.recordActivityDay();
       return entry;
     },
 
@@ -362,16 +428,18 @@
     },
 
     async toggleSavedDateDone(id, currentDone) {
+      const nextDone = !currentDone;
+      const completedAt = nextDone ? Date.now() : null;
       if (isLiveFirebase && db) {
         try {
-          await db.collection(`${ROOM_PREFIX}_saved_dates`).doc(id).update({ done: !currentDone });
+          await db.collection(`${ROOM_PREFIX}_saved_dates`).doc(id).update({ done: nextDone, completedAt });
           return;
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
       const list = readLocal('savedDates').map((d) =>
-        d.id === id ? { ...d, done: !d.done } : d
+        d.id === id ? { ...d, done: nextDone, completedAt } : d
       );
       writeLocal('savedDates', list);
     },
@@ -416,6 +484,7 @@
           await db.collection(`${ROOM_PREFIX}_unlocked_memories`).doc(memoryId).set({
             unlockedAt: Date.now()
           });
+          this.recordActivityDay();
           return;
         } catch (err) {
           switchToLocalFallback(err);
@@ -425,6 +494,7 @@
       if (!list.includes(memoryId)) {
         writeLocal('memories', [...list, memoryId]);
       }
+      this.recordActivityDay();
     }
   };
 })();

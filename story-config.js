@@ -3,6 +3,10 @@
    ========================================================================== */
 
 window.STORY_CONFIG = {
+  // 0. RELATIONSHIP MILESTONE CONFIG (Customize your start/anniversary date!)
+  ANNIVERSARY_DATE: '2024-06-15',
+  COUPLE_TAGLINE: 'PLAYER 1 & PLAYER 2 · CO-OP FOREVER',
+
   // 1. FIGHTERS ("HIM" & "HER")
   // Tip: Change `displayName` to your real names or nicknames!
   CHARACTERS: {

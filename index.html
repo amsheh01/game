@@ -10,8 +10,21 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Full-Screen Dynamic Time-of-Day 16-Bit Skyline Canvas -->
+  <canvas id="homepage-sky-canvas" class="homepage-sky-canvas" aria-hidden="true"></canvas>
+
   <!-- Optional CRT Scanlines & Vignette Overlay -->
   <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Small Corner Time-of-Day Preview Toggle (Dawn / Day / Sunset / Night / Live) -->
+  <div class="sky-preview-bar" role="group" aria-label="Time of day preview toggle">
+    <span id="sky-clock-readout" class="sky-clock-readout">LIVE</span>
+    <button type="button" class="sky-mode-btn" data-sky="dawn">DAWN</button>
+    <button type="button" class="sky-mode-btn" data-sky="day">DAY</button>
+    <button type="button" class="sky-mode-btn" data-sky="sunset">SUNSET</button>
+    <button type="button" class="sky-mode-btn" data-sky="night">NIGHT</button>
+    <button type="button" class="sky-mode-btn active" data-sky="live">LIVE</button>
+  </div>
 
   <div class="arcade-shell">
     <!-- Top Arcade Cabinet Header Bar -->
@@ -44,15 +57,60 @@
     <main class="cabinet-screen-wrap">
       <!-- ==================== 1. MAIN ARCADE MENU ==================== -->
       <section id="screen-menu" class="game-screen active">
-        <div class="menu-bg-grid" aria-hidden="true"></div>
+        <!-- Milestone Marquee (Days Together + Next Date) -->
+        <div class="milestone-marquee-wrap" aria-label="Relationship Milestones">
+          <span class="marquee-badge">MILESTONE</span>
+          <div class="marquee-viewport">
+            <div id="milestone-marquee-track" class="marquee-track">
+              ★ LOADING MILESTONES... ★
+            </div>
+          </div>
+        </div>
 
-        <div class="title-lockup">
+        <div class="title-lockup" id="title-lockup">
           <div class="title-super-tag">SNES / CPS-2 CHAMPION EDITION</div>
-          <h1 class="arcade-logo">
+          <h1 class="arcade-logo" id="arcade-logo">
             <span class="logo-line-1">LOVE FIGHTER II'</span>
             <span class="logo-line-2">HEART EDITION</span>
           </h1>
-          <div class="insert-coin-blink">★ PRESS START OR SELECT A MODE ★</div>
+          <div class="insert-coin-blink">
+            ★ PRESS START OR SELECT A MODE ★
+            <button id="btn-secret-pad-toggle" class="secret-coin-btn" title="Secret 6-Button Input">●</button>
+          </div>
+          <div id="secret-toast" class="secret-toast hidden">
+            ★ 6-BUTTON CHEAT ACCEPTED! HEART OVERDRIVE (+250 CO-OP XP) ★
+          </div>
+          <!-- Touch helper for 6-button cheat on mobile if desired -->
+          <div id="secret-touch-pad" class="secret-touch-pad hidden">
+            <span class="secret-pad-label">6-BTN CODE:</span>
+            <button type="button" class="secret-key-btn" data-key="KeyU">U</button>
+            <button type="button" class="secret-key-btn" data-key="KeyI">I</button>
+            <button type="button" class="secret-key-btn" data-key="KeyO">O</button>
+            <button type="button" class="secret-key-btn" data-key="KeyJ">J</button>
+            <button type="button" class="secret-key-btn" data-key="KeyK">K</button>
+            <button type="button" class="secret-key-btn" data-key="KeyL">L</button>
+          </div>
+        </div>
+
+        <!-- Co-Op XP & Streak Counter -->
+        <div class="coop-hud-strip pixel-panel">
+          <div class="coop-stat-chip">
+            <span class="coop-label">CO-OP RANK</span>
+            <strong id="coop-level" class="coop-value">LVL 1</strong>
+          </div>
+          <div class="coop-xp-wrap">
+            <div class="coop-xp-head">
+              <span class="coop-label">CO-OP XP</span>
+              <span id="coop-xp-text" class="coop-xp-num">0 / 100 XP</span>
+            </div>
+            <div class="coop-xp-track">
+              <div id="coop-xp-fill" class="coop-xp-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="coop-stat-chip coop-streak-chip">
+            <span class="coop-label">DAILY STREAK</span>
+            <strong id="coop-streak" class="coop-value">1 DAY</strong>
+          </div>
         </div>
 
         <nav class="main-menu-grid" aria-label="Arcade Modes">
@@ -107,7 +165,7 @@
 
         <div class="menu-footer-actions">
           <button id="btn-open-memories" class="pixel-btn pixel-btn-gold">
-            ★ MEMORY CARDS (<span id="menu-memory-count">0/3</span>)
+            ★ TROPHY ROOM (<span id="menu-memory-count">0</span>)
           </button>
           <button id="btn-open-controls" class="pixel-btn">
             ? ARCADE CONTROLS
@@ -286,13 +344,36 @@
         </div>
       </section>
 
-      <!-- ==================== 5. MEMORY CARDS GALLERY ==================== -->
+      <!-- ==================== 5. TROPHY ROOM (MEMORIES & COMPLETED DATES) ==================== -->
       <section id="screen-memories" class="game-screen">
         <div class="screen-banner">
-          <h2>UNLOCKED MEMORY CARDS</h2>
-          <p class="banner-sub">DEFEAT STAGES IN STORYLINE ARCADE TO COLLECT ALL CARDS</p>
+          <h2>★ CO-OP TROPHY ROOM ★</h2>
+          <p class="banner-sub">UNLOCKED MEMORY CARDS, COMPLETED DATES &amp; ACHIEVEMENTS</p>
         </div>
+
+        <div class="trophy-summary-row">
+          <div class="pixel-panel trophy-kpi">
+            <span>MEMORIES</span>
+            <strong id="trophy-mem-count">0 / 3</strong>
+          </div>
+          <div class="pixel-panel trophy-kpi">
+            <span>DATES COMPLETED</span>
+            <strong id="trophy-date-count">0</strong>
+          </div>
+          <div class="pixel-panel trophy-kpi">
+            <span>CO-OP LEVEL</span>
+            <strong id="trophy-coop-level">LVL 1</strong>
+          </div>
+        </div>
+
+        <h3 class="trophy-section-title">STORYLINE MEMORY CARDS</h3>
         <div id="memories-grid" class="memories-grid"></div>
+
+        <h3 class="trophy-section-title">COMPLETED DATE TROPHIES</h3>
+        <div id="completed-dates-grid" class="memories-grid"></div>
+
+        <h3 class="trophy-section-title">ARCADE BADGES</h3>
+        <div id="achievements-grid" class="achievements-grid"></div>
       </section>
 
       <!-- ==================== 6. DAILY UPDATE BOARD ==================== -->
@@ -473,6 +554,7 @@
   <script src="stage-renderer.js"></script>
   <script src="fighter-engine.js"></script>
   <script src="hub-modes.js"></script>
+  <script src="homepage-scene.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

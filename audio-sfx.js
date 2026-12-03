@@ -160,6 +160,12 @@
       [587, 740, 880, 1174].forEach((f, i) => tone(f, f, 0.11, 'square', 0.11, i * 0.075));
     },
 
+    secretUnlock() {
+      const arp = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093];
+      arp.forEach((f, i) => tone(f, f * 1.02, 0.1, 'square', 0.12, i * 0.055));
+      tone(1046.5, 1046.5, 0.35, 'triangle', 0.13, 0.42);
+    },
+
     messageSent() {
       tone(659, 880, 0.06, 'triangle', 0.11, 0);
       tone(880, 1174, 0.09, 'triangle', 0.11, 0.06);
