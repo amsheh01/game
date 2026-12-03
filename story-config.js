@@ -16,12 +16,11 @@ window.STORY_CONFIG = {
   },
 
   // 0. DATES & MILESTONE MARQUEE SETTINGS
-  // Days Together counts from DATING_START_DATE (July 11 = 7/11)
-  DATING_START_DATE: '2024-07-11',
-  // Official Anniversary Countdown targets every September 11 (9/11)
+  // Official dating start & anniversary date: September 11 (9/11)
+  DATING_START_DATE: '2024-09-11',
   ANNIVERSARY_MONTH_DAY: '09-11',
-  ANNIVERSARY_LABEL: '9/11 ANNIVERSARY',
-  COUPLE_TAGLINE: 'STARTED 7/11 · CELEBRATED 9/11 · COOP FOREVER',
+  ANNIVERSARY_LABEL: '9/11 OFFICIAL ANNIVERSARY',
+  COUPLE_TAGLINE: 'OFFICIAL DATE 9/11 · COOP FOREVER',
 
   // 1. FIGHTERS ("BOODY" & "KIDDO") — Customize names, colors, stats & taunts!
   CHARACTERS: {
@@ -31,11 +30,11 @@ window.STORY_CONFIG = {
       displayName: 'BOODY',
       title: 'THE VIKING PROTECTOR',
       style: 'SHOTOKAN HUG STYLE',
-      bio: 'Swears he remembers every date accurately, yet somehow ended up with a 7/11 start and a 9/11 anniversary. Loyal, goofy, rocking the black high collar fleece & blue wristband.',
-      hadoukenName: 'HEART HADOUKEN',
-      superName: 'SHINKU HEARTDOUKEN',
+      bio: 'Always remembers our official 9/11 date! Loyal, goofy, rocking the black high collar fleece & blue wristband.',
+      hadoukenName: 'FIREBALL',
+      superName: 'SHINKU FIREBALL',
       taunts: [
-        '"Check the 7/11 receipt!!"',
+        '"Check the 9/11 receipt!!"',
         '"It\'s 9/11 canon, look it up!"',
         '"Wait, did u eat yet?"',
         '"Flowers on deck for u!"'
@@ -80,11 +79,11 @@ window.STORY_CONFIG = {
       displayName: 'KIDDO',
       title: 'THE SPARK STRIKER',
       style: 'ICED COFFEE ACROBATICS',
-      bio: 'Lightning fast combos, sharpest memory in the arena, and never without her iced drink. Never lets Boody live down the 7/11 lore.',
-      hadoukenName: 'ICED COFFEE HADOUKEN',
-      superName: 'HYAKURETSU LOVE COMBO',
+      bio: 'Lightning fast combos, sharpest memory in the arena, and never without her iced drink. Never lets Boody forget a milestone.',
+      hadoukenName: 'KAMEHAMEHA',
+      superName: 'CYAN KAMEHAMEHA',
       taunts: [
-        '"7/11 vs 9/11, don\'t ask!"',
+        '"9/11 official canon ♥"',
         '"Sipping iced coffee mid combo!"',
         '"Try blocking this smile!"',
         '"Need more iced coffee ♥"'
@@ -316,7 +315,7 @@ window.STORY_CONFIG = {
   APOLOGY_LETTER_AND_GIFT: {
     heading: 'FOR BOODY · FROM YOUR KIDDO',
     letter:
-      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story, from the 7/11 & 9/11 lore, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
+      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story, from our 9/11 chapter, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
     giftTitle: '★ KIDDO\'S GIFT TO BOODY · REDEEMABLE ANYTIME ★',
     giftDescription:
       '1x Coffee & Date Night on me + your favorite meal + unlimited patience and hugs ♥',
@@ -333,7 +332,7 @@ window.STORY_CONFIG = {
   // 3C. QUOTABLE MARQUEE (Daily quotes & reflections shown on the Arcade Hub)
   DAILY_QUOTES: [
     '“In pursuit of your happiness, every level in this world is built for you.”',
-    '“Started on 7/11, celebrated on 9/11. Our lore stays undefeated.”',
+    '“Official since 9/11. Our story stays undefeated.”',
     '“No matter how many rounds life throws at us, it’s always Boody & Kiddo.”',
     '“Even after a rainy rooftop, our sky always clears into stars.”',
     '“One iced coffee, one smile, and a lifetime of adventures together.”'
@@ -657,14 +656,9 @@ window.STORY_CONFIG = {
 
   // 4C. PRE MARKED SPECIAL DATES ON SHARED CALENDAR (MM-DD annual milestones)
   SPECIAL_CALENDAR_DATES: {
-    '07-11': {
-      title: 'Started Dating',
-      note: '7/11 Spark Day ♥',
-      icon: '♥'
-    },
     '09-11': {
       title: 'Official Anniversary',
-      note: '9/11 Anniversary ★',
+      note: '9/11 Official Date ♥',
       icon: '★'
     }
   },
@@ -782,25 +776,5 @@ window.STORY_CONFIG = {
     { id: 'sleepy', label: 'SLEEPY', color: '#a29bfe' },
     { id: 'hyped', label: 'HYPED', color: '#E62E45' },
     { id: 'sorry', label: 'PEACE?', color: '#f8a5c2' }
-  ],
-
-  // 6. RANDOM DATE IDEAS POOL
-  DEFAULT_DATE_IDEAS: [
-    { id: 'd1', category: 'Cozy', title: 'Sunset Blanket Fort & Hot Cocoa', desc: 'Build a pillow and fairy lights fort and watch our favorite comfort movie.' },
-    { id: 'd2', category: 'Cozy', title: 'Rainy Cafe Reading & Pastry Date', desc: 'Share two warm drinks, sit by the window, and swap book/music picks.' },
-    { id: 'd3', category: 'Cozy', title: 'Golden Hour Stargazing Picnic', desc: 'Pack snacks, bring a speaker with chill lo fi, and spot constellations.' },
-    { id: 'd4', category: 'Cozy', title: 'Candlelit Vinyl / Playlist Night', desc: 'Turn off bright lights, make a 10 song playlist for each other, and slow dance.' },
-    { id: 'd5', category: 'Foodie', title: 'Midnight Ramen & Boba Run', desc: 'Hunt down the coziest late night noodle spot and rate every topping.' },
-    { id: 'd6', category: 'Foodie', title: 'DIY Homemade Pizza Battle', desc: 'Each person crafts a custom personal pizza. Taste test and crown a champion.' },
-    { id: 'd7', category: 'Foodie', title: 'Street Taco & Ice Cream Crawl', desc: 'Pick 3 local spots in one evening and share one dish at every stop.' },
-    { id: 'd8', category: 'Foodie', title: 'Sunday Pancake & Coffee Lab', desc: 'Flip pixel shaped pancakes and invent ridiculous signature iced lattes.' },
-    { id: 'd9', category: 'Adventure', title: '7/11 Snack Run + Rooftop Walk', desc: 'Grab crazy convenience store snacks in honor of our 7/11 lore and catch sunset.' },
-    { id: 'd10', category: 'Adventure', title: 'Retro Arcade Token Showdown', desc: 'Hit a local arcade, play arcade classics, and win a prize for each other.' },
-    { id: 'd11', category: 'Adventure', title: 'Mystery Neighborhood Photo Walk', desc: 'Take candid photos of each other in a part of town we never explore.' },
-    { id: 'd12', category: 'Adventure', title: 'Sunrise Lookout & Bakery Mission', desc: 'Wake up early once, catch the sunrise, and reward ourselves with fresh croissants.' },
-    { id: 'd13', category: 'Stay-In', title: '2 Player Arcade Game Marathon', desc: 'Pick a classic couch game with snacks on deck. No rage quitting allowed!' },
-    { id: 'd14', category: 'Stay-In', title: 'Spa Masks & Back Rub Championship', desc: 'Sheet masks, soothing music, and 15 minute shoulder massages each.' },
-    { id: 'd15', category: 'Stay-In', title: 'Blind Taste Test Snack Challenge', desc: 'Buy 6 weird snacks/sodas, blindfold each other, and guess the flavors.' },
-    { id: 'd16', category: 'Stay-In', title: 'PowerPoint Night: Silly Presentations', desc: 'Make a 5 slide deck on a hilarious topic ("Our 7/11 vs 9/11 Lore", "Why u are cute").' }
   ]
 };

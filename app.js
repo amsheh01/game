@@ -8,10 +8,11 @@
   let chosenStageIdx = 0;
   let chosenActIdx = 0;
   let unlockedMemoryIds = [];
-  let savedDatesList = [];
+  let calendarEventsList = [];
   let dailyUpdatesList = [];
   let messagesList = [];
   let coopMeta = { streakCount: 1, secretUnlocked: false, bonusXp: 0 };
+  let durationDisplayMode = localStorage.getItem('love_fighter_dur_mode') === 'ymd' ? 'ymd' : 'days';
   let previewAnimId = null;
   let previewTick = 0;
   let touchPadMode = 'auto'; // 'auto' | 'on' | 'off'
@@ -26,7 +27,7 @@
   ];
   let secretBuffer = [];
 
-  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'dates', 'inbox'];
+  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'inbox'];
 
   function showScreen(name) {
     if (currentScreen === 'fight' && name !== 'fight') {
@@ -532,11 +533,40 @@
   }
 
   // ---- CO-OP XP, MILESTONE MARQUEE & TROPHY ROOM ----
-  function getDaysTogether() {
-    const raw = window.STORY_CONFIG.DATING_START_DATE || '2024-07-11';
+  function getDurationBreakdown() {
+    const raw = window.STORY_CONFIG.DATING_START_DATE || '2024-09-11';
     const start = new Date(`${raw}T00:00:00`);
-    if (Number.isNaN(start.getTime())) return 1;
-    return Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000));
+    const now = new Date();
+    if (Number.isNaN(start.getTime()) || now < start) {
+      return { totalDays: 1, years: 0, months: 0, days: 1 };
+    }
+    const totalDays = Math.max(1, Math.floor((now.getTime() - start.getTime()) / 86400000));
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    let days = now.getDate() - start.getDate();
+    if (days < 0) {
+      months -= 1;
+      const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      days += prevMonthDays;
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    return {
+      totalDays,
+      years: Math.max(0, years),
+      months: Math.max(0, months),
+      days: Math.max(0, days)
+    };
+  }
+
+  function formatDurationLabel() {
+    const d = getDurationBreakdown();
+    if (durationDisplayMode === 'ymd') {
+      return `${d.years} YRS, ${d.months} MOS, ${d.days} DAYS`;
+    }
+    return `${d.totalDays} DAYS`;
   }
 
   function getAnniversaryCountdownText() {
@@ -557,11 +587,10 @@
   }
 
   function computeCoopProgress() {
-    const completedDates = savedDatesList.filter((d) => d.done);
+    const scheduledDates = calendarEventsList || [];
     const totalXP =
       unlockedMemoryIds.length * 100 +
-      completedDates.length * 50 +
-      savedDatesList.length * 20 +
+      scheduledDates.length * 35 +
       dailyUpdatesList.length * 15 +
       messagesList.length * 10 +
       (coopMeta.bonusXp || 0) +
@@ -570,12 +599,12 @@
     const level = Math.floor(totalXP / 100) + 1;
     const levelProgress = totalXP % 100;
     const streak = Math.max(1, coopMeta.streakCount || 1);
-    return { totalXP, level, levelProgress, streak, completedDates };
+    return { totalXP, level, levelProgress, streak, completedDates: scheduledDates };
   }
 
   function updateHomepageHUD() {
     const { totalXP, level, levelProgress, streak, completedDates } = computeCoopProgress();
-    const daysTogether = getDaysTogether();
+    const durationText = formatDurationLabel();
     const countdown = getAnniversaryCountdownText();
 
     document.getElementById('coop-level').textContent = `LVL ${level}`;
@@ -583,12 +612,17 @@
     document.getElementById('coop-xp-fill').style.width = `${levelProgress}%`;
     document.getElementById('coop-streak').textContent = `${streak} ${streak === 1 ? 'DAY' : 'DAYS'}`;
 
+    const durBtn = document.getElementById('btn-duration-toggle');
+    if (durBtn) {
+      durBtn.textContent = `${durationText} ↻`;
+    }
+
     const trophyTotal = unlockedMemoryIds.length + completedDates.length;
     document.getElementById('menu-memory-count').textContent = String(trophyTotal);
 
     const marqueeEl = document.getElementById('milestone-marquee-track');
     marqueeEl.textContent =
-      `★ ${daysTogether} DAYS TOGETHER (SINCE 7/11) ★ ${countdown} ★ COOP RANK LVL ${level} (${totalXP} XP) · ${streak} DAY STREAK ★`;
+      `★ ${durationText} TOGETHER (OFFICIAL 9/11) ★ ${countdown} ★ COOP RANK LVL ${level} (${totalXP} XP) · ${streak} DAY STREAK ★`;
 
     if (coopMeta.secretUnlocked) {
       const note = window.STORY_CONFIG.SECRET_CHEAT_LOVE_NOTE;
@@ -657,29 +691,26 @@
       grid.appendChild(card);
     });
 
-    // 2. Completed Date Trophies
+    // 2. Saved Calendar Date Trophies
     const datesGrid = document.getElementById('completed-dates-grid');
     datesGrid.innerHTML = '';
     if (completedDates.length === 0) {
       const emptyCard = document.createElement('article');
       emptyCard.className = 'pixel-panel memory-card locked';
       emptyCard.innerHTML = `
-        <div class="memory-stage-tag">NO DATE TROPHIES YET</div>
-        <h3 class="memory-title">COMPLETE A MYSTERY DATE</h3>
-        <p class="memory-desc">Accept a date in Mystery Dates and mark it ✓ completed to earn a Date Trophy (+50 Coop XP)!</p>
+        <div class="memory-stage-tag">NO DATE PLANS SAVED YET</div>
+        <h3 class="memory-title">GO ON A DATE OR ADD TO CALENDAR</h3>
+        <p class="memory-desc">Clear a mini game in Let's Go on a Date or add a date on the Shared Calendar (+35 Coop XP)!</p>
       `;
       datesGrid.appendChild(emptyCard);
     } else {
       completedDates.forEach((d) => {
         const card = document.createElement('article');
         card.className = 'pixel-panel memory-card';
-        const dateStr = d.completedAt
-          ? new Date(d.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-          : 'COMPLETED ♥';
 
         const tag = document.createElement('div');
         tag.className = 'memory-stage-tag';
-        tag.textContent = `🏆 ${d.category.toUpperCase()} · ${dateStr}`;
+        tag.textContent = `${d.icon || '♥'} ${d.dateKey || 'SCHEDULED DATE'}`;
 
         const title = document.createElement('h3');
         title.className = 'memory-title';
@@ -687,7 +718,7 @@
 
         const desc = document.createElement('p');
         desc.className = 'memory-desc';
-        desc.textContent = d.desc || 'Completed together (+50 Coop XP)!';
+        desc.textContent = d.note || 'Scheduled together on our Shared Calendar (+35 Coop XP)!';
 
         card.appendChild(tag);
         card.appendChild(title);
@@ -698,14 +729,14 @@
 
     // 3. Co-Op Arcade Badges
     const badges = [
-      { name: '7/11 & 9/11 LORE', desc: 'Clear Stage 1: The 7/11 Incident', ok: unlockedMemoryIds.includes('mem-1') },
+      { name: 'STAGE 1 CLEAR', desc: 'Clear Stage 1: The 7/11 Incident', ok: unlockedMemoryIds.includes('mem-1') },
       { name: 'HIGHLIGHT KEEPER', desc: 'Clear Stage 2: The Highlight Reel', ok: unlockedMemoryIds.includes('mem-2') },
       { name: 'BOSS SLAYER', desc: 'Defeat Stage 3: The Inside Joke Boss', ok: unlockedMemoryIds.includes('mem-3') },
       { name: 'ROOFTOP TRUCE', desc: 'Clear Stage 4 & Open Apology Gift', ok: unlockedMemoryIds.includes('mem-4') },
-      { name: 'DATE NIGHT PRO', desc: 'Complete at least 1 saved Mystery Date', ok: completedDates.length >= 1 },
+      { name: 'DATE PLANNER', desc: 'Save at least 1 date to our Calendar', ok: completedDates.length >= 1 },
       { name: 'LOVE SCRIBE', desc: 'Exchange 5+ messages in Love Inbox', ok: messagesList.length >= 5 },
       { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Coop Streak', ok: streak >= 3 },
-      { name: 'SECRET CHEAT', desc: 'Enter ↑ ↑ ↓ ↓ U J on the homepage', ok: Boolean(coopMeta.secretUnlocked) }
+      { name: 'SECRET CHEAT', desc: 'Enter U I O J K L or ↑ ↑ ↓ ↓ U J on homepage', ok: Boolean(coopMeta.secretUnlocked) }
     ];
 
     const achGrid = document.getElementById('achievements-grid');
@@ -725,14 +756,14 @@
   function openControlsModal() {
     const body = document.getElementById('modal-body');
     body.innerHTML = `
-      <p>Authentic 6 button Street Fighter II controls (Keyboard &amp; Mobile Pad):</p>
+      <p>Unified controls across Storyline, Dates, and Arcade Battle:</p>
       <table class="move-table">
-        <tr><td>MOVE / JUMP / CROUCH BLOCK</td><td>Arrow Keys or W A S D</td></tr>
-        <tr><td>LIGHT / MED / HEAVY PUNCH</td><td>U / I / O</td></tr>
-        <tr><td>LIGHT / MED / HEAVY KICK</td><td>J / K / L</td></tr>
-        <tr><td>HEART HADOUKEN</td><td>↓ ↘ → + Punch (U / I / O)</td></tr>
-        <tr><td>SUPER COMBO (100% LOVE)</td><td>Q / Space (or ↓ ↘ → + Kick)</td></tr>
-        <tr><td>INSIDE JOKE TAUNT</td><td>T (or 💬 TAUNT on mobile)</td></tr>
+        <tr><td>MOVE / CROUCH</td><td>W A S D or Arrow Keys</td></tr>
+        <tr><td>JUMP</td><td>Spacebar (or W / Up in Battle)</td></tr>
+        <tr><td>PUNCH ATTACK</td><td>Left Mouse Click on canvas (or U / I / O)</td></tr>
+        <tr><td>BOODY SPECIAL</td><td>Right Click on canvas: Glowing Fireball</td></tr>
+        <tr><td>KIDDO SPECIAL</td><td>Right Click on canvas: Cyan Kamehameha Beam</td></tr>
+        <tr><td>KICK / SUPER / TAUNT</td><td>J K L / Q / T (in Arcade Battle)</td></tr>
       </table>
     `;
     document.getElementById('arcade-modal').classList.remove('hidden');
@@ -787,14 +818,23 @@
       });
     }
     window.HubModes.init();
+    const durBtn = document.getElementById('btn-duration-toggle');
+    if (durBtn) {
+      durBtn.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        durationDisplayMode = durationDisplayMode === 'days' ? 'ymd' : 'days';
+        localStorage.setItem('love_fighter_dur_mode', durationDisplayMode);
+        updateHomepageHUD();
+      });
+    }
     showScreen('prologue');
 
     window.FirebaseSync.subscribeMemories((ids) => {
       unlockedMemoryIds = ids || [];
       updateHomepageHUD();
     });
-    window.FirebaseSync.subscribeSavedDates((list) => {
-      savedDatesList = list || [];
+    window.FirebaseSync.subscribeCalendarEvents((list) => {
+      calendarEventsList = list || [];
       updateHomepageHUD();
     });
     window.FirebaseSync.subscribeDailyUpdates((list) => {

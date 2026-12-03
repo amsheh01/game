@@ -1579,147 +1579,6 @@ input, textarea, select {
   color: var(--text-muted);
 }
 
-/* ==================== 7. RANDOM DATES GENERATOR ==================== */
-.dates-layout {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 14px;
-  align-items: start;
-}
-
-.category-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.cat-tab {
-  font-family: var(--font-pixel);
-  font-size: 8px;
-  padding: 6px 9px;
-  background: #090d22;
-  border: 2px solid #3c4d94;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.cat-tab.active {
-  background: #7b2cbf;
-  border-color: var(--border-gold);
-  color: #fff;
-}
-
-.slot-window {
-  background: #060917;
-  border: 4px solid var(--border-gold);
-  padding: 16px 12px;
-  text-align: center;
-  margin-bottom: 12px;
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
-}
-
-.slot-window.spinning {
-  border-color: var(--accent-cyan);
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.85);
-}
-
-.slot-reels {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.slot-reel {
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  color: var(--accent-pink);
-  letter-spacing: 1px;
-}
-
-.slot-reel-main {
-  font-size: clamp(12px, 2vw, 15px);
-  color: #ffe600;
-  line-height: 1.45;
-  text-shadow: 2px 2px 0 #000;
-}
-
-.slot-desc {
-  font-size: 9px;
-  line-height: 1.6;
-  color: #FFF6E5;
-}
-
-.slot-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.custom-date-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  border-top: 2px solid #2b3873;
-  padding-top: 12px;
-}
-
-.custom-date-form .pixel-input {
-  flex: 1;
-  min-width: 150px;
-}
-
-.saved-dates-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 360px;
-  overflow-y: auto;
-}
-
-.saved-date-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: #080c1f;
-  border: 2px solid #35458a;
-  padding: 8px 10px;
-}
-
-.saved-date-item.done {
-  opacity: 0.65;
-  border-color: var(--accent-green);
-}
-
-.saved-date-cat {
-  font-family: var(--font-pixel);
-  font-size: 7px;
-  color: var(--accent-cyan);
-  display: block;
-  margin-bottom: 3px;
-}
-
-.saved-date-title {
-  font-size: 9px;
-  line-height: 1.5;
-  color: #FFF6E5;
-}
-
-.saved-date-item.done .saved-date-title {
-  text-decoration: line-through;
-}
-
-.saved-date-btns {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
 /* ==================== 8. LOVE INBOX ==================== */
 .inbox-container {
   display: flex;
@@ -2641,12 +2500,31 @@ input, textarea, select {
   min-height: 14px;
 }
 
+.duration-toggle-btn {
+  flex-shrink: 0;
+  font-size: 7.5px;
+  padding: 4px 8px;
+  border-color: var(--accent-cyan);
+  background: #13284a;
+  color: #FFF6E5;
+}
+
+.duration-toggle-btn:hover {
+  border-color: var(--border-gold);
+}
+
+.mobile-action-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
 /* Responsive Tweaks */
 @media (max-width: 760px) {
   .protagonist-grid,
   .main-menu-grid,
   .daily-fighters-grid,
-  .dates-layout,
   .fighter-dossier,
   .trophy-summary-row,
   .coop-hud-strip,

@@ -98,7 +98,7 @@
 
       <!-- ==================== 1. MAIN ARCADE MENU ==================== -->
       <section id="screen-menu" class="game-screen">
-        <!-- Milestone Marquee (Days Together from 7/11 + 9/11 Anniversary Countdown + Co-Op Rank & Streak) -->
+        <!-- Milestone Marquee (Official 9/11 Date Duration + Countdown + Coop Rank & Streak) -->
         <div class="milestone-marquee-wrap" aria-label="Relationship Milestones">
           <span class="marquee-badge">MILESTONE</span>
           <div class="marquee-viewport">
@@ -106,6 +106,9 @@
               ★ LOADING MILESTONES... ★
             </div>
           </div>
+          <button type="button" id="btn-duration-toggle" class="pixel-btn pixel-btn-sm duration-toggle-btn" title="Toggle Total Days or Years Months Days">
+            DAYS ↻
+          </button>
         </div>
 
         <!-- Quotable Marquee (Driven by story-config.js DAILY_QUOTES) -->
@@ -228,18 +231,6 @@
             <span class="mode-arrow">►</span>
           </button>
 
-          <button class="mode-card mode-dates" data-nav="dates">
-            <div class="mode-badge">ROULETTE</div>
-            <div class="mode-icon-box">
-              <canvas class="menu-sprite-icon" data-icon="dates" width="48" height="48"></canvas>
-            </div>
-            <div class="mode-info">
-              <h2>RANDOM DATES</h2>
-              <p>Spin the arcade slot machine for date ideas &amp; save upcoming plans.</p>
-            </div>
-            <span class="mode-arrow">►</span>
-          </button>
-
           <button class="mode-card mode-inbox" data-nav="inbox">
             <div class="mode-badge">2P CHAT</div>
             <div class="mode-icon-box">
@@ -272,8 +263,7 @@
               <div>
                 <h2 class="cal-title">★ SHARED CALENDAR ★</h2>
                 <div class="cal-legend">
-                  <span class="cal-leg-item leg-dating">♥ 7/11 STARTED DATING</span>
-                  <span class="cal-leg-item leg-anniv">★ 9/11 ANNIVERSARY</span>
+                  <span class="cal-leg-item leg-anniv">★ 9/11 OFFICIAL DATE &amp; ANNIVERSARY</span>
                 </div>
               </div>
               <div class="cal-nav">
@@ -386,8 +376,11 @@
         </div>
 
         <div class="controls-strip">
-          <span><strong>MOVE:</strong> WASD / ARROW KEYS</span>
-          <span><strong>INTERACT / ADVANCE:</strong> E / SPACE / ENTER</span>
+          <span><strong>MOVE:</strong> WASD / ARROWS</span>
+          <span><strong>JUMP:</strong> SPACE</span>
+          <span><strong>PUNCH:</strong> LEFT CLICK</span>
+          <span><strong>FIREBALL / BEAM:</strong> RIGHT CLICK</span>
+          <span><strong>TALK:</strong> E / ENTER</span>
         </div>
 
         <div class="story-mobile-pad">
@@ -400,7 +393,12 @@
               <div class="dpad-btn dpad-down" data-dir="down">▼</div>
             </div>
           </div>
-          <button id="story-touch-act" class="pixel-btn pixel-btn-fire pixel-btn-lg">► ACT / TALK</button>
+          <div class="mobile-action-cluster">
+            <button type="button" id="story-touch-jump" class="pixel-btn pixel-btn-sm">JUMP</button>
+            <button type="button" id="story-touch-punch" class="pixel-btn pixel-btn-sm pixel-btn-gold">PUNCH</button>
+            <button type="button" id="story-touch-blast" class="pixel-btn pixel-btn-sm">BLAST</button>
+            <button type="button" id="story-touch-act" class="pixel-btn pixel-btn-fire">► TALK</button>
+          </div>
         </div>
       </section>
 
@@ -569,12 +567,11 @@
 
         <!-- Keyboard Quick Legend (Desktop) -->
         <div class="controls-strip" id="controls-strip">
-          <span><strong>MOVE:</strong> WASD / ARROWS</span>
-          <span><strong>PUNCH (L/M/H):</strong> U / I / O</span>
-          <span><strong>KICK (L/M/H):</strong> J / K / L</span>
-          <span><strong>HADOUKEN:</strong> ↓ ↘ → + U/I/O</span>
-          <span><strong>SUPER:</strong> Q / SPACE</span>
-          <span><strong>TAUNT:</strong> T</span>
+          <span><strong>MOVE / CROUCH:</strong> WASD / ARROWS</span>
+          <span><strong>JUMP:</strong> SPACE / W</span>
+          <span><strong>PUNCH:</strong> LEFT CLICK or U/I/O</span>
+          <span><strong>FIREBALL / BEAM:</strong> RIGHT CLICK or ↓↘→+U</span>
+          <span><strong>SUPER:</strong> Q</span>
         </div>
 
         <!-- On-Screen Arcade D-Pad + 6-Button Pad (Mobile / Toggleable) -->
@@ -699,66 +696,6 @@
         </div>
       </section>
 
-      <!-- ==================== 7. RANDOM DATES GENERATOR ==================== -->
-      <section id="screen-dates" class="game-screen">
-        <div class="screen-banner">
-          <h2>MYSTERY STAGE DATE ROULETTE</h2>
-          <p class="banner-sub">ROLL A RANDOM DATE IDEA OR ADD YOUR OWN</p>
-        </div>
-
-        <div class="dates-layout">
-          <div class="slot-machine pixel-panel">
-            <div class="category-tabs" id="date-category-tabs">
-              <button class="cat-tab active" data-cat="All">ALL</button>
-              <button class="cat-tab" data-cat="Cozy">COZY</button>
-              <button class="cat-tab" data-cat="Foodie">FOODIE</button>
-              <button class="cat-tab" data-cat="Adventure">ADVENTURE</button>
-              <button class="cat-tab" data-cat="Stay-In">STAY IN</button>
-            </div>
-
-            <div class="slot-window" id="slot-window">
-              <div class="slot-reels">
-                <div class="slot-reel" id="slot-reel-cat">MYSTERY</div>
-                <div class="slot-reel slot-reel-main" id="slot-reel-title">PRESS SPIN TO ROLL!</div>
-              </div>
-              <p class="slot-desc" id="slot-desc">Pick a category filter above and spin the 16 bit date wheel.</p>
-            </div>
-
-            <div class="slot-actions">
-              <button id="btn-spin-date" class="pixel-btn pixel-btn-fire pixel-btn-lg">
-                ★ SPIN MYSTERY STAGE!
-              </button>
-              <button id="btn-accept-date" class="pixel-btn pixel-btn-gold hidden">
-                ♥ ACCEPT &amp; SAVE DATE
-              </button>
-            </div>
-
-            <form id="custom-date-form" class="custom-date-form">
-              <select id="custom-date-cat" class="pixel-select">
-                <option value="Cozy">Cozy</option>
-                <option value="Foodie">Foodie</option>
-                <option value="Adventure">Adventure</option>
-                <option value="Stay-In">Stay In</option>
-              </select>
-              <input
-                id="custom-date-input"
-                type="text"
-                maxlength="80"
-                class="pixel-input"
-                placeholder="Add custom date idea..."
-                required
-              />
-              <button type="submit" class="pixel-btn">+ ADD IDEA</button>
-            </form>
-          </div>
-
-          <div class="saved-dates-panel pixel-panel">
-            <h3 class="panel-subtitle">UPCOMING SAVED DATES (<span id="saved-dates-count">0</span>)</h3>
-            <ul id="saved-dates-list" class="saved-dates-list"></ul>
-          </div>
-        </div>
-      </section>
-
       <!-- ==================== 7B. LET'S GO ON A DATE MINI GAMES ==================== -->
       <section id="screen-date-game" class="game-screen">
         <div class="screen-banner">
@@ -807,6 +744,30 @@
           <div id="date-mini-prompt" class="date-mini-prompt">Step 1...</div>
           <div id="date-mini-reaction" class="date-mini-reaction">Pick an option below!</div>
           <div id="date-mini-choices" class="date-mini-choices"></div>
+        </div>
+
+        <div class="controls-strip" style="margin-top:8px;">
+          <span><strong>MOVE / CROUCH:</strong> W A S D</span>
+          <span><strong>JUMP:</strong> SPACE</span>
+          <span><strong>PUNCH:</strong> LEFT CLICK</span>
+          <span><strong>FIREBALL / BEAM:</strong> RIGHT CLICK</span>
+        </div>
+
+        <div class="story-mobile-pad">
+          <div class="dpad-zone dpad-zone-sm" id="date-touch-dpad">
+            <div class="dpad-cross">
+              <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+              <div class="dpad-btn dpad-left" data-dir="left">◄</div>
+              <div class="dpad-center">●</div>
+              <div class="dpad-btn dpad-right" data-dir="right">►</div>
+              <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+            </div>
+          </div>
+          <div class="mobile-action-cluster">
+            <button type="button" id="date-touch-jump" class="pixel-btn pixel-btn-sm">JUMP</button>
+            <button type="button" id="date-touch-punch" class="pixel-btn pixel-btn-sm pixel-btn-gold">PUNCH</button>
+            <button type="button" id="date-touch-blast" class="pixel-btn pixel-btn-sm pixel-btn-fire">BLAST</button>
+          </div>
         </div>
       </section>
 

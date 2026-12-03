@@ -645,22 +645,65 @@
       ctx.fillStyle = '#FFF6E5';
       ctx.fillRect(-2, -2, 4, 3);
     } else {
-      // HIM Signature: Cyan & Heart Pink Hadouken
+      // HIM Signature: Glowing 16-Bit Fireball Projectile
       const s = 3 + Math.round(pulse);
-      ctx.fillStyle = proj.color;
+      ctx.fillStyle = '#E62E45';
       ctx.fillRect(-s * 4, -s * 3, s * 8, s * 6);
-
-      const hs = 3;
-      ctx.fillStyle = proj.core;
-      ctx.fillRect(-hs * 3, -hs * 2, hs * 2, hs * 2);
-      ctx.fillRect(hs * 1, -hs * 2, hs * 2, hs * 2);
-      ctx.fillRect(-hs * 3, 0, hs * 6, hs * 2);
-      ctx.fillRect(-hs * 2, hs * 2, hs * 4, hs * 1);
-      ctx.fillRect(-hs * 1, hs * 3, hs * 2, hs * 1);
-
+      ctx.fillStyle = '#F08A5D';
+      ctx.fillRect(-s * 3, -s * 2, s * 6, s * 4);
+      // Trailing flame tail behind fireball
+      ctx.fillStyle = '#E62E45';
+      ctx.fillRect(-proj.dir * (s * 5) - 4, -s * 2 + Math.round(pulse * 3), 10, 6);
+      ctx.fillStyle = '#FFD13B';
+      ctx.fillRect(-proj.dir * (s * 4) - 2, -2, 8, 5);
+      ctx.fillRect(-6, -4, 12, 8);
       ctx.fillStyle = '#FFF6E5';
       ctx.fillRect(-3, -2, 6, 4);
     }
+    ctx.restore();
+  }
+
+  // ---- 5B. KIDDO GOKU-STYLE CYAN BLUE KAMEHAMEHA BEAM ----
+  function drawKamehamehaBeam(ctx, originX, originY, dir, beamLen, tick) {
+    ctx.save();
+    const ox = Math.round(originX);
+    const oy = Math.round(originY);
+    const len = Math.max(24, Math.round(beamLen));
+    const xStart = dir > 0 ? ox : ox - len;
+    const pulse = Math.sin(tick * 0.9) * 3;
+    const outerH = Math.round(28 + pulse);
+    const midH = Math.round(18 + pulse * 0.6);
+    const coreH = 8;
+
+    // Outer electric blue energy halo
+    ctx.fillStyle = 'rgba(11, 108, 255, 0.55)';
+    ctx.fillRect(xStart, oy - Math.floor(outerH / 2), len, outerH);
+
+    // Bright cyan-blue Dragon Ball Z aura
+    ctx.fillStyle = '#38E8FF';
+    ctx.fillRect(xStart, oy - Math.floor(midH / 2), len, midH);
+
+    // Origin palm energy sphere + concentric shock rings
+    const sphereR = 16 + Math.round(pulse);
+    ctx.fillStyle = '#0B6CFF';
+    ctx.fillRect(ox - sphereR, oy - sphereR, sphereR * 2, sphereR * 2);
+    ctx.fillStyle = '#38E8FF';
+    ctx.fillRect(ox - sphereR + 4, oy - sphereR + 4, (sphereR - 4) * 2, (sphereR - 4) * 2);
+
+    // Traveling shock rings down the beam
+    for (let i = 0; i < 4; i++) {
+      const rx = ox + dir * ((tick * 16 + i * 78) % len);
+      ctx.fillStyle = '#0B6CFF';
+      ctx.fillRect(Math.round(rx - 3), oy - Math.floor(outerH / 2) - 4, 6, outerH + 8);
+      ctx.fillStyle = '#FFF6E5';
+      ctx.fillRect(Math.round(rx - 1), oy - Math.floor(midH / 2) - 2, 3, midH + 4);
+    }
+
+    // White-hot inner core
+    ctx.fillStyle = '#FFF6E5';
+    ctx.fillRect(xStart, oy - Math.floor(coreH / 2), len, coreH);
+    ctx.fillRect(ox - 8, oy - 8, 16, 16);
+
     ctx.restore();
   }
 
@@ -723,16 +766,20 @@
     ctx.fillRect(-6 * scale, -1 * scale, 12 * scale, 3 * scale);
 
     const stepFrame = moving ? Math.floor(tick / 7) % 4 : 0;
-    const bobY = moving ? (stepFrame % 2 === 1 ? -1 : 0) : (Math.floor(tick / 18) % 2 === 0 ? 0 : -0.5);
+    const zLift = Math.max(0, Math.round(opts.z || 0));
+    const isCrouch = Boolean(opts.crouching);
+    const isPunch = Boolean(opts.punching);
+    const isCharging = Boolean(opts.charging);
+    const bobY = (moving ? (stepFrame % 2 === 1 ? -1 : 0) : (Math.floor(tick / 18) % 2 === 0 ? 0 : -0.5)) - zLift / scale + (isCrouch ? 3 : 0);
     const wobbleX = expr === 'confused' ? Math.round(Math.sin(tick * 0.45) * 1) : 0;
 
     const px = (gx, gy, gw, gh, col) => block(ctx, wobbleX * scale, bobY * scale, scale, gx, gy, gw, gh, col);
 
     // Legs / Shoes
-    const leftLegY = stepFrame === 1 ? -4 : -3;
-    const rightLegY = stepFrame === 3 ? -4 : -3;
-    px(-4, leftLegY - 2, 3, 4, p.pants || '#1F222E');
-    px(1, rightLegY - 2, 3, 4, p.pants || '#1F222E');
+    const leftLegY = isCrouch ? -2 : (stepFrame === 1 ? -4 : -3);
+    const rightLegY = isCrouch ? -2 : (stepFrame === 3 ? -4 : -3);
+    px(-4, leftLegY - (isCrouch ? 1 : 2), 3, isCrouch ? 3 : 4, p.pants || '#1F222E');
+    px(1, rightLegY - (isCrouch ? 1 : 2), 3, isCrouch ? 3 : 4, p.pants || '#1F222E');
     px(-4, leftLegY + 1, 3, 2, isHer ? (p.sneakers || '#F5F6FA') : (p.sneakers || '#181920'));
     px(1, rightLegY + 1, 3, 2, isHer ? (p.sneakers || '#F5F6FA') : (p.sneakers || '#181920'));
 
@@ -777,6 +824,16 @@
       px(5, -13, 2, 4, '#38e57c');
       px(4, -16, 3, 3, '#FF4D79');
       px(6, -15, 2, 2, '#FFD13B');
+    } else if (isPunch) {
+      const punchDir = dir === 'left' ? -1 : 1;
+      px(punchDir > 0 ? -6 : 4, ty + 2, 2, 4, armCol);
+      px(punchDir > 0 ? 4 : -10, ty + 1, 6, 3, armCol);
+      px(punchDir > 0 ? 10 : -12, ty + 1, 2, 3, isHer ? '#FF4D79' : '#FFD13B');
+    } else if (isCharging) {
+      const aimDir = dir === 'left' ? -1 : 1;
+      px(aimDir * 4 - 2, ty + 1, 5, 4, armCol);
+      px(aimDir * 7 - 2, ty, 4, 4, '#0B6CFF');
+      px(aimDir * 7 - 1, ty + 1, 2, 2, '#FFF6E5');
     } else if (expr === 'confused') {
       px(-7, -12, 2, 4, armCol);
       px(-7, -13, 2, 2, p.skin);
@@ -939,6 +996,7 @@
     drawPortrait,
     drawFighterSprite,
     drawProjectile,
+    drawKamehamehaBeam,
     drawSpark,
     drawTopDownCharacter,
     drawSpeechBubble,

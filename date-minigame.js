@@ -1,11 +1,17 @@
 /* ==========================================================================
    DATE-MINIGAME.JS — "Let's Go on a Date" 16-Bit Interactive Date Adventures
+   Supports full free WASD movement, Spacebar Jump, Crouch, Left-Click Punch,
+   Right-Click Fireball (HIM) / Cyan Kamehameha Beam (KIDDO), plus Mobile Pad.
    ========================================================================== */
 
 (function () {
+  const W = 640;
+  const H = 270;
+
   let canvas = null;
   let ctx = null;
   let rafId = null;
+  let running = false;
   let tick = 0;
 
   let currentAdventureId = 'cafe';
@@ -17,6 +23,32 @@
   let dateCompleted = false;
 
   const floatingHearts = [];
+  const projectiles = [];
+  const beams = [];
+  const sparks = [];
+  let shakeFrames = 0;
+
+  const keysDown = new Set();
+  const touchDirs = { left: false, right: false, up: false, down: false };
+
+  const playerActor = {
+    x: 245,
+    y: 196,
+    z: 0,
+    vz: 0,
+    dir: 'right',
+    facingX: 1,
+    moving: false,
+    crouching: false,
+    punchTimer: 0,
+    chargeTimer: 0,
+    speed: 2.6
+  };
+
+  function getActiveIds() {
+    const pid = localStorage.getItem('love_fighter_identity') === 'her' ? 'her' : 'him';
+    return { pid, partnerId: pid === 'him' ? 'her' : 'him' };
+  }
 
   function spawnHappyHearts(count = 10) {
     for (let i = 0; i < count; i++) {
@@ -43,6 +75,23 @@
     return map[currentAdventureId] || map.cafe;
   }
 
+  function resetPlayerActor() {
+    playerActor.x = 245;
+    playerActor.y = 196;
+    playerActor.z = 0;
+    playerActor.vz = 0;
+    playerActor.dir = 'right';
+    playerActor.facingX = 1;
+    playerActor.moving = false;
+    playerActor.crouching = false;
+    playerActor.punchTimer = 0;
+    playerActor.chargeTimer = 0;
+    projectiles.length = 0;
+    beams.length = 0;
+    sparks.length = 0;
+    shakeFrames = 0;
+  }
+
   function startAdventure(advId) {
     if (advId) currentAdventureId = advId;
     stepIdx = 0;
@@ -51,10 +100,11 @@
     cameraFlashAlpha = 0;
     dateCompleted = false;
     floatingHearts.length = 0;
+    resetPlayerActor();
 
     const adv = getAdventure();
     latestReaction = adv
-      ? `Welcome to ${adv.title}! Make choices together to fill the HAPPY BAR!`
+      ? `Welcome to ${adv.title}! Walk around & make sweet choices to fill the HAPPY BAR!`
       : 'Make sweet choices to fill the HAPPY BAR!';
 
     document.querySelectorAll('.date-loc-btn').forEach((b) => {
@@ -152,7 +202,117 @@
     if (clearBox) clearBox.classList.remove('hidden');
   }
 
-  // ---- 16-BIT PIXEL ART SCENE RENDERER FOR DATE LOCATIONS ----
+  // ---- UNIFIED MOVEMENT & COMBAT ACTIONS ----
+  function triggerDateJump() {
+    if (!running) return;
+    if (playerActor.z <= 0) {
+      playerActor.vz = 7.2;
+      window.AudioSFX.cursor();
+    }
+  }
+
+  function triggerDatePunch() {
+    if (!running) return;
+    playerActor.punchTimer = 14;
+    sparks.push({
+      x: playerActor.x + playerActor.facingX * 34,
+      y: playerActor.y - 30 - playerActor.z,
+      size: 16,
+      type: 'hit',
+      age: 0,
+      maxAge: 11
+    });
+    window.AudioSFX.hitLight();
+  }
+
+  function triggerDateSpecial() {
+    if (!running) return;
+    const { pid } = getActiveIds();
+    if (pid === 'her') {
+      if (playerActor.chargeTimer <= 0) {
+        playerActor.chargeTimer = 10;
+        window.AudioSFX.cursor();
+      }
+    } else {
+      projectiles.push({
+        owner: { id: 'him' },
+        x: playerActor.x + playerActor.facingX * 26,
+        y: playerActor.y - 30 - playerActor.z,
+        dir: playerActor.facingX,
+        speed: 6.2,
+        color: '#FFD13B',
+        core: '#FFF6E5',
+        isSuper: false
+      });
+      window.AudioSFX.hadouken();
+    }
+  }
+
+  function stepPhysics() {
+    if (playerActor.z > 0 || playerActor.vz > 0) {
+      playerActor.z += playerActor.vz;
+      playerActor.vz -= 0.56;
+      if (playerActor.z <= 0) {
+        playerActor.z = 0;
+        playerActor.vz = 0;
+      }
+    }
+
+    if (playerActor.punchTimer > 0) playerActor.punchTimer -= 1;
+    if (playerActor.chargeTimer > 0) {
+      playerActor.chargeTimer -= 1;
+      if (playerActor.chargeTimer === 0) {
+        beams.push({
+          x: playerActor.x + playerActor.facingX * 20,
+          y: playerActor.y - 30 - playerActor.z,
+          dir: playerActor.facingX,
+          age: 0,
+          maxAge: 22
+        });
+        shakeFrames = 12;
+        window.AudioSFX.superActivate();
+      }
+    }
+
+    let dx = 0;
+    let dy = 0;
+    if (keysDown.has('ArrowLeft') || keysDown.has('KeyA') || touchDirs.left) dx -= 1;
+    if (keysDown.has('ArrowRight') || keysDown.has('KeyD') || touchDirs.right) dx += 1;
+    if (keysDown.has('ArrowUp') || keysDown.has('KeyW') || touchDirs.up) dy -= 1;
+    if (keysDown.has('ArrowDown') || keysDown.has('KeyS') || touchDirs.down) dy += 1;
+
+    playerActor.crouching = keysDown.has('ControlLeft') || keysDown.has('KeyC') || (dy > 0 && playerActor.y >= 246);
+
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      playerActor.x += (dx / len) * playerActor.speed;
+      playerActor.y += (dy / len) * playerActor.speed;
+      playerActor.moving = true;
+      if (dx !== 0) playerActor.facingX = dx > 0 ? 1 : -1;
+      playerActor.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    } else {
+      playerActor.moving = false;
+    }
+
+    playerActor.x = Math.max(40, Math.min(W - 40, playerActor.x));
+    playerActor.y = Math.max(166, Math.min(H - 20, playerActor.y));
+
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      projectiles[i].x += projectiles[i].dir * projectiles[i].speed;
+      if (projectiles[i].x < -40 || projectiles[i].x > W + 40) projectiles.splice(i, 1);
+    }
+    for (let i = beams.length - 1; i >= 0; i--) {
+      beams[i].age += 1;
+      if (beams[i].age >= beams[i].maxAge) beams.splice(i, 1);
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      sparks[i].age += 1;
+      if (sparks[i].age >= sparks[i].maxAge) sparks.splice(i, 1);
+    }
+    if (shakeFrames > 0) shakeFrames -= 1;
+  }
+
+  // ---- 16-BIT PIXEL ART SCENE RENDERERS ----
   function drawPixelHeart(x, y, color, s = 2) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, 2 * s, 2 * s);
@@ -161,18 +321,13 @@
     ctx.fillRect(x + s, y + 4 * s, 3 * s, s);
   }
 
-  function drawCafeScene(W, H) {
-    // Warm sunset/amber cafe interior
+  function drawCafeScene() {
     ctx.fillStyle = '#24182D';
     ctx.fillRect(0, 0, W, H);
 
-    // Striped cozy wallpaper
     ctx.fillStyle = '#2D1E38';
-    for (let x = 0; x < W; x += 24) {
-      ctx.fillRect(x, 0, 12, 180);
-    }
+    for (let x = 0; x < W; x += 24) ctx.fillRect(x, 0, 12, 180);
 
-    // Scenic window looking out to pixel sky
     ctx.fillStyle = '#12101E';
     ctx.fillRect(46, 30, 168, 92);
     const wg = ctx.createLinearGradient(0, 34, 0, 118);
@@ -188,18 +343,15 @@
     ctx.fillStyle = '#FFE89E';
     ctx.fillRect(98, 72, 6, 6);
     ctx.fillRect(144, 88, 6, 6);
-    // Window mullion
     ctx.fillStyle = '#564B8A';
     ctx.fillRect(128, 34, 4, 84);
 
-    // Fairy string lights across top
     for (let x = 16; x < W; x += 32) {
       const blink = ((Math.floor(x / 32) + Math.floor(tick / 18)) % 2 === 0);
       ctx.fillStyle = blink ? '#FFD13B' : '#FFE89E';
       ctx.fillRect(x, 12 + (x % 64 === 16 ? 4 : 0), 5, 5);
     }
 
-    // Menu chalkboard on right
     ctx.fillStyle = '#12101E';
     ctx.fillRect(426, 26, 164, 78);
     ctx.fillStyle = '#1E342E';
@@ -212,7 +364,6 @@
     ctx.fillText('ICED COFFEE ♥', 508, 70);
     ctx.fillText('CROISSANTS ★', 508, 88);
 
-    // Checkered wooden floor
     for (let y = 180; y < H; y += 18) {
       for (let x = 0; x < W; x += 24) {
         ctx.fillStyle = ((x / 24 + y / 18) % 2 === 0) ? '#3A2322' : '#4C2E2B';
@@ -220,27 +371,24 @@
       }
     }
 
-    // Cozy Counter & Booth Table
     ctx.fillStyle = '#73442E';
     ctx.fillRect(220, 158, 200, 34);
     ctx.fillStyle = '#9C6242';
     ctx.fillRect(220, 152, 200, 10);
 
-    // Drink & Pastry props unlocked on the table
     if (selectedProps.some((p) => ['iced_coffee', 'cocoa', 'matcha'].includes(p))) {
       const drinkColor = selectedProps.includes('matcha')
         ? '#58D68D'
         : selectedProps.includes('cocoa')
           ? '#8B4513'
           : '#CFE8F5';
-      // Two pixel cups
       [285, 342].forEach((cx) => {
         ctx.fillStyle = '#12101E';
         ctx.fillRect(cx - 2, 134, 14, 18);
         ctx.fillStyle = drinkColor;
         ctx.fillRect(cx, 136, 10, 14);
         ctx.fillStyle = '#FFD13B';
-        ctx.fillRect(cx + 4, 128, 2, 10); // Straw
+        ctx.fillRect(cx + 4, 128, 2, 10);
       });
     }
     if (selectedProps.some((p) => ['croissant', 'cake', 'swirl'].includes(p))) {
@@ -262,12 +410,10 @@
     }
   }
 
-  function drawMuseumScene(W, H) {
-    // Rich museum hall
+  function drawMuseumScene() {
     ctx.fillStyle = '#1B1732';
     ctx.fillRect(0, 0, W, H);
 
-    // Marble floor tiles
     for (let y = 186; y < H; y += 16) {
       for (let x = 0; x < W; x += 32) {
         ctx.fillStyle = ((x / 32 + y / 16) % 2 === 0) ? '#262142' : '#312B54';
@@ -275,11 +421,10 @@
       }
     }
 
-    // 3 Framed Pixel Exhibits along the wall
     const frames = [
-      { x: 56, title: 'COSMOS', bg: '#0B0D26', accent: '#38E8FF' },
-      { x: 244, title: 'OUR STORY', bg: '#2E1A47', accent: '#FF4D79' },
-      { x: 432, title: 'BOTANICAL', bg: '#132A24', accent: '#38e57c' }
+      { x: 56, bg: '#0B0D26' },
+      { x: 244, bg: '#2E1A47' },
+      { x: 432, bg: '#132A24' }
     ];
     frames.forEach((f, idx) => {
       ctx.fillStyle = '#FFD13B';
@@ -289,7 +434,6 @@
       ctx.fillStyle = f.bg;
       ctx.fillRect(f.x + 9, 43, 134, 80);
 
-      // Exhibit mini art
       if (idx === 0) {
         for (let s = 0; s < 14; s++) {
           ctx.fillStyle = s % 2 === 0 ? '#FFE89E' : '#38E8FF';
@@ -304,19 +448,16 @@
         ctx.fillRect(f.x + 56, 56, 36, 22);
       }
 
-      // Placard
       ctx.fillStyle = '#FFF6E5';
       ctx.fillRect(f.x + 48, 138, 56, 12);
     });
 
-    // Velvet ropes
     ctx.fillStyle = '#FFD13B';
     [40, 220, 420, 596].forEach((px) => ctx.fillRect(px, 148, 8, 38));
     ctx.fillStyle = '#E62E45';
     ctx.fillRect(48, 160, 172, 4);
     ctx.fillRect(428, 160, 168, 4);
 
-    // Souvenir Polaroid if photo taken
     if (selectedProps.includes('photo')) {
       ctx.fillStyle = '#12101E';
       ctx.fillRect(470, 156, 132, 96);
@@ -338,7 +479,7 @@
     }
   }
 
-  function drawPicnicScene(W, H) {
+  function drawPicnicScene() {
     const isNight = selectedProps.includes('stargaze');
     const skyGrad = ctx.createLinearGradient(0, 0, 0, 175);
     if (isNight) {
@@ -352,7 +493,6 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W, 175);
 
-    // Stars & Heart Constellation when stargazing
     for (let i = 0; i < (isNight ? 48 : 16); i++) {
       const blink = ((tick + i * 7) % 40) < 28;
       if (!blink) continue;
@@ -360,7 +500,6 @@
       ctx.fillRect((i * 53 + 17) % W, (i * 29 + 11) % 140, 3, 3);
     }
     if (isNight) {
-      // Glowing pixel constellation lines forming a heart!
       const pts = [
         [320, 62], [302, 48], [286, 58], [292, 82], [320, 104],
         [348, 82], [354, 58], [338, 48], [320, 62]
@@ -376,13 +515,11 @@
       });
     }
 
-    // Lush rolling pixel park hill
     ctx.fillStyle = isNight ? '#173A2B' : '#245B3A';
     ctx.fillRect(0, 165, W, H - 165);
     ctx.fillStyle = isNight ? '#102A1F' : '#1A452C';
     ctx.fillRect(0, 210, W, H - 210);
 
-    // Trees silhouette on flanks
     ctx.fillStyle = '#12101E';
     ctx.fillRect(28, 128, 14, 42);
     ctx.fillRect(596, 122, 14, 48);
@@ -390,7 +527,6 @@
     ctx.fillRect(10, 92, 50, 44);
     ctx.fillRect(578, 84, 52, 48);
 
-    // Red & cream checkered picnic blanket in center
     const bx = 190;
     const by = 186;
     for (let r = 0; r < 4; r++) {
@@ -400,13 +536,11 @@
       }
     }
 
-    // Picnic basket
     ctx.fillStyle = '#9C6242';
     ctx.fillRect(204, 174, 34, 22);
     ctx.fillStyle = '#FFD13B';
     ctx.fillRect(204, 174, 34, 5);
 
-    // Snacks & Music props
     if (selectedProps.some((p) => ['berries', 'tacos', 'cookies'].includes(p))) {
       ctx.fillStyle = '#FFF6E5';
       ctx.fillRect(298, 204, 44, 10);
@@ -428,32 +562,46 @@
 
   function renderCanvas() {
     if (!ctx || !canvas) return;
-    const W = canvas.width;
-    const H = canvas.height;
     ctx.imageSmoothingEnabled = false;
-
-    if (currentAdventureId === 'museum') {
-      drawMuseumScene(W, H);
-    } else if (currentAdventureId === 'picnic') {
-      drawPicnicScene(W, H);
-    } else {
-      drawCafeScene(W, H);
+    ctx.save();
+    if (shakeFrames > 0) {
+      ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
     }
 
-    // Draw Boody & Kiddo standing happily together in the scene!
-    const bob = Math.sin(tick * 0.08) * 1.5;
-    window.PixelSprites.drawTopDownCharacter(
-      ctx,
-      { id: 'him', x: 266, y: 186 + bob, dir: 'right', expr: 'happy', scale: 3.1 },
-      tick
-    );
-    window.PixelSprites.drawTopDownCharacter(
-      ctx,
-      { id: 'her', x: 374, y: 186 + bob, dir: 'left', expr: 'happy', scale: 3.1 },
-      tick
-    );
+    if (currentAdventureId === 'museum') {
+      drawMuseumScene();
+    } else if (currentAdventureId === 'picnic') {
+      drawPicnicScene();
+    } else {
+      drawCafeScene();
+    }
 
-    // Floating hearts from sweet choices
+    const { pid, partnerId } = getActiveIds();
+    const partnerPos = { id: partnerId, x: 392, y: 196, dir: 'left', expr: 'happy', scale: 3 };
+    const actorPos = {
+      ...playerActor,
+      id: pid,
+      expr: 'happy',
+      punching: playerActor.punchTimer > 0,
+      charging: playerActor.chargeTimer > 0,
+      scale: 3
+    };
+
+    if (actorPos.y <= partnerPos.y) {
+      window.PixelSprites.drawTopDownCharacter(ctx, actorPos, tick);
+      window.PixelSprites.drawTopDownCharacter(ctx, partnerPos, tick);
+    } else {
+      window.PixelSprites.drawTopDownCharacter(ctx, partnerPos, tick);
+      window.PixelSprites.drawTopDownCharacter(ctx, actorPos, tick);
+    }
+
+    projectiles.forEach((pr) => window.PixelSprites.drawProjectile(ctx, pr, tick));
+    beams.forEach((b) => {
+      const reach = b.dir > 0 ? W - b.x + 20 : b.x + 20;
+      window.PixelSprites.drawKamehamehaBeam(ctx, b.x, b.y, b.dir, reach, tick);
+    });
+    sparks.forEach((sp) => window.PixelSprites.drawSpark(ctx, sp));
+
     for (let i = floatingHearts.length - 1; i >= 0; i--) {
       const h = floatingHearts[i];
       h.x += h.vx;
@@ -466,29 +614,111 @@
       drawPixelHeart(Math.round(h.x), Math.round(h.y), h.color, 2);
     }
 
-    // Pixel camera flash overlay
     if (cameraFlashAlpha > 0.01) {
       ctx.fillStyle = `rgba(255, 246, 229, ${cameraFlashAlpha})`;
       ctx.fillRect(0, 0, W, H);
       cameraFlashAlpha *= 0.85;
     }
+
+    ctx.restore();
   }
 
   function loop() {
+    if (!running) return;
     tick += 1;
+    stepPhysics();
     renderCanvas();
     rafId = requestAnimationFrame(loop);
   }
 
   function startLoop() {
+    running = true;
     if (!rafId) loop();
   }
 
   function stopLoop() {
+    running = false;
+    keysDown.clear();
+    Object.keys(touchDirs).forEach((k) => { touchDirs[k] = false; });
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+  }
+
+  function bindInputs() {
+    window.addEventListener('keydown', (e) => {
+      if (!running) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (!e.repeat && e.code === 'Space') {
+        triggerDateJump();
+        return;
+      }
+      keysDown.add(e.code);
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keysDown.delete(e.code);
+    });
+
+    if (canvas) {
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('mousedown', (e) => {
+        if (!running) return;
+        if (e.button === 0) {
+          e.preventDefault();
+          triggerDatePunch();
+        } else if (e.button === 2) {
+          e.preventDefault();
+          triggerDateSpecial();
+        }
+      });
+    }
+
+    const dpad = document.getElementById('date-touch-dpad');
+    if (dpad) {
+      const updateFromPoint = (cx, cy) => {
+        const rect = dpad.getBoundingClientRect();
+        const dx = cx - (rect.left + rect.width / 2);
+        const dy = cy - (rect.top + rect.height / 2);
+        const dead = rect.width * 0.14;
+        touchDirs.left = dx < -dead;
+        touchDirs.right = dx > dead;
+        touchDirs.up = dy < -dead;
+        touchDirs.down = dy > dead;
+        dpad.querySelectorAll('.dpad-btn').forEach((b) => {
+          b.classList.toggle('active', Boolean(touchDirs[b.dataset.dir]));
+        });
+      };
+      const clear = () => {
+        touchDirs.left = touchDirs.right = touchDirs.up = touchDirs.down = false;
+        dpad.querySelectorAll('.dpad-btn').forEach((b) => b.classList.remove('active'));
+      };
+      dpad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dpad.setPointerCapture(e.pointerId);
+        updateFromPoint(e.clientX, e.clientY);
+      });
+      dpad.addEventListener('pointermove', (e) => {
+        if (e.buttons === 0 && e.pointerType === 'mouse') return;
+        updateFromPoint(e.clientX, e.clientY);
+      });
+      dpad.addEventListener('pointerup', clear);
+      dpad.addEventListener('pointercancel', clear);
+    }
+
+    const jBtn = document.getElementById('date-touch-jump');
+    if (jBtn) jBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDateJump(); });
+
+    const pBtn = document.getElementById('date-touch-punch');
+    if (pBtn) pBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDatePunch(); });
+
+    const bBtn = document.getElementById('date-touch-blast');
+    if (bBtn) bBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDateSpecial(); });
   }
 
   function init() {
@@ -520,11 +750,6 @@
           icon: adv ? adv.calendarIcon : '♥',
           addedBy: identity
         });
-        await window.FirebaseSync.saveAcceptedDate({
-          category: 'Cozy',
-          title: adv ? adv.calendarTitle : 'Date Night ♥',
-          desc: `Scheduled on ${dateKey}`
-        });
         window.AudioSFX.confirm();
         if (statusEl) {
           statusEl.textContent = `SAVED TO SHARED CALENDAR (${dateKey}) ♥`;
@@ -540,6 +765,7 @@
       });
     }
 
+    bindInputs();
     startAdventure('cafe');
   }
 

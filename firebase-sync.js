@@ -21,8 +21,6 @@
   const KEYS = {
     daily: `${ROOM_PREFIX}_daily_updates`,
     messages: `${ROOM_PREFIX}_love_messages`,
-    savedDates: `${ROOM_PREFIX}_saved_dates`,
-    customIdeas: `${ROOM_PREFIX}_custom_date_ideas`,
     memories: `${ROOM_PREFIX}_unlocked_memories`,
     coopMeta: `${ROOM_PREFIX}_coop_meta`,
     calendarEvents: `${ROOM_PREFIX}_calendar_events`
@@ -31,8 +29,6 @@
   const listeners = {
     daily: new Set(),
     messages: new Set(),
-    savedDates: new Set(),
-    customIdeas: new Set(),
     memories: new Set(),
     coopMeta: new Set(),
     calendarEvents: new Set(),
@@ -100,28 +96,11 @@
         {
           id: 'seed-m2',
           player: 'her',
-          text: 'Kiddo is ready! Miss you. Pick a Mystery Date for this weekend ♥',
+          text: 'Kiddo is ready! Miss you. Wanna go on a Cafe or Picnic date? ♥',
           createdAt: now - 1000 * 60 * 8
         }
       ];
       localStorage.setItem(KEYS.messages, JSON.stringify(seedMsgs));
-    }
-
-    if (!localStorage.getItem(KEYS.savedDates)) {
-      const seedDates = [
-        {
-          id: 'seed-date-1',
-          category: 'Cozy',
-          title: 'Sunset Blanket Fort & Hot Cocoa',
-          done: false,
-          createdAt: now - 1000 * 60 * 60
-        }
-      ];
-      localStorage.setItem(KEYS.savedDates, JSON.stringify(seedDates));
-    }
-
-    if (!localStorage.getItem(KEYS.customIdeas)) {
-      localStorage.setItem(KEYS.customIdeas, JSON.stringify([]));
     }
 
     if (!localStorage.getItem(KEYS.memories)) {
@@ -190,7 +169,7 @@
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
-    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
   }
 
   async function initFirebaseModular() {
@@ -221,7 +200,7 @@
     seedInitialLocalData();
     // Emit initial local cache immediately while Firebase CDN module loads
     notifyModeListeners();
-    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
     initFirebaseModular();
   }
 
@@ -248,28 +227,6 @@
         (snap) => {
           const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           listeners.messages.forEach((cb) => cb(items));
-        },
-        (err) => switchToLocalFallback(err)
-      )
-    );
-
-    unsubs.push(
-      fs.onSnapshot(
-        fs.query(colRef('saved_dates'), fs.orderBy('createdAt', 'desc')),
-        (snap) => {
-          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          listeners.savedDates.forEach((cb) => cb(items));
-        },
-        (err) => switchToLocalFallback(err)
-      )
-    );
-
-    unsubs.push(
-      fs.onSnapshot(
-        fs.query(colRef('custom_date_ideas'), fs.orderBy('createdAt', 'desc')),
-        (snap) => {
-          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          listeners.customIdeas.forEach((cb) => cb(items));
         },
         (err) => switchToLocalFallback(err)
       )
@@ -336,18 +293,6 @@
       listeners.messages.add(cb);
       if (!isLiveFirebase) cb(readLocal('messages'));
       return () => listeners.messages.delete(cb);
-    },
-
-    subscribeSavedDates(cb) {
-      listeners.savedDates.add(cb);
-      if (!isLiveFirebase) cb(readLocal('savedDates'));
-      return () => listeners.savedDates.delete(cb);
-    },
-
-    subscribeCustomIdeas(cb) {
-      listeners.customIdeas.add(cb);
-      if (!isLiveFirebase) cb(readLocal('customIdeas'));
-      return () => listeners.customIdeas.delete(cb);
     },
 
     subscribeMemories(cb) {
@@ -507,79 +452,6 @@
       const list = [...readLocal('messages'), localEntry].slice(-100);
       writeLocal('messages', list);
       this.recordActivityDay();
-      return localEntry;
-    },
-
-    async saveAcceptedDate({ category, title, desc }) {
-      const entry = {
-        category,
-        title: title.trim().slice(0, 80),
-        desc: desc || '',
-        done: false,
-        createdAt: Date.now()
-      };
-      if (isLiveFirebase && db && fs) {
-        try {
-          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_saved_dates`), entry);
-          return { id: ref.id, ...entry };
-        } catch (err) {
-          switchToLocalFallback(err);
-        }
-      }
-      const localEntry = { id: uid(), ...entry };
-      const list = [localEntry, ...readLocal('savedDates')];
-      writeLocal('savedDates', list);
-      return localEntry;
-    },
-
-    async toggleSavedDateDone(id, currentDone) {
-      const nextDone = !currentDone;
-      const completedAt = nextDone ? Date.now() : null;
-      if (isLiveFirebase && db && fs) {
-        try {
-          await fs.updateDoc(fs.doc(db, `${ROOM_PREFIX}_saved_dates`, id), { done: nextDone, completedAt });
-          return;
-        } catch (err) {
-          switchToLocalFallback(err);
-        }
-      }
-      const list = readLocal('savedDates').map((d) =>
-        d.id === id ? { ...d, done: nextDone, completedAt } : d
-      );
-      writeLocal('savedDates', list);
-    },
-
-    async deleteSavedDate(id) {
-      if (isLiveFirebase && db && fs) {
-        try {
-          await fs.deleteDoc(fs.doc(db, `${ROOM_PREFIX}_saved_dates`, id));
-          return;
-        } catch (err) {
-          switchToLocalFallback(err);
-        }
-      }
-      const list = readLocal('savedDates').filter((d) => d.id !== id);
-      writeLocal('savedDates', list);
-    },
-
-    async addCustomDateIdea({ category, title }) {
-      const entry = {
-        category,
-        title: title.trim().slice(0, 80),
-        desc: 'Custom date idea added by you two ♥',
-        createdAt: Date.now()
-      };
-      if (isLiveFirebase && db && fs) {
-        try {
-          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_custom_date_ideas`), entry);
-          return { id: ref.id, ...entry };
-        } catch (err) {
-          switchToLocalFallback(err);
-        }
-      }
-      const localEntry = { id: uid(), ...entry };
-      const list = [localEntry, ...readLocal('customIdeas')];
-      writeLocal('customIdeas', list);
       return localEntry;
     },
 

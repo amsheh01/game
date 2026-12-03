@@ -20,8 +20,14 @@
   const player = {
     x: 92,
     y: 248,
+    z: 0,
+    vz: 0,
     dir: 'right',
+    facingX: 1,
     moving: false,
+    crouching: false,
+    punchTimer: 0,
+    chargeTimer: 0,
     expr: 'normal',
     speed: 2.6
   };
@@ -48,6 +54,10 @@
   let montageFrames = 0;
   let montageStep = 0;
   let finaleHearts = [];
+  let projectiles = [];
+  let beams = [];
+  let sparks = [];
+  let shakeFrames = 0;
 
   const keysDown = new Set();
   const touchDirs = { up: false, down: false, left: false, right: false };
@@ -79,8 +89,14 @@
 
     player.x = 92;
     player.y = 248;
+    player.z = 0;
+    player.vz = 0;
     player.dir = 'right';
+    player.facingX = 1;
     player.moving = false;
+    player.crouching = false;
+    player.punchTimer = 0;
+    player.chargeTimer = 0;
     player.expr = 'normal';
 
     partner.visible = actData.theme !== 'summer';
@@ -104,6 +120,10 @@
     showBusBedScene = false;
     activeBubble = null;
     finaleHearts = [];
+    projectiles = [];
+    beams = [];
+    sparks = [];
+    shakeFrames = 0;
     document.getElementById('story-clear-overlay').classList.add('hidden');
 
     const intro = actData.introBanner && actData.introBanner[playerId];
@@ -373,6 +393,21 @@
       h.y += h.vy;
     });
 
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      pr.x += pr.dir * pr.speed;
+      if (pr.x < -40 || pr.x > W + 40) projectiles.splice(i, 1);
+    }
+    for (let i = beams.length - 1; i >= 0; i--) {
+      beams[i].age += 1;
+      if (beams[i].age >= beams[i].maxAge) beams.splice(i, 1);
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      sparks[i].age += 1;
+      if (sparks[i].age >= sparks[i].maxAge) sparks.splice(i, 1);
+    }
+    if (shakeFrames > 0) shakeFrames -= 1;
+
     if (mode === 'montage') {
       montageFrames += 1;
       const list = actData.mainTrigger.montage || [];
@@ -389,6 +424,31 @@
       return;
     }
 
+    if (player.z > 0 || player.vz > 0) {
+      player.z += player.vz;
+      player.vz -= 0.56;
+      if (player.z <= 0) {
+        player.z = 0;
+        player.vz = 0;
+      }
+    }
+
+    if (player.punchTimer > 0) player.punchTimer -= 1;
+    if (player.chargeTimer > 0) {
+      player.chargeTimer -= 1;
+      if (player.chargeTimer === 0) {
+        beams.push({
+          x: player.x + player.facingX * 20,
+          y: player.y - 32 - player.z,
+          dir: player.facingX,
+          age: 0,
+          maxAge: 22
+        });
+        shakeFrames = 12;
+        window.AudioSFX.superActivate();
+      }
+    }
+
     let dx = 0;
     let dy = 0;
     if (keysDown.has('ArrowLeft') || keysDown.has('KeyA') || touchDirs.left) dx -= 1;
@@ -396,11 +456,14 @@
     if (keysDown.has('ArrowUp') || keysDown.has('KeyW') || touchDirs.up) dy -= 1;
     if (keysDown.has('ArrowDown') || keysDown.has('KeyS') || touchDirs.down) dy += 1;
 
+    player.crouching = keysDown.has('ControlLeft') || keysDown.has('KeyC') || (dy > 0 && player.y >= H - 30);
+
     if (dx !== 0 || dy !== 0) {
       const len = Math.hypot(dx, dy);
       player.x += (dx / len) * player.speed;
       player.y += (dy / len) * player.speed;
       player.moving = true;
+      if (dx !== 0) player.facingX = dx > 0 ? 1 : -1;
       player.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
     } else {
       player.moving = false;
@@ -408,6 +471,50 @@
 
     player.x = Math.max(36, Math.min(W - 36, player.x));
     player.y = Math.max(158, Math.min(H - 28, player.y));
+  }
+
+  function triggerStoryJump() {
+    if (!running || mode !== 'explore') return;
+    if (player.z <= 0) {
+      player.vz = 7.2;
+      window.AudioSFX.cursor();
+    }
+  }
+
+  function triggerStoryPunch() {
+    if (!running || mode !== 'explore') return;
+    player.punchTimer = 14;
+    sparks.push({
+      x: player.x + player.facingX * 34,
+      y: player.y - 30 - player.z,
+      size: 16,
+      type: 'hit',
+      age: 0,
+      maxAge: 11
+    });
+    window.AudioSFX.hitLight();
+  }
+
+  function triggerStorySpecial() {
+    if (!running || mode !== 'explore') return;
+    if (playerId === 'her') {
+      if (player.chargeTimer <= 0) {
+        player.chargeTimer = 10;
+        window.AudioSFX.cursor();
+      }
+    } else {
+      projectiles.push({
+        owner: { id: 'him' },
+        x: player.x + player.facingX * 26,
+        y: player.y - 30 - player.z,
+        dir: player.facingX,
+        speed: 6.2,
+        color: '#FFD13B',
+        core: '#FFF6E5',
+        isSuper: false
+      });
+      window.AudioSFX.hadouken();
+    }
   }
 
   function renderEnvironment() {
@@ -740,6 +847,11 @@
       return;
     }
 
+    ctx.save();
+    if (shakeFrames > 0) {
+      ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+    }
+
     renderEnvironment();
 
     (actData.hotspots || []).forEach((sp) => {
@@ -757,11 +869,28 @@
 
     actors.forEach((a) => {
       if (a.isPlayer) {
-        window.PixelSprites.drawTopDownCharacter(ctx, { ...player, id: playerId, scale: 3 }, tick);
+        window.PixelSprites.drawTopDownCharacter(
+          ctx,
+          {
+            ...player,
+            id: playerId,
+            punching: player.punchTimer > 0,
+            charging: player.chargeTimer > 0,
+            scale: 3
+          },
+          tick
+        );
       } else {
         window.PixelSprites.drawTopDownCharacter(ctx, { ...partner, id: partnerId, scale: 3 }, tick);
       }
     });
+
+    projectiles.forEach((pr) => window.PixelSprites.drawProjectile(ctx, pr, tick));
+    beams.forEach((b) => {
+      const reach = b.dir > 0 ? W - b.x + 20 : b.x + 20;
+      window.PixelSprites.drawKamehamehaBeam(ctx, b.x, b.y, b.dir, reach, tick);
+    });
+    sparks.forEach((sp) => window.PixelSprites.drawSpark(ctx, sp));
 
     if (activeBubble) {
       const actor = activeBubble.target === playerId ? player : partner;
@@ -797,6 +926,8 @@
     ctx.font = '7px "Press Start 2P", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(actData.dateStamp, W - 99, 25);
+
+    ctx.restore();
   }
 
   function loop() {
@@ -812,7 +943,15 @@
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
-      if (!e.repeat && (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter')) {
+      if (!e.repeat && e.code === 'Space') {
+        if (mode === 'dialogue') {
+          triggerInteract();
+        } else {
+          triggerStoryJump();
+        }
+        return;
+      }
+      if (!e.repeat && (e.code === 'KeyE' || e.code === 'Enter')) {
         triggerInteract();
         return;
       }
@@ -822,6 +961,21 @@
     window.addEventListener('keyup', (e) => {
       keysDown.delete(e.code);
     });
+
+    const storyCanvas = document.getElementById('story-canvas');
+    if (storyCanvas) {
+      storyCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      storyCanvas.addEventListener('mousedown', (e) => {
+        if (!running || mode !== 'explore') return;
+        if (e.button === 0) {
+          e.preventDefault();
+          triggerStoryPunch();
+        } else if (e.button === 2) {
+          e.preventDefault();
+          triggerStorySpecial();
+        }
+      });
+    }
 
     const dpad = document.getElementById('story-touch-dpad');
     if (dpad) {
@@ -860,6 +1014,30 @@
       actBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         triggerInteract();
+      });
+    }
+
+    const jumpBtn = document.getElementById('story-touch-jump');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerStoryJump();
+      });
+    }
+
+    const punchBtn = document.getElementById('story-touch-punch');
+    if (punchBtn) {
+      punchBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerStoryPunch();
+      });
+    }
+
+    const blastBtn = document.getElementById('story-touch-blast');
+    if (blastBtn) {
+      blastBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerStorySpecial();
       });
     }
 

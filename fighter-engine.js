@@ -38,6 +38,7 @@
   let p1 = null;
   let p2 = null;
   let projectiles = [];
+  let beams = [];
   let sparks = [];
   let floatingTexts = [];
   let keepsakes = [];
@@ -173,6 +174,7 @@
     p2.comboCount = 0;
 
     projectiles = [];
+    beams = [];
     sparks = [];
     floatingTexts = [];
     keepsakes = [];
@@ -284,7 +286,7 @@
   function isDirHeld(dir) {
     if (dir === 'left') return keysDown.has('ArrowLeft') || keysDown.has('KeyA') || touchDirs.left;
     if (dir === 'right') return keysDown.has('ArrowRight') || keysDown.has('KeyD') || touchDirs.right;
-    if (dir === 'up') return keysDown.has('ArrowUp') || keysDown.has('KeyW') || touchDirs.up;
+    if (dir === 'up') return keysDown.has('ArrowUp') || keysDown.has('KeyW') || keysDown.has('Space') || touchDirs.up;
     if (dir === 'down') return keysDown.has('ArrowDown') || keysDown.has('KeyS') || touchDirs.down;
     return false;
   }
@@ -555,21 +557,37 @@
         f.vx = 0;
       }
 
-      // Spawn projectile on active frame of Hadouken / Super
+      // Spawn Fireball (HIM) or Cyan Kamehameha Beam (HER) on active frame
       if ((f.state === 'hadouken' || f.state === 'super') && f.stateFrame === move.startup) {
         const isSup = f.state === 'super';
-        projectiles.push({
-          owner: f,
-          x: f.x + f.facing * 42,
-          y: f.y - 52,
-          dir: f.facing,
-          speed: isSup ? f.combat.projectileSpeed * 1.35 : f.combat.projectileSpeed,
-          dmg: move.dmg,
-          knock: move.knock,
-          color: f.combat.projectileColor,
-          core: f.combat.projectileCore,
-          isSuper: isSup
-        });
+        if (f.id === 'her' && !isSup) {
+          beams.push({
+            owner: f,
+            x: f.x + f.facing * 26,
+            y: f.y - 52,
+            dir: f.facing,
+            age: 0,
+            maxAge: 22,
+            hitConnected: false,
+            dmg: move.dmg + 3,
+            knock: move.knock + 4
+          });
+          shakeFrames = 12;
+          window.AudioSFX.superActivate();
+        } else {
+          projectiles.push({
+            owner: f,
+            x: f.x + f.facing * 42,
+            y: f.y - 52,
+            dir: f.facing,
+            speed: isSup ? f.combat.projectileSpeed * 1.35 : f.combat.projectileSpeed,
+            dmg: move.dmg,
+            knock: move.knock,
+            color: f.combat.projectileColor,
+            core: f.combat.projectileCore,
+            isSuper: isSup
+          });
+        }
       }
 
       // Melee hitbox check during active frames
@@ -780,6 +798,26 @@
 
       if (pr.x < -40 || pr.x > CANVAS_W + 40) {
         projectiles.splice(i, 1);
+      }
+    }
+
+    // Active Kamehameha energy beams
+    for (let i = beams.length - 1; i >= 0; i--) {
+      const b = beams[i];
+      b.age += 1;
+      const target = b.owner === p1 ? p2 : p1;
+      const inBeamPath = b.dir > 0 ? target.x >= b.x - 10 : target.x <= b.x + 10;
+      if (
+        !b.hitConnected &&
+        target.state !== 'ko' &&
+        inBeamPath &&
+        Math.abs((target.y - 46) - b.y) < 54
+      ) {
+        b.hitConnected = true;
+        applyHit(b.owner, target, b.dmg, b.knock, 6, 12, true, true);
+      }
+      if (b.age >= b.maxAge) {
+        beams.splice(i, 1);
       }
     }
   }
@@ -1045,8 +1083,12 @@
       window.PixelSprites.drawFighterSprite(ctx, p2, tick);
     }
 
-    // Draw projectiles & sparks
+    // Draw projectiles, Kamehameha beams & sparks
     projectiles.forEach((pr) => window.PixelSprites.drawProjectile(ctx, pr, tick));
+    beams.forEach((b) => {
+      const reach = b.dir > 0 ? CANVAS_W - b.x + 20 : b.x + 20;
+      window.PixelSprites.drawKamehamehaBeam(ctx, b.x, b.y, b.dir, reach, tick);
+    });
     sparks.forEach((sp) => window.PixelSprites.drawSpark(ctx, sp));
 
     // Draw taunt speech bubbles
@@ -1255,8 +1297,7 @@
         KeyK: 'MK',
         KeyL: 'HK',
         KeyT: 'TAUNT',
-        KeyQ: 'SUPER',
-        Space: 'SUPER'
+        KeyQ: 'SUPER'
       };
       if (map[ev.code]) {
         triggerPlayerAttack(map[ev.code]);
@@ -1266,6 +1307,21 @@
     window.addEventListener('keyup', (ev) => {
       keysDown.delete(ev.code);
     });
+
+    const fightCanvas = document.getElementById('fight-canvas');
+    if (fightCanvas) {
+      fightCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      fightCanvas.addEventListener('mousedown', (e) => {
+        if (!running || phase !== 'fight') return;
+        if (e.button === 0) {
+          e.preventDefault();
+          triggerPlayerAttack('MP');
+        } else if (e.button === 2) {
+          e.preventDefault();
+          triggerPlayerAttack('HADOUKEN');
+        }
+      });
+    }
 
     // Touch D-Pad (supports dragging thumb smoothly for quarter-circle!)
     const dpad = document.getElementById('touch-dpad');
