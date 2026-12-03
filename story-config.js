@@ -30,7 +30,7 @@ window.STORY_CONFIG = {
       displayName: 'BOODY',
       title: 'THE VIKING PROTECTOR',
       style: 'SHOTOKAN HUG STYLE',
-      bio: 'Always remembers our official 9/11 date! Loyal, goofy, rocking the black high collar fleece & blue wristband.',
+      bio: 'Quick to react, loving and caring. Never enters a room without being the best in it.',
       hadoukenName: 'FIREBALL',
       superName: 'SHINKU FIREBALL',
       taunts: [
@@ -79,7 +79,7 @@ window.STORY_CONFIG = {
       displayName: 'KIDDO',
       title: 'THE SPARK STRIKER',
       style: 'ICED COFFEE ACROBATICS',
-      bio: 'Lightning fast combos, sharpest memory in the arena, and never without her iced drink. Never lets Boody forget a milestone.',
+      bio: 'Never misses a day without going on an emotional rollercoaster. Lightning fast combos, never without her iced drink, and could never live without her Boody.',
       hadoukenName: 'KAMEHAMEHA',
       superName: 'CYAN KAMEHAMEHA',
       taunts: [

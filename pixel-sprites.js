@@ -509,25 +509,20 @@
       px(-4 + leanX, ty + 2, 4, 4, isHer ? p.jacketShade : p.jacket);
       px(2 + leanX, ty + 1, reach, 4, OUTLINE);
       px(2 + leanX, ty + 2, reach - 3, 2, isHer ? p.jacket : p.jacketShade);
-      // Blue wristband on HIM's extended right wrist
-      if (!isHer) px(reach - 3 + leanX, ty + 2, 2, 2, p.wristband);
       px(reach - 1 + leanX, ty + 2, 3, 2, p.skin);
       if (st === 'HP') px(reach + 3 + leanX, ty, 3, 6, p.accent);
     } else if (st === 'hadouken' || st === 'super') {
       px(1 + leanX, ty + 1, 10, 5, OUTLINE);
       px(1 + leanX, ty + 2, 7, 3, isHer ? p.jacket : p.jacketShade);
-      if (!isHer) px(6 + leanX, ty + 2, 2, 3, p.wristband);
       px(8 + leanX, ty + 2, 3, 3, p.skin);
       px(11 + leanX, ty, 5, 6, p.accent);
       px(12 + leanX, ty + 1, 3, 4, '#FFF6E5');
     } else if (st === 'block') {
       px(1 + leanX, ty, 4, 8, OUTLINE);
       px(2 + leanX, ty + 1, 2, 6, isHer ? p.jacket : p.jacketShade);
-      if (!isHer) px(2 + leanX, ty + 2, 2, 1, p.wristband);
     } else if (st === 'kiss_giver') {
       // Lean forward blowing/giving a mandatory virtual kiss!
       px(3 + leanX, ty + 1, 5, 3, isHer ? p.jacket : p.jacketShade);
-      if (!isHer) px(6 + leanX, ty + 1, 2, 2, p.wristband);
       const floatX = 11 + Math.round((tick % 24) * 0.45);
       const floatY = hy + 1 - Math.round(Math.sin(tick * 0.25) * 2);
       px(floatX, floatY, 2, 2, '#FF4D79');
@@ -546,7 +541,6 @@
     } else if (st === 'offer_peace_gift' || st === 'kneel_flowers') {
       // Offering pixel flowers AND (for HER) an iced coffee cup!
       px(3 + leanX, ty + 2, 7, 3, isHer ? p.jacket : p.jacketShade);
-      if (!isHer) px(7 + leanX, ty + 2, 2, 3, p.wristband);
       // Pixel flowers bouquet
       px(9 + leanX, ty - 2, 2, 7, '#38e57c');
       px(11 + leanX, ty - 1, 2, 5, '#38e57c');
@@ -567,7 +561,6 @@
       if (isHer) {
         drawIcedCup(4 + leanX, ty - 8);
       } else {
-        px(3 + leanX, ty - 3, 2, 1, p.wristband);
         // Glowing pixel phone held up in taunt!
         px(4 + leanX, ty - 7, 3, 4, OUTLINE);
         px(5 + leanX, ty - 6, 1, 2, '#38E8FF');
@@ -578,7 +571,6 @@
         // Raised clear iced drink cup in victory pose!
         drawIcedCup(2 + leanX, ty - 12);
       } else {
-        px(2 + leanX, ty - 6, 3, 1, p.wristband);
         // Holding out pixel flowers in victory!
         px(4 + leanX, ty - 10, 2, 5, '#38e57c');
         px(3 + leanX, ty - 13, 4, 3, '#FF4D79');
@@ -595,9 +587,7 @@
       px(-4 + leanX, ty + 5, 2, 2, p.skin);
       px(3 + leanX, ty + 1, 4, 4, isHer ? p.jacket : p.jacketShade);
       if (!isHer) {
-        // Blue wristband (#2D6CDF) on his right wrist!
-        px(5 + leanX, ty + 2, 2, 2, p.wristband);
-        px(6 + leanX, ty + 2, 2, 2, p.skin);
+        px(5 + leanX, ty + 2, 3, 2, p.skin);
       } else {
         // Signature iced drink cup in HER idle pose!
         px(5 + leanX, ty + 2, 2, 2, wristCol);
@@ -841,7 +831,6 @@
       px(5, -6, 2, 2, p.skin);
     } else {
       px(-6, -10 + armSwing, 2, 4, armCol);
-      if (isHim) px(-6, -7 + armSwing, 2, 1, p.wristband || '#2D6CDF'); // blue wristband on right wrist!
       px(-6, -6 + armSwing, 2, 2, p.skin);
       px(4, -10 - armSwing, 2, 4, armCol);
       px(4, -6 - armSwing, 2, 2, p.skin);
