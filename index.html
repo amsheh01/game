@@ -45,6 +45,9 @@
           <button id="btn-identity-him" class="id-pill active" data-player="him">P1 HIM</button>
           <button id="btn-identity-her" class="id-pill" data-player="her">P2 HER</button>
         </div>
+        <button id="btn-reread-note" class="pixel-btn pixel-btn-sm" title="Re-read Opening Note">
+          ✉ RE-READ NOTE
+        </button>
         <button id="btn-crt-toggle" class="pixel-btn pixel-btn-sm" aria-pressed="true" title="Toggle CRT Scanlines">
           CRT: ON
         </button>
@@ -55,8 +58,24 @@
     </header>
 
     <main class="cabinet-screen-wrap">
+      <!-- ==================== 0. OPENING APOLOGY PROLOGUE ==================== -->
+      <section id="screen-prologue" class="game-screen active">
+        <div class="prologue-wrap">
+          <article class="prologue-card">
+            <div class="prologue-seal">♥ A NOTE FROM HER TO HIM ♥</div>
+            <h1 id="prologue-title" class="prologue-title">FOR YOU — BEFORE WE PLAY</h1>
+            <p id="prologue-body" class="prologue-body"></p>
+            <div class="prologue-actions">
+              <button id="btn-enter-world" class="pixel-btn pixel-btn-gold pixel-btn-lg prologue-enter-btn">
+                PRESS START / ENTER OUR WORLD →
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- ==================== 1. MAIN ARCADE MENU ==================== -->
-      <section id="screen-menu" class="game-screen active">
+      <section id="screen-menu" class="game-screen">
         <!-- Milestone Marquee (Days Together from 7/11 + 9/11 Anniversary Countdown + Co-Op Rank & Streak) -->
         <div class="milestone-marquee-wrap" aria-label="Relationship Milestones">
           <span class="marquee-badge">MILESTONE</span>
@@ -296,11 +315,11 @@
           <!-- Stage 4 Finale: "CONTINUE? 9... 8..." Screen -->
           <div id="continue-overlay" class="match-result-overlay hidden">
             <div class="result-card pixel-panel">
-              <div class="result-badge">RAINY ROOFTOP FINALE</div>
+              <div class="result-badge">STAGE 4 · THE PEACE OFFERING</div>
               <h3 class="result-title">CONTINUE? <span id="continue-countdown" style="color:#38E8FF;">9</span>...</h3>
-              <p style="font-size:23px;margin-bottom:12px;">The rain has cleared into a starry sky. One knee down, pixel flowers in hand...</p>
+              <p style="font-size:23px;margin-bottom:12px;">The rain cleared into a starry sky. Pixel flowers &amp; iced coffee in hand...</p>
               <button id="btn-accept-continue" class="pixel-btn pixel-btn-fire pixel-btn-lg">
-                ♥ ACCEPT CONTINUE &amp; OPEN LETTER
+                ♥ ACCEPT CONTINUE &amp; OPEN HER GIFT
               </button>
             </div>
           </div>
@@ -308,13 +327,14 @@
           <!-- Heartfelt Apology Letter & Gift Reveal -->
           <div id="apology-gift-overlay" class="match-result-overlay hidden">
             <div class="result-card pixel-panel" style="max-width:600px;">
-              <div class="result-badge">PEACE OFFERING ♥</div>
-              <h3 id="apology-heading" class="result-title">MY HEARTFELT APOLOGY &amp; GIFT</h3>
+              <div class="result-badge">HER PEACE OFFERING ♥</div>
+              <h3 id="apology-heading" class="result-title">FOR YOU — A PEACE OFFERING FROM ME</h3>
               <p id="apology-letter-body" class="apology-letter-text"></p>
               <div class="memory-card-mini" style="border-color:#FFD13B;">
                 <div id="apology-gift-title" style="font-family:'Press Start 2P',monospace;font-size:9px;color:#FFD13B;margin-bottom:6px;"></div>
                 <div id="apology-gift-desc"></div>
               </div>
+              <div id="apology-coop-banner" class="coop-life-banner">PLAYER 1 &amp; PLAYER 2: CO-OP FOR LIFE</div>
               <button id="btn-gift-close" class="pixel-btn pixel-btn-gold">★ CLAIM TROPHY &amp; CONTINUE</button>
             </div>
           </div>

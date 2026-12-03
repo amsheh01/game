@@ -261,6 +261,8 @@
     document.getElementById('apology-letter-body').textContent = gift.letter;
     document.getElementById('apology-gift-title').textContent = gift.giftTitle;
     document.getElementById('apology-gift-desc').textContent = gift.giftDescription;
+    document.getElementById('apology-coop-banner').textContent =
+      gift.finaleBanner || 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE';
     document.getElementById('apology-gift-overlay').classList.remove('hidden');
   }
 
@@ -789,26 +791,29 @@
     const isFinalWin = stageData.isFinale && winner === p1 && (winner.roundsWon + 1 >= (stageData.roundsToWin || 2));
 
     if (!timeUp) {
-      loser.state = isFinalWin ? 'kneel_flowers' : 'ko';
+      loser.state = 'ko';
       loser.hp = 0;
       shakeFrames = 18;
       window.AudioSFX.ko();
       bannerText = isFinalWin ? 'SKIES CLEARED ♥' : 'K.O.!';
     } else {
-      if (isFinalWin) loser.state = 'kneel_flowers';
       bannerText = 'TIME OVER!';
       window.AudioSFX.ko();
     }
 
-    if (isFinalWin) {
-      skyClearing = true;
-    }
-
     winner.roundsWon += 1;
     winner.state = 'victory';
-    bannerSub = isFinalWin
-      ? `${loser.name} DROPS TO ONE KNEE WITH FLOWERS...`
-      : `${winner.name} WINS ROUND ${roundNum}!`;
+
+    if (isFinalWin) {
+      skyClearing = true;
+      const herFighter = p1.id === 'her' ? p1 : p2;
+      const himFighter = p1.id === 'him' ? p1 : p2;
+      herFighter.state = 'offer_peace_gift';
+      himFighter.state = 'victory';
+      bannerSub = 'HER PEACE OFFERING: FLOWERS & ICED COFFEE!';
+    } else {
+      bannerSub = `${winner.name} WINS ROUND ${roundNum}!`;
+    }
   }
 
   // ---- MAIN GAME LOOP ----

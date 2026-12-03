@@ -6,6 +6,14 @@
    ========================================================================== */
 
 window.STORY_CONFIG = {
+  // 0A. OPENING APOLOGY PROLOGUE (First screen on load — Edit anytime!)
+  OPENING_PROLOGUE: {
+    title: 'FOR YOU — BEFORE WE PLAY',
+    body:
+      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I created this little world as a way to show you all the other sides of my love for you—from where we started, to every day ahead.",
+    buttonText: 'PRESS START / ENTER OUR WORLD →'
+  },
+
   // 0. DATES & MILESTONE MARQUEE SETTINGS
   // Days Together counts from DATING_START_DATE (July 11 = 7/11)
   DATING_START_DATE: '2024-07-11',
@@ -262,8 +270,8 @@ window.STORY_CONFIG = {
     {
       id: 'stage-4',
       number: 4,
-      title: 'RAINY ROOFTOP — THE APOLOGY',
-      location: 'STORMY SKYLINE ROOFTOP',
+      title: 'THE PEACE OFFERING',
+      location: 'RAINY ROOFTOP FINALE',
       theme: 'rainy_rooftop',
       aiAggression: 0.74,
       roundsToWin: 2,
@@ -271,46 +279,47 @@ window.STORY_CONFIG = {
       isBoss: false,
       isFinale: true,
       vsQuote: {
-        him: '"Through any storm, I\'ll always come find you on the rooftop..."',
-        her: '"No storm lasts forever when we\'re fighting on the same team."'
+        him: '"No storm lasts forever—I\'m right here with flowers, iced coffee, and all my heart."',
+        her: '"Through any storm, I built this world to choose your happiness every single day."'
       },
       preDialogue: {
         him: [
-          { speaker: 'him', text: 'I know things got stormy and I made mistakes that hurt you. I didn\'t come to win—I came to make things right.' },
-          { speaker: 'her', text: 'Then show me your heart in the rain—and let\'s clear these clouds together.' }
+          { speaker: 'her', text: 'I know things got stormy and I\'m truly sorry for any hurt I caused. Let\'s clear these clouds together.' },
+          { speaker: 'him', text: 'Bring your best heart combo—I\'m listening and right here on your team.' }
         ],
         her: [
-          { speaker: 'her', text: 'Even the best co-op partners hit rainy days. Are you really ready to clear the sky?' },
-          { speaker: 'him', text: 'More than anything. Hit me with everything you\'ve got—I\'m not going anywhere.' }
+          { speaker: 'her', text: 'I built this whole world for your happiness—to clear the rain and show you every side of my love for you.' },
+          { speaker: 'him', text: 'Show me everything you\'ve got—then let\'s see those stars come out.' }
         ]
       },
       postDialogue: {
         him: [
-          { speaker: 'him', text: 'Look up—the rain stopped. Now let me drop to one knee and say what I truly mean...' }
+          { speaker: 'her', text: 'Look up—the rain stopped and the stars came out! Here—pixel flowers, your favorite iced coffee, and a peace offering from me to you.' }
         ],
         her: [
-          { speaker: 'him', text: 'Look at the stars coming out... Please, let me drop to one knee with these flowers and say I\'m sorry.' }
+          { speaker: 'her', text: 'The sky cleared! Here—flowers, iced coffee, and my whole heart. Thank you for always being my Player 2.' }
         ]
       },
       memoryCard: {
         id: 'mem-4',
         stageLabel: 'FINALE TROPHY',
-        title: 'STARRY ROOFTOP TRUCE',
-        dateTag: 'STAGE 4 · THE APOLOGY',
-        description: 'The rain cleared into a starry sky, proving that love means owning mistakes, choosing patience, and starting fresh together.',
-        quote: '"Always Player 1 & Player 2—even after the rain."'
+        title: 'THE PEACE OFFERING',
+        dateTag: 'STAGE 4 · CO-OP FOR LIFE',
+        description: 'HER peace offering to HIM: pixel flowers, iced coffee, a starry sky after the rain, and a promise to always protect each other\'s happiness.',
+        quote: '"PLAYER 1 & PLAYER 2: CO-OP FOR LIFE"'
       }
     }
   ],
 
-  // 3. FINALE "CONTINUE? 9... 8..." APOLOGY LETTER & GIFT (Edit anytime!)
+  // 3. FINALE "CONTINUE? 9... 8..." APOLOGY LETTER & GIFT (HER -> HIM, Edit anytime!)
   APOLOGY_LETTER_AND_GIFT: {
-    heading: 'MY HEARTFELT APOLOGY & PEACE-OFFERING GIFT',
+    heading: 'FOR YOU — A PEACE OFFERING FROM ME',
     letter:
-      'I am truly, deeply sorry for the times I let you down or didn\'t listen the way you deserved. You mean the entire world to me—from our funny 7/11 & 9/11 lore, to every inside joke, to every quiet moment together. Thank you for always giving our team another round. I promise to keep showing up with patience, kindness, and all my heart.',
-    giftTitle: '★ REDEEMABLE PEACE-OFFERING COUPON ★',
+      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story—from the 7/11 & 9/11 lore, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
+    giftTitle: '★ HER GIFT TO HIM · REDEEMABLE ANYTIME ★',
     giftDescription:
-      '1x Full Date Night of YOUR choice (your favorite dinner + dessert + unlimited back rubs & zero excuses!). Show this screen anytime to redeem ♥'
+      '1x Coffee & Date Night on me + your favorite meal + unlimited patience and hugs ♥',
+    finaleBanner: 'PLAYER 1 & PLAYER 2: CO-OP FOR LIFE'
   },
 
   // 4. SECRET 6-BUTTON CHEAT CODE HIDDEN LOVE NOTE (Up, Up, Down, Down, U, J)

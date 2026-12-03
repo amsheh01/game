@@ -391,9 +391,9 @@
       return;
     }
 
-    const isCrouch = st === 'crouch' || st === 'crouchKick' || st === 'kneel_flowers';
+    const isCrouch = st === 'crouch' || st === 'crouchKick' || st === 'kneel_flowers' || st === 'offer_peace_gift';
     const bodyDrop = isCrouch ? 6 : 0;
-    const leanX = st === 'hit' ? -2 : (st === 'hadouken' || st === 'HP' || st === 'MP' || st === 'kneel_flowers') ? 2 : 0;
+    const leanX = st === 'hit' ? -2 : (st === 'hadouken' || st === 'HP' || st === 'MP' || st === 'kneel_flowers' || st === 'offer_peace_gift') ? 2 : 0;
 
     // ---- LEGS & SNEAKERS ----
     const pantsCol = p.pants || '#1F222E';
@@ -524,14 +524,21 @@
       px(1 + leanX, ty, 4, 8, OUTLINE);
       px(2 + leanX, ty + 1, 2, 6, isHer ? p.jacket : p.jacketShade);
       if (!isHer) px(2 + leanX, ty + 2, 2, 1, p.wristband);
-    } else if (st === 'kneel_flowers') {
+    } else if (st === 'offer_peace_gift' || st === 'kneel_flowers') {
+      // Offering pixel flowers AND (for HER) an iced coffee cup!
       px(3 + leanX, ty + 2, 7, 3, isHer ? p.jacket : p.jacketShade);
       if (!isHer) px(7 + leanX, ty + 2, 2, 3, p.wristband);
+      // Pixel flowers bouquet
       px(9 + leanX, ty - 2, 2, 7, '#38e57c');
       px(11 + leanX, ty - 1, 2, 5, '#38e57c');
       px(8 + leanX, ty - 5, 4, 4, '#FF4D79');
       px(11 + leanX, ty - 4, 4, 4, '#FFD13B');
       px(9 + leanX, ty - 7, 3, 3, '#FFF6E5');
+      // Back hand holding iced coffee cup for HER's peace offering!
+      if (isHer) {
+        px(-5 + leanX, ty + 2, 3, 4, p.jacketShade);
+        drawIcedCup(-8 + leanX, ty - 3);
+      }
       const bob = Math.sin(tick * 0.14) * 2;
       px(-1, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
       px(2, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');

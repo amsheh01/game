@@ -3,7 +3,7 @@
    ========================================================================== */
 
 (function () {
-  let currentScreen = 'menu';
+  let currentScreen = 'prologue';
   let chosenFighter = localStorage.getItem('love_fighter_identity') || 'him';
   let chosenStageIdx = 0;
   let unlockedMemoryIds = [];
@@ -19,7 +19,7 @@
   const SECRET_CODE = ['UP', 'UP', 'DOWN', 'DOWN', 'KeyU', 'KeyJ'];
   let secretBuffer = [];
 
-  const SCREENS = ['menu', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
+  const SCREENS = ['prologue', 'menu', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
 
   function showScreen(name) {
     if (currentScreen === 'fight' && name !== 'fight') {
@@ -32,11 +32,17 @@
     currentScreen = name;
     SCREENS.forEach((s) => {
       const el = document.getElementById(`screen-${s}`);
-      if (el) el.classList.toggle('active', s === name);
+      if (el) {
+        el.classList.remove('prologue-leaving');
+        el.classList.toggle('active', s === name);
+      }
     });
 
     const homeBtn = document.getElementById('btn-home');
-    homeBtn.classList.toggle('hidden', name === 'menu');
+    homeBtn.classList.toggle('hidden', name === 'menu' || name === 'prologue');
+
+    const rereadBtn = document.getElementById('btn-reread-note');
+    if (rereadBtn) rereadBtn.classList.toggle('hidden', name === 'prologue');
 
     if (name === 'select') {
       startSelectPreviews();
@@ -83,6 +89,11 @@
     document.getElementById('btn-home').addEventListener('click', () => {
       window.AudioSFX.cancel();
       showScreen('menu');
+    });
+
+    document.getElementById('btn-reread-note').addEventListener('click', () => {
+      window.AudioSFX.cursor();
+      showScreen('prologue');
     });
 
     // Touch pad visibility toggle
@@ -146,6 +157,37 @@
     });
 
     initSecretTitleCheat();
+    initOpeningPrologue();
+  }
+
+  // ---- OPENING APOLOGY PROLOGUE ----
+  function initOpeningPrologue() {
+    const cfg = window.STORY_CONFIG.OPENING_PROLOGUE;
+    if (cfg) {
+      document.getElementById('prologue-title').textContent = cfg.title;
+      document.getElementById('prologue-body').textContent = cfg.body;
+      document.getElementById('btn-enter-world').textContent = cfg.buttonText;
+    }
+
+    const enterWorld = () => {
+      if (currentScreen !== 'prologue') return;
+      const sec = document.getElementById('screen-prologue');
+      if (sec.classList.contains('prologue-leaving')) return;
+      window.AudioSFX.confirm();
+      sec.classList.add('prologue-leaving');
+      setTimeout(() => {
+        showScreen('menu');
+      }, 420);
+    };
+
+    document.getElementById('btn-enter-world').addEventListener('click', enterWorld);
+    window.addEventListener('keydown', (e) => {
+      if (currentScreen !== 'prologue' || e.repeat) return;
+      if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        enterWorld();
+      }
+    });
   }
 
   // ---- SECRET 6-BUTTON CHEAT CODE ON HOMEPAGE (Up, Up, Down, Down, U, J) ----
@@ -569,7 +611,7 @@
     initMainMenu();
     initCharacterSelect();
     window.HubModes.init();
-    showScreen('menu');
+    showScreen('prologue');
 
     window.FirebaseSync.subscribeMemories((ids) => {
       unlockedMemoryIds = ids || [];
