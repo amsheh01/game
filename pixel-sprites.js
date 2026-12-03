@@ -574,12 +574,193 @@
     ctx.restore();
   }
 
+  // ---- 7. WALKABLE 16-BIT TOP-DOWN CHARACTER SPRITES (STORYLINE & HUB) ----
+  // Renders crisp RPG-style pixel character centered horizontally at (x, y) bottom feet
+  function drawTopDownCharacter(ctx, opts, tick) {
+    const id = opts.id || 'him';
+    const dir = opts.dir || 'down'; // 'down' | 'up' | 'left' | 'right'
+    const moving = Boolean(opts.moving);
+    const expr = opts.expr || 'normal'; // 'normal' | 'confused' | 'texting' | 'blush' | 'happy' | 'determined'
+    const scale = opts.scale || 3;
+
+    const cfg = window.STORY_CONFIG.CHARACTERS[id] || {
+      palette: {
+        skin: '#f5c29b',
+        skinShade: '#d4956a',
+        hair: '#3d312a',
+        headband: '#38e57c',
+        shirt: '#64748b',
+        shirtShade: '#475569',
+        pants: '#1e293b',
+        accent: '#FFD13B'
+      }
+    };
+    const p = cfg.palette;
+    const isHer = id === 'her';
+    const isHim = id === 'him';
+
+    ctx.save();
+    ctx.translate(Math.round(opts.x), Math.round(opts.y));
+
+    // Soft pixel shadow under feet
+    ctx.fillStyle = 'rgba(18, 16, 30, 0.45)';
+    ctx.fillRect(-6 * scale, -1 * scale, 12 * scale, 3 * scale);
+
+    const stepFrame = moving ? Math.floor(tick / 7) % 4 : 0;
+    const bobY = moving ? (stepFrame % 2 === 1 ? -1 : 0) : (Math.floor(tick / 18) % 2 === 0 ? 0 : -0.5);
+    const wobbleX = expr === 'confused' ? Math.round(Math.sin(tick * 0.45) * 1) : 0;
+
+    const px = (gx, gy, gw, gh, col) => block(ctx, wobbleX * scale, bobY * scale, scale, gx, gy, gw, gh, col);
+
+    // Legs / Shoes
+    const leftLegY = stepFrame === 1 ? -4 : -3;
+    const rightLegY = stepFrame === 3 ? -4 : -3;
+    px(-4, leftLegY - 2, 3, 4, p.pants || '#1e1b4b');
+    px(1, rightLegY - 2, 3, 4, p.pants || '#1e1b4b');
+    px(-4, leftLegY + 1, 3, 2, isHer ? '#FFF6E5' : '#2c2540');
+    px(1, rightLegY + 1, 3, 2, isHer ? '#FFF6E5' : '#2c2540');
+
+    // Torso / Jacket
+    px(-5, -11, 10, 7, OUTLINE);
+    px(-4, -10, 8, 5, p.shirt || p.outfit);
+    px(-4, -7, 8, 2, p.shirtShade || p.outfitShade);
+    if (isHer) {
+      px(-5, -6, 10, 2, '#2B2447'); // skirt hem
+      px(-1, -10, 2, 4, '#FFD13B'); // ribbon/collar detail
+    } else if (isHim) {
+      px(-1, -10, 2, 4, '#FFF6E5'); // tee/zipper stripe
+    }
+
+    // Arms (holding glowing phone if 'texting', raised if 'confused')
+    const armSwing = moving ? (stepFrame === 1 ? 1 : stepFrame === 3 ? -1 : 0) : 0;
+    if (expr === 'texting') {
+      px(-6, -10, 2, 4, p.shirt || p.outfit);
+      px(4, -10, 2, 4, p.shirt || p.outfit);
+      px(-2, -9, 4, 3, p.skin);
+      // Glowing pixel smartphone
+      px(-2, -10, 4, 3, '#12101E');
+      px(-1, -9, 2, 2, '#38E8FF');
+    } else if (expr === 'confused') {
+      px(-7, -12, 2, 4, p.shirt || p.outfit);
+      px(-7, -13, 2, 2, p.skin); // hand up scratching head!
+      px(5, -10, 2, 4, p.shirt || p.outfit);
+      px(5, -6, 2, 2, p.skin);
+    } else {
+      px(-6, -10 + armSwing, 2, 4, p.shirt || p.outfit);
+      px(-6, -6 + armSwing, 2, 2, p.skin);
+      px(4, -10 - armSwing, 2, 4, p.shirt || p.outfit);
+      px(4, -6 - armSwing, 2, 2, p.skin);
+    }
+
+    // Head
+    px(-5, -19, 10, 9, OUTLINE);
+    px(-4, -18, 8, 7, p.skin);
+
+    if (dir === 'up') {
+      // Back of hair
+      px(-4, -18, 8, 7, p.hair);
+      if (isHer) {
+        px(-6, -18, 2, 3, p.headband);
+        px(4, -18, 2, 3, p.headband);
+      } else if (isHim) {
+        px(-4, -16, 8, 2, p.headband);
+      }
+    } else {
+      // Hair top & bangs
+      px(-4, -19, 8, 3, p.hair);
+      if (isHer) {
+        px(-6, -19, 2, 3, p.hair);
+        px(4, -19, 2, 3, p.hair);
+        px(-6, -19, 2, 1, p.headband);
+        px(4, -19, 2, 1, p.headband);
+        px(-4, -17, 2, 2, p.hair);
+        px(2, -17, 2, 2, p.hair);
+      } else if (isHim) {
+        px(-3, -20, 2, 2, p.hair);
+        px(1, -20, 3, 2, p.hair);
+        px(-4, -17, 8, 1, p.headband);
+      }
+
+      // Face / Eyes according to direction & expression
+      const eyeShift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+      if (expr === 'confused') {
+        // Weirded-out asymmetrical eyes + wavy mouth
+        px(-3 + eyeShift, -15, 2, 2, '#FFF6E5');
+        px(1 + eyeShift, -14, 2, 1, OUTLINE);
+        px(-2 + eyeShift, -15, 1, 1, OUTLINE);
+        px(-1 + eyeShift, -12, 3, 1, OUTLINE);
+      } else {
+        px(-3 + eyeShift, -15, 2, 2, OUTLINE);
+        px(1 + eyeShift, -15, 2, 2, OUTLINE);
+        px(-3 + eyeShift, -15, 1, 1, '#FFF6E5');
+        px(1 + eyeShift, -15, 1, 1, '#FFF6E5');
+        if (expr === 'blush') {
+          px(-4 + eyeShift, -13, 2, 1, '#FF4D79');
+          px(2 + eyeShift, -13, 2, 1, '#FF4D79');
+        }
+        if (expr === 'happy') {
+          px(-1 + eyeShift, -12, 2, 1, '#b8254f');
+        }
+      }
+    }
+
+    // Floating expression indicator above head
+    if (expr === 'confused') {
+      const bounceQ = Math.round(Math.sin(tick * 0.3) * 2);
+      ctx.fillStyle = '#12101E';
+      ctx.fillRect(-14, -24 * scale + bounceQ - 10, 28, 16);
+      ctx.strokeStyle = '#FFD13B';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-14, -24 * scale + bounceQ - 10, 28, 16);
+      ctx.fillStyle = '#FF4D79';
+      ctx.font = 'bold 10px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('?!', 0, -24 * scale + bounceQ + 3);
+    } else if (expr === 'blush') {
+      const bobH = Math.round(Math.sin(tick * 0.14) * 2);
+      px(-2, -24 + bobH * 0.3, 2, 2, '#FF4D79');
+      px(1, -24 + bobH * 0.3, 2, 2, '#FF4D79');
+      px(-2, -22 + bobH * 0.3, 5, 2, '#FF4D79');
+      px(-1, -20 + bobH * 0.3, 3, 1, '#FF4D79');
+    }
+
+    ctx.restore();
+  }
+
+  function drawSpeechBubble(ctx, x, y, text, borderColor = '#FFD13B') {
+    ctx.save();
+    ctx.font = '9px "Press Start 2P", monospace';
+    const paddingX = 10;
+    const textW = ctx.measureText(text).width;
+    const boxW = Math.min(340, Math.max(80, textW + paddingX * 2));
+    const boxH = 26;
+    const bx = Math.round(Math.max(10, Math.min(640 - boxW - 10, x - boxW / 2)));
+    const by = Math.round(Math.max(8, y - boxH));
+
+    ctx.fillStyle = '#12101E';
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, boxW, boxH);
+
+    // Bubble pointer
+    ctx.fillStyle = borderColor;
+    ctx.fillRect(Math.round(x - 3), by + boxH, 6, 4);
+
+    ctx.fillStyle = '#FFF6E5';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, bx + boxW / 2, by + 17);
+    ctx.restore();
+  }
+
   window.PixelSprites = {
     drawMoodIcon,
     drawMenuIcon,
     drawPortrait,
     drawFighterSprite,
     drawProjectile,
-    drawSpark
+    drawSpark,
+    drawTopDownCharacter,
+    drawSpeechBubble
   };
 })();

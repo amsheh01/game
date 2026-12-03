@@ -1822,8 +1822,185 @@ input, textarea, select {
   width: 44%;
 }
 
+/* ==================== 0. PROTAGONIST SELECT ==================== */
+.protagonist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.protagonist-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 20px 16px 16px;
+  cursor: pointer;
+  color: var(--text-main);
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+.protagonist-card:hover {
+  transform: translateY(-3px);
+}
+
+.protag-him {
+  border-color: var(--accent-cyan);
+}
+
+.protag-her {
+  border-color: var(--accent-pink);
+}
+
+.protagonist-card canvas {
+  image-rendering: pixelated;
+  width: 110px;
+  height: 110px;
+}
+
+.protag-name {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--border-gold);
+}
+
+.protag-role {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--accent-cyan);
+}
+
+.protag-desc {
+  font-size: 21px;
+  line-height: 1.18;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+/* ==================== WALKABLE HUB PLAZA ==================== */
+.hub-world-frame {
+  padding: 10px;
+  margin-bottom: 14px;
+  border-color: var(--border-gold);
+}
+
+.hub-world-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.hub-world-bar strong {
+  color: var(--border-gold);
+}
+
+#hub-world-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 200;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 2px solid #4e427d;
+  background: rgba(18, 16, 30, 0.55);
+}
+
+.hub-mobile-controls,
+.story-mobile-pad {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hub-mobile-controls,
+  .story-mobile-pad {
+    display: flex;
+  }
+}
+
+.dpad-zone-sm {
+  width: 110px;
+  height: 110px;
+}
+
+/* ==================== 4-ACT STORYLINE MODE ==================== */
+.story-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.story-objective-sub {
+  font-size: 21px;
+  color: var(--accent-cyan);
+  margin-top: 2px;
+}
+
+.story-act-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.act-pill {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 6px 9px;
+  background: #12101E;
+  border: 2px solid #564B8A;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.act-pill.active {
+  background: var(--accent-pink);
+  border-color: var(--border-gold);
+  color: var(--text-main);
+}
+
+#story-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#story-dialogue-portrait {
+  image-rendering: pixelated;
+  width: 72px;
+  height: 72px;
+  background: #12101E;
+  border: 2px solid var(--border-light);
+  flex-shrink: 0;
+}
+
+.dialogue-box.inner-monologue {
+  background: linear-gradient(180deg, rgba(46, 26, 71, 0.96) 0%, rgba(18, 16, 30, 0.98) 100%);
+  border-color: var(--accent-pink);
+  box-shadow: 0 0 22px rgba(255, 77, 121, 0.4);
+}
+
 /* Responsive Tweaks */
 @media (max-width: 760px) {
+  .protagonist-grid,
   .main-menu-grid,
   .daily-fighters-grid,
   .dates-layout,

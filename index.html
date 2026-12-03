@@ -55,8 +55,40 @@
     </header>
 
     <main class="cabinet-screen-wrap">
-      <!-- ==================== 1. MAIN ARCADE MENU ==================== -->
-      <section id="screen-menu" class="game-screen active">
+      <!-- ==================== 0. PROTAGONIST SELECT (START SCREEN) ==================== -->
+      <section id="screen-protagonist" class="game-screen active">
+        <div class="title-lockup">
+          <div class="title-super-tag">DUAL PROTAGONIST SYSTEM</div>
+          <h1 class="arcade-logo">
+            <span class="logo-line-1">LOVE FIGHTER II'</span>
+            <span class="logo-line-2">CHOOSE YOUR STORY POV</span>
+          </h1>
+          <p class="banner-sub" style="margin-top:8px;">PLAY AS HIM OR HER — DIALOGUE &amp; PERSPECTIVES ADJUST TO YOUR CHOICE</p>
+        </div>
+
+        <div class="protagonist-grid">
+          <button id="start-choose-him" class="protagonist-card pixel-panel protag-him" data-protag="him">
+            <div class="p1-tag">PLAYER 1 · HIM</div>
+            <canvas id="protag-canvas-him" width="110" height="110"></canvas>
+            <h2 class="protag-name" id="protag-name-him">HIM (KAI)</h2>
+            <div class="protag-role">TEAM PRESIDENT · YEAR 1</div>
+            <p class="protag-desc">Experience the campus team leadership, the baffling "Hi bestie" summer text, Nov 7 Venom night, and waiting at the overlook.</p>
+            <span class="pixel-btn pixel-btn-fire">► PLAY AS HIM</span>
+          </button>
+
+          <button id="start-choose-her" class="protagonist-card pixel-panel protag-her" data-protag="her">
+            <div class="p2-tag">PLAYER 2 · HER</div>
+            <canvas id="protag-canvas-her" width="110" height="110"></canvas>
+            <h2 class="protag-name" id="protag-name-her">HER (ARIA)</h2>
+            <div class="protag-role">TEAM MEMBER · YEAR 1</div>
+            <p class="protag-desc">Send the daring "Hi bestie" spark, reflect during the Nov 7 Venom walk home, and step up to the Moonlit Confession.</p>
+            <span class="pixel-btn pixel-btn-fire">► PLAY AS HER</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 1. MAIN ARCADE HUB ==================== -->
+      <section id="screen-menu" class="game-screen">
         <!-- Milestone Marquee (Days Together + Next Date) -->
         <div class="milestone-marquee-wrap" aria-label="Relationship Milestones">
           <span class="marquee-badge">MILESTONE</span>
@@ -113,15 +145,36 @@
           </div>
         </div>
 
+        <!-- Interactive Walkable 16-Bit Hub Plaza -->
+        <div class="hub-world-frame pixel-panel">
+          <div class="hub-world-bar">
+            <span>WALKABLE HUB PLAZA · MOVE WITH <strong>WASD / ARROWS</strong> · INTERACT WITH <strong>E / SPACE</strong></span>
+            <button id="btn-switch-protagonist" class="pixel-btn pixel-btn-xs">SWITCH HIM/HER</button>
+          </div>
+          <canvas id="hub-world-canvas" width="640" height="200"></canvas>
+          <div class="hub-mobile-controls">
+            <div class="dpad-zone dpad-zone-sm" id="hub-touch-dpad">
+              <div class="dpad-cross">
+                <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+                <div class="dpad-btn dpad-left" data-dir="left">◄</div>
+                <div class="dpad-center">●</div>
+                <div class="dpad-btn dpad-right" data-dir="right">►</div>
+                <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+              </div>
+            </div>
+            <button id="hub-touch-act" class="pixel-btn pixel-btn-fire">► ACT / ENTER</button>
+          </div>
+        </div>
+
         <nav class="main-menu-grid" aria-label="Arcade Modes">
-          <button class="mode-card mode-story" data-nav="select">
-            <div class="mode-badge">1P ARCADE</div>
+          <button class="mode-card mode-story" data-nav="story">
+            <div class="mode-badge">ACTS I-IV</div>
             <div class="mode-icon-box">
               <canvas class="menu-sprite-icon" data-icon="story" width="48" height="48"></canvas>
             </div>
             <div class="mode-info">
-              <h2>STORYLINE ARCADE</h2>
-              <p>Play as Him or Her across 3 relationship stages &amp; unlock Memory Cards.</p>
+              <h2>STORYLINE MODE</h2>
+              <p>Walk campus, summer boardwalk, Nov 7 Venom cinema &amp; Confession across 4 Acts.</p>
             </div>
             <span class="mode-arrow">►</span>
           </button>
@@ -167,9 +220,80 @@
           <button id="btn-open-memories" class="pixel-btn pixel-btn-gold">
             ★ TROPHY ROOM (<span id="menu-memory-count">0</span>)
           </button>
-          <button id="btn-open-controls" class="pixel-btn">
-            ? ARCADE CONTROLS
+          <button id="btn-open-spar" class="pixel-btn pixel-btn-fire">
+            ⚡ BONUS: SF2 SPAR ARENA
           </button>
+          <button id="btn-open-controls" class="pixel-btn">
+            ? CONTROLS
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 1B. 4-ACT WALKABLE STORYLINE MODE ==================== -->
+      <section id="screen-story" class="game-screen">
+        <div class="story-topbar">
+          <div>
+            <div id="story-act-title" class="fight-stage-label">ACT I: THE TEAM DYNAMIC</div>
+            <div id="story-objective-text" class="story-objective-sub">Walk around and interact with objects and your partner!</div>
+          </div>
+          <div class="story-act-pills" id="story-act-pills">
+            <button type="button" class="act-pill active" data-act="0">ACT I</button>
+            <button type="button" class="act-pill" data-act="1">ACT II</button>
+            <button type="button" class="act-pill" data-act="2">ACT III</button>
+            <button type="button" class="act-pill" data-act="3">ACT IV</button>
+          </div>
+        </div>
+
+        <div class="arena-frame">
+          <canvas id="story-canvas" width="640" height="360"></canvas>
+
+          <!-- Storyline Dialogue & Inner Monologue Overlay -->
+          <div id="story-dialogue-overlay" class="dialogue-overlay hidden">
+            <div id="story-dialogue-box" class="dialogue-box pixel-panel">
+              <canvas id="story-dialogue-portrait" width="72" height="72"></canvas>
+              <div class="dialogue-content">
+                <div id="story-dialogue-speaker" class="dialogue-speaker">PROTAGONIST</div>
+                <p id="story-dialogue-text" class="dialogue-text"></p>
+                <div class="dialogue-hint">
+                  <button id="btn-story-dialogue-next" class="pixel-btn pixel-btn-sm pixel-btn-gold">
+                    NEXT ►
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Act Clear / Storyline Finale Overlay -->
+          <div id="story-clear-overlay" class="match-result-overlay hidden">
+            <div class="result-card pixel-panel">
+              <div class="result-badge">CHAPTER COMPLETE ♥</div>
+              <h3 id="story-clear-title" class="result-title">ACT COMPLETE!</h3>
+              <p id="story-clear-desc" class="memory-card-mini"></p>
+              <div class="result-buttons">
+                <button id="btn-story-next-act" class="pixel-btn pixel-btn-fire">NEXT ACT ►</button>
+                <button id="btn-story-replay" class="pixel-btn">REPLAY ACT</button>
+                <button id="btn-story-menu" class="pixel-btn">HUB MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <span><strong>MOVE:</strong> WASD / ARROW KEYS</span>
+          <span><strong>INTERACT / ADVANCE:</strong> E / SPACE / ENTER</span>
+        </div>
+
+        <div class="story-mobile-pad">
+          <div class="dpad-zone dpad-zone-sm" id="story-touch-dpad">
+            <div class="dpad-cross">
+              <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+              <div class="dpad-btn dpad-left" data-dir="left">◄</div>
+              <div class="dpad-center">●</div>
+              <div class="dpad-btn dpad-right" data-dir="right">►</div>
+              <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+            </div>
+          </div>
+          <button id="story-touch-act" class="pixel-btn pixel-btn-fire pixel-btn-lg">► ACT / TALK</button>
         </div>
       </section>
 
@@ -553,6 +677,8 @@
   <script src="pixel-sprites.js"></script>
   <script src="stage-renderer.js"></script>
   <script src="fighter-engine.js"></script>
+  <script src="story-engine.js"></script>
+  <script src="hub-world.js"></script>
   <script src="hub-modes.js"></script>
   <script src="homepage-scene.js"></script>
   <script src="app.js"></script>

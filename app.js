@@ -3,29 +3,41 @@
    ========================================================================== */
 
 (function () {
-  let currentScreen = 'menu';
-  let chosenFighter = 'him';
+  let currentScreen = 'protagonist';
+  let chosenFighter = localStorage.getItem('love_fighter_identity') || 'him';
   let chosenStageIdx = 0;
+  let chosenActIdx = 0;
   let unlockedMemoryIds = [];
   let savedDatesList = [];
   let dailyUpdatesList = [];
   let messagesList = [];
   let coopMeta = { streakCount: 1, secretUnlocked: false };
   let previewAnimId = null;
+  let protagAnimId = null;
   let previewTick = 0;
   let touchPadMode = 'auto'; // 'auto' | 'on' | 'off'
 
   const SECRET_CODE = ['KeyU', 'KeyI', 'KeyO', 'KeyJ', 'KeyK', 'KeyL'];
   let secretBuffer = [];
 
-  const SCREENS = ['menu', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
+  const SCREENS = ['protagonist', 'menu', 'story', 'select', 'vs', 'fight', 'memories', 'daily', 'dates', 'inbox'];
 
   function showScreen(name) {
+    if (name === 'story-select') name = 'story';
     if (currentScreen === 'fight' && name !== 'fight') {
       window.FighterEngine.stop();
     }
+    if (currentScreen === 'story' && name !== 'story') {
+      window.StoryEngine.stop();
+    }
+    if (currentScreen === 'menu' && name !== 'menu') {
+      window.HubWorld.stop();
+    }
     if (currentScreen === 'select' && name !== 'select') {
       stopSelectPreviews();
+    }
+    if (currentScreen === 'protagonist' && name !== 'protagonist') {
+      stopProtagonistPreviews();
     }
 
     currentScreen = name;
@@ -35,9 +47,16 @@
     });
 
     const homeBtn = document.getElementById('btn-home');
-    homeBtn.classList.toggle('hidden', name === 'menu');
+    homeBtn.classList.toggle('hidden', name === 'menu' || name === 'protagonist');
 
-    if (name === 'select') {
+    if (name === 'protagonist') {
+      startProtagonistPreviews();
+    } else if (name === 'menu') {
+      window.HubWorld.setProtagonist(chosenFighter);
+      window.HubWorld.start();
+    } else if (name === 'story') {
+      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+    } else if (name === 'select') {
       startSelectPreviews();
       updateCharacterDossier();
     } else if (name === 'memories') {
@@ -129,6 +148,16 @@
       showScreen('memories');
     });
 
+    document.getElementById('btn-open-spar').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      showScreen('select');
+    });
+
+    document.getElementById('btn-switch-protagonist').addEventListener('click', () => {
+      window.AudioSFX.cursor();
+      showScreen('protagonist');
+    });
+
     document.getElementById('btn-open-controls').addEventListener('click', () => {
       window.AudioSFX.confirm();
       openControlsModal();
@@ -145,6 +174,105 @@
     });
 
     initSecretTitleCheat();
+    initStorylineUI();
+    initProtagonistScreen();
+  }
+
+  function selectProtagonist(id) {
+    chosenFighter = id === 'her' ? 'her' : 'him';
+    window.HubModes.setIdentity(chosenFighter);
+    window.HubWorld.setProtagonist(chosenFighter);
+    if (currentScreen === 'story') {
+      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+    }
+  }
+
+  function initProtagonistScreen() {
+    const cfg = window.STORY_CONFIG;
+    document.getElementById('protag-name-him').textContent = `${cfg.CHARACTERS.him.label} (${cfg.CHARACTERS.him.displayName})`;
+    document.getElementById('protag-name-her').textContent = `${cfg.CHARACTERS.her.label} (${cfg.CHARACTERS.her.displayName})`;
+
+    document.getElementById('start-choose-him').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      selectProtagonist('him');
+      showScreen('menu');
+    });
+
+    document.getElementById('start-choose-her').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      selectProtagonist('her');
+      showScreen('menu');
+    });
+
+    // Keep top header P1/P2 pills synchronized with active protagonist
+    document.getElementById('btn-identity-him').addEventListener('click', () => selectProtagonist('him'));
+    document.getElementById('btn-identity-her').addEventListener('click', () => selectProtagonist('her'));
+
+    startProtagonistPreviews();
+  }
+
+  function startProtagonistPreviews() {
+    stopProtagonistPreviews();
+    const cHim = document.getElementById('protag-canvas-him');
+    const cHer = document.getElementById('protag-canvas-her');
+    if (!cHim || !cHer) return;
+    const ctxHim = cHim.getContext('2d');
+    const ctxHer = cHer.getContext('2d');
+    ctxHim.imageSmoothingEnabled = false;
+    ctxHer.imageSmoothingEnabled = false;
+
+    const tickLoop = () => {
+      previewTick += 1;
+      ctxHim.clearRect(0, 0, cHim.width, cHim.height);
+      ctxHer.clearRect(0, 0, cHer.width, cHer.height);
+      window.PixelSprites.drawTopDownCharacter(
+        ctxHim,
+        { id: 'him', x: 55, y: 96, dir: 'down', expr: 'happy', scale: 3.6 },
+        previewTick
+      );
+      window.PixelSprites.drawTopDownCharacter(
+        ctxHer,
+        { id: 'her', x: 55, y: 96, dir: 'down', expr: 'blush', scale: 3.6 },
+        previewTick
+      );
+      protagAnimId = requestAnimationFrame(tickLoop);
+    };
+    tickLoop();
+  }
+
+  function stopProtagonistPreviews() {
+    if (protagAnimId) {
+      cancelAnimationFrame(protagAnimId);
+      protagAnimId = null;
+    }
+  }
+
+  function initStorylineUI() {
+    document.querySelectorAll('.act-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        chosenActIdx = Number(btn.dataset.act) || 0;
+        window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+      });
+    });
+
+    document.getElementById('btn-story-next-act').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      if (chosenActIdx < window.STORY_CONFIG.STORY_ACTS.length - 1) {
+        chosenActIdx += 1;
+        window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+      }
+    });
+
+    document.getElementById('btn-story-replay').addEventListener('click', () => {
+      window.AudioSFX.confirm();
+      window.StoryEngine.startAct({ chosenPlayerId: chosenFighter, startActIdx: chosenActIdx });
+    });
+
+    document.getElementById('btn-story-menu').addEventListener('click', () => {
+      window.AudioSFX.cancel();
+      showScreen('menu');
+    });
   }
 
   // ---- SECRET 6-BUTTON TITLE CHEAT CODE (U -> I -> O -> J -> K -> L) ----
@@ -400,15 +528,36 @@
 
   function renderTrophyRoom() {
     const { totalXP, level, streak, completedDates } = computeCoopProgress();
-    const totalMemories = window.STORY_CONFIG.STORY_STAGES.length;
+    const totalMemories = window.STORY_CONFIG.STORY_ACTS.length + window.STORY_CONFIG.STORY_STAGES.length;
 
     document.getElementById('trophy-mem-count').textContent = `${unlockedMemoryIds.length} / ${totalMemories}`;
     document.getElementById('trophy-date-count').textContent = String(completedDates.length);
     document.getElementById('trophy-coop-level').textContent = `LVL ${level} (${totalXP} XP)`;
 
-    // 1. Storyline Memory Cards
+    // 1. Storyline Acts + Bonus Spar Memory Cards
     const grid = document.getElementById('memories-grid');
     grid.innerHTML = '';
+
+    window.STORY_CONFIG.STORY_ACTS.forEach((act) => {
+      const unlocked = unlockedMemoryIds.includes(act.trophyId);
+      const card = document.createElement('article');
+      card.className = `pixel-panel memory-card ${unlocked ? '' : 'locked'}`;
+      if (unlocked) {
+        card.innerHTML = `
+          <div class="memory-stage-tag">★ ${act.dateStamp} · STORYLINE</div>
+          <h3 class="memory-title">${act.trophyTitle}</h3>
+          <p class="memory-desc">${act.title} — ${act.location}</p>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="memory-stage-tag">LOCKED · ACT ${act.actNumber}</div>
+          <h3 class="memory-title">??? (${act.title})</h3>
+          <p class="memory-desc">Complete Act ${act.actNumber} in Storyline Mode to unlock this trophy!</p>
+        `;
+      }
+      grid.appendChild(card);
+    });
+
     window.STORY_CONFIG.STORY_STAGES.forEach((st) => {
       const mem = st.memoryCard;
       const unlocked = unlockedMemoryIds.includes(mem.id);
@@ -424,9 +573,9 @@
         `;
       } else {
         card.innerHTML = `
-          <div class="memory-stage-tag">LOCKED · STAGE ${st.number}</div>
+          <div class="memory-stage-tag">LOCKED · SPAR STAGE ${st.number}</div>
           <h3 class="memory-title">??? (${st.title})</h3>
-          <p class="memory-desc">Win Stage ${st.number} in Storyline Arcade Mode to unlock this Memory Card!</p>
+          <p class="memory-desc">Win Stage ${st.number} in Bonus SF2 Spar Arena to unlock this Memory Card!</p>
         `;
       }
       grid.appendChild(card);
@@ -473,11 +622,13 @@
 
     // 3. Co-Op Arcade Badges
     const badges = [
-      { name: 'FIRST SPARK', desc: 'Unlock Stage 1 Memory Card', ok: unlockedMemoryIds.includes('mem-1') },
-      { name: 'PEACE MAKER', desc: 'Complete Stage 3 Peace-Offering Finale', ok: unlockedMemoryIds.includes('mem-3') },
+      { name: 'TEAM DYNAMIC', desc: 'Complete Act I on University Campus', ok: unlockedMemoryIds.includes('act-mem-1') },
+      { name: 'HI BESTIE', desc: 'Complete Act II Summer Spark & Montage', ok: unlockedMemoryIds.includes('act-mem-2') },
+      { name: 'NOV 7 · VENOM', desc: 'Complete Act III Cinema & Walk Home', ok: unlockedMemoryIds.includes('act-mem-3') },
+      { name: 'TRUE CONFESSION', desc: 'Complete Act IV Moonlit Confession', ok: unlockedMemoryIds.includes('act-mem-4') },
+      { name: 'PEACE MAKER', desc: 'Clear Stage 3 in Bonus SF2 Spar Arena', ok: unlockedMemoryIds.includes('mem-3') },
       { name: 'DATE NIGHT PRO', desc: 'Complete at least 1 saved Mystery Date', ok: completedDates.length >= 1 },
       { name: 'LOVE SCRIBE', desc: 'Exchange 5+ messages in Love Inbox', ok: messagesList.length >= 5 },
-      { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Co-Op Streak', ok: streak >= 3 },
       { name: '6-BTN MASTER', desc: 'Enter the secret 6-button title code', ok: Boolean(coopMeta.secretUnlocked) }
     ];
 
@@ -498,13 +649,17 @@
   function openControlsModal() {
     const body = document.getElementById('modal-body');
     body.innerHTML = `
-      <p>Authentic 6-button Street Fighter II controls (Keyboard &amp; Touch Pad):</p>
+      <p><strong>HUB PLAZA &amp; 4-ACT STORYLINE:</strong></p>
+      <table class="move-table">
+        <tr><td>WALK AROUND</td><td>WASD / Arrow Keys (or On-Screen D-Pad)</td></tr>
+        <tr><td>INTERACT / TALK / ADVANCE</td><td>E / Space / Enter (or ACT button)</td></tr>
+      </table>
+      <p style="margin-top:10px;"><strong>BONUS SF2 SPAR ARENA (6-BUTTON):</strong></p>
       <table class="move-table">
         <tr><td>MOVE / JUMP / CROUCH</td><td>Arrow Keys or W A S D</td></tr>
         <tr><td>BLOCK ATTACKS</td><td>Hold BACK (away from opponent)</td></tr>
         <tr><td>LIGHT / MED / HEAVY PUNCH</td><td>U / I / O</td></tr>
         <tr><td>LIGHT / MED / HEAVY KICK</td><td>J / K / L</td></tr>
-        <tr><td>CROUCH SWEEP</td><td>Down + J / K / L</td></tr>
         <tr><td>HEART HADOUKEN</td><td>↓ ↘ → + Punch (U/I/O)</td></tr>
         <tr><td>SUPER COMBO (100% LOVE)</td><td>Q / Space (or ↓ ↘ → + Kick)</td></tr>
       </table>
@@ -525,6 +680,12 @@
     initMainMenu();
     initCharacterSelect();
     window.HubModes.init();
+    window.HubWorld.init({
+      initialPlayer: chosenFighter,
+      onNavigate: (targetScreen) => showScreen(targetScreen)
+    });
+    window.HubWorld.stop(); // Start on protagonist chooser first
+    showScreen('protagonist');
 
     window.FirebaseSync.subscribeMemories((ids) => {
       unlockedMemoryIds = ids || [];
