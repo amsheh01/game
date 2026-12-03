@@ -305,6 +305,9 @@
 
   function startSelectPreviews() {
     stopSelectPreviews();
+    window.PixelSprites.drawPortrait(document.getElementById('select-portrait-her'), 'her');
+    window.PixelSprites.drawPortrait(document.getElementById('select-portrait-him'), 'him');
+
     const cHim = document.getElementById('preview-him');
     const cHer = document.getElementById('preview-her');
     const ctxHim = cHim.getContext('2d');
@@ -318,13 +321,13 @@
       ctxHer.clearRect(0, 0, cHer.width, cHer.height);
 
       window.PixelSprites.drawFighterSprite(
-        ctxHim,
-        { id: 'him', x: 60, y: 112, groundY: 112, facing: 1, state: chosenFighter === 'him' ? 'idle' : 'block', superAura: 0 },
+        ctxHer,
+        { id: 'her', x: 56, y: 112, groundY: 112, facing: 1, state: chosenFighter === 'her' ? 'idle' : 'block', superAura: 0 },
         previewTick
       );
       window.PixelSprites.drawFighterSprite(
-        ctxHer,
-        { id: 'her', x: 60, y: 112, groundY: 112, facing: -1, state: chosenFighter === 'her' ? 'idle' : 'block', superAura: 0 },
+        ctxHim,
+        { id: 'him', x: 64, y: 112, groundY: 112, facing: -1, state: chosenFighter === 'him' ? 'idle' : 'block', superAura: 0 },
         previewTick
       );
       previewAnimId = requestAnimationFrame(renderLoop);

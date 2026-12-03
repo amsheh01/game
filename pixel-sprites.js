@@ -3,7 +3,7 @@
    ========================================================================== */
 
 (function () {
-  const OUTLINE = '#101223';
+  const OUTLINE = '#12101E';
 
   // Helper: draw pixel-aligned grid block
   function block(ctx, ox, oy, scale, gx, gy, gw, gh, color) {
@@ -230,7 +230,7 @@
     drawMatrix(ctx, matrix, MENU_PALETTE, ox, oy, scale);
   }
 
-  // ---- 3. FIGHTER PORTRAITS (16x16 pixel grid) ----
+  // ---- 3. FIGHTER PORTRAITS (20x20 pixel grid) ----
   function drawPortrait(canvas, fighterId) {
     if (!canvas) return;
     const cfg = window.STORY_CONFIG.CHARACTERS[fighterId] || window.STORY_CONFIG.CHARACTERS.him;
@@ -242,84 +242,97 @@
     const w = canvas.width;
     const h = canvas.height;
 
-    // Arcade portrait backdrop gradient
+    // Arcade portrait backdrop gradient with subtle rim contrast
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, fighterId === 'him' ? '#0f2f5c' : '#57123b');
-    grad.addColorStop(1, '#090c1f');
+    grad.addColorStop(0, fighterId === 'him' ? '#1c3b6b' : '#631d47');
+    grad.addColorStop(1, '#12101E');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    const grid = 16;
-    const s = Math.floor(Math.min(w, h) / grid);
+    const grid = 20;
+    const s = Math.max(2, Math.floor(Math.min(w, h) / grid));
     const ox = Math.floor((w - grid * s) / 2);
     const oy = Math.floor((h - grid * s) / 2);
 
     const px = (gx, gy, gw, gh, col) => block(ctx, ox, oy, s, gx, gy, gw, gh, col);
 
     if (fighterId === 'him') {
-      // Spiky hair + red headband + determined grin + white gi shoulders
-      px(3, 1, 10, 4, p.hair);
-      px(2, 2, 2, 3, p.hair);
-      px(12, 2, 2, 3, p.hair);
-      px(4, 0, 2, 2, p.hair);
-      px(8, 0, 3, 2, p.hair);
+      // Dark outline silhouette for head + hair
+      px(5, 1, 10, 12, OUTLINE);
+      // Short dark hair (#1C1B22) with subtle top sheen
+      px(6, 2, 8, 4, p.hair);
+      px(5, 3, 10, 3, p.hair);
+      px(7, 2, 5, 1, '#2f2e3b');
 
-      // Headband
-      px(3, 4, 10, 2, p.headband);
-      px(13, 5, 2, 1, p.headband);
-      px(14, 6, 1, 2, p.headband);
+      // Face (warm skin tone)
+      px(6, 5, 8, 7, p.skin);
+      px(6, 10, 8, 2, p.skinShade);
 
-      // Face
-      px(4, 6, 8, 6, p.skin);
-      px(4, 10, 8, 2, p.skinShade);
       // Eyes & brows
-      px(5, 7, 2, 1, OUTLINE);
-      px(9, 7, 2, 1, OUTLINE);
-      px(5, 8, 2, 1, '#fff');
-      px(9, 8, 2, 1, '#fff');
-      px(6, 8, 1, 1, OUTLINE);
-      px(10, 8, 1, 1, OUTLINE);
-      // Grin
-      px(6, 10, 4, 1, '#fff');
+      px(7, 7, 2, 1, p.hair);
+      px(11, 7, 2, 1, p.hair);
+      px(7, 8, 2, 1, '#FFF6E5');
+      px(11, 8, 2, 1, '#FFF6E5');
+      px(8, 8, 1, 1, p.hair);
+      px(12, 8, 1, 1, p.hair);
 
-      // Gi shoulders & collar
-      px(2, 12, 12, 4, p.outfit);
-      px(2, 14, 12, 2, p.outfitShade);
-      px(6, 12, 4, 3, p.skinShade);
-      px(5, 12, 2, 4, p.outfitShade);
-      px(9, 12, 2, 4, p.outfitShade);
+      // Neat full beard & mustache (#1C1B22) + friendly grin
+      px(6, 9, 8, 4, p.beard);
+      px(8, 9, 4, 1, p.skin); // upper cheeks / nose bridge
+      px(7, 10, 6, 1, p.beard); // mustache
+      px(8, 11, 4, 1, '#FFF6E5'); // friendly grin!
+      px(7, 12, 6, 2, p.beard);
+
+      // Neck
+      px(8, 13, 4, 2, p.skinShade);
+
+      // Black high-collar zip-up fleece jacket (#181920) with crisp outline & collar highlight
+      px(2, 14, 16, 6, OUTLINE);
+      px(3, 15, 14, 5, p.jacket);
+      // High collar + zipper seam
+      px(6, 14, 8, 2, p.jacketShade);
+      px(9, 15, 2, 5, '#2f3242');
+      // Subtle shoulder rim for contrast on dark backgrounds
+      px(3, 15, 3, 1, p.jacketShade);
+      px(14, 15, 3, 1, p.jacketShade);
+      // Small white Viking-style crest on his LEFT chest (viewer's right: x=12..14)
+      px(12, 17, 3, 2, p.crest);
+      px(13, 16, 1, 1, p.crest);
+      px(13, 18, 1, 1, p.jacket);
     } else {
-      // Twin buns with gold ribbons + bangs + blue qipao collar
-      px(1, 2, 3, 4, p.hair);
-      px(12, 2, 3, 4, p.hair);
-      px(1, 2, 3, 1, p.headband);
-      px(12, 2, 3, 1, p.headband);
-      px(1, 5, 1, 3, p.headband);
-      px(14, 5, 1, 3, p.headband);
+      // Soft taupe-grey hijab (#8D847E) outer silhouette
+      px(4, 1, 12, 14, OUTLINE);
+      px(5, 2, 10, 12, p.hijab);
+      px(6, 2, 8, 2, p.hijabLight); // soft top fold highlight
+      px(4, 4, 2, 9, p.hijabShade);
+      px(14, 4, 2, 9, p.hijabShade);
+      // Hijab drape across neck/collar
+      px(5, 12, 10, 3, p.hijabShade);
+      px(6, 12, 8, 2, p.hijab);
 
-      // Top hair & bangs
-      px(4, 1, 8, 4, p.hair);
-      px(4, 4, 2, 3, p.hair);
-      px(10, 4, 2, 3, p.hair);
+      // Black inner layer (#16161C) neatly framing face
+      px(6, 4, 8, 8, p.innerLayer);
 
-      // Face
-      px(4, 5, 8, 7, p.skin);
-      px(4, 11, 8, 1, p.skinShade);
-      // Expressive eyes + blush
-      px(5, 7, 2, 2, '#fff');
-      px(9, 7, 2, 2, '#fff');
-      px(6, 7, 1, 2, OUTLINE);
-      px(10, 7, 1, 2, OUTLINE);
-      px(4, 9, 2, 1, '#ff85a2');
-      px(10, 9, 2, 1, '#ff85a2');
-      // Smile
-      px(7, 10, 2, 1, '#d9486b');
+      // Face (warm light-medium skin #E4B490)
+      px(7, 5, 6, 7, p.skin);
+      px(7, 11, 6, 1, p.skinShade);
 
-      // Blue outfit + gold trim
-      px(2, 12, 12, 4, p.outfit);
-      px(5, 12, 6, 1, p.belt);
-      px(2, 14, 12, 2, p.outfitShade);
-      px(6, 12, 4, 2, p.skinShade);
+      // Dark brown eyes (#2E1A12) + catchlight + expressive smile
+      px(7, 7, 2, 2, '#FFF6E5');
+      px(11, 7, 2, 2, '#FFF6E5');
+      px(8, 7, 1, 2, p.eyes);
+      px(12, 7, 1, 2, p.eyes);
+      px(7, 9, 1, 1, '#f095a8'); // soft cheek tint
+      px(12, 9, 1, 1, '#f095a8');
+      px(9, 10, 2, 1, '#b84a5e'); // warm smile
+
+      // Crisp white zip-up jacket (#F5F6FA) + silver zipper (#B8C0CC)
+      px(2, 14, 16, 6, OUTLINE);
+      px(3, 15, 14, 5, p.jacket);
+      px(3, 17, 14, 3, p.jacketShade);
+      // High collar flaps & silver zipper line
+      px(6, 14, 8, 2, p.jacket);
+      px(9, 15, 2, 5, p.zipper);
     }
   }
 
@@ -339,15 +352,15 @@
     const groundY = fighter.groundY || 308;
     const airDelta = Math.max(0, groundY - fighter.y);
     const shadowW = Math.max(24, 62 - airDelta * 0.28);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.fillStyle = 'rgba(18, 16, 30, 0.45)';
     ctx.fillRect(-shadowW / 2, airDelta - 2, shadowW, 7);
 
     // Super aura glow
     if (fighter.state === 'super' || fighter.superAura > 0) {
       const pulse = (Math.sin(tick * 0.45) + 1) * 0.5;
       ctx.fillStyle = isHer
-        ? `rgba(255, 77, 141, ${0.22 + pulse * 0.25})`
-        : `rgba(0, 229, 255, ${0.22 + pulse * 0.25})`;
+        ? `rgba(255, 77, 121, ${0.24 + pulse * 0.25})`
+        : `rgba(56, 232, 255, ${0.24 + pulse * 0.25})`;
       ctx.fillRect(-44, -104, 88, 106);
     }
 
@@ -368,13 +381,12 @@
 
     // Knocked down pose
     if (st === 'ko') {
-      // Lying horizontally
       px(-13, -6, 24, 5, OUTLINE);
-      px(-12, -5, 6, 4, p.hair);
+      px(-12, -5, 6, 4, isHer ? p.hijab : p.hair);
       px(-10, -5, 4, 3, p.skin);
-      px(-6, -5, 10, 4, p.outfit);
-      px(4, -5, 7, 3, p.outfitShade);
-      px(10, -6, 2, 4, p.skin);
+      px(-6, -5, 10, 4, isHer ? p.jacket : p.jacket);
+      px(4, -5, 7, 3, p.pants);
+      px(10, -6, 2, 4, p.sneakers);
       ctx.restore();
       return;
     }
@@ -383,177 +395,235 @@
     const bodyDrop = isCrouch ? 6 : 0;
     const leanX = st === 'hit' ? -2 : (st === 'hadouken' || st === 'HP' || st === 'MP' || st === 'kneel_flowers') ? 2 : 0;
 
-    // ---- LEGS ----
+    // ---- LEGS & SNEAKERS ----
+    const pantsCol = p.pants || '#1F222E';
+    const shoeCol = p.sneakers || (isHer ? '#F5F6FA' : '#181920');
+    const soleCol = p.sneakerSole || (isHer ? '#B8C0CC' : '#4A4E60');
+
     if (st === 'LK' || st === 'MK' || st === 'HK' || st === 'crouchKick') {
       // Planted back leg
       px(-5, -10 + bodyDrop, 4, 9 - bodyDrop, OUTLINE);
-      px(-4, -10 + bodyDrop, 3, 8 - bodyDrop, p.outfitShade);
-      px(-5, -2, 4, 2, p.skin);
+      px(-4, -10 + bodyDrop, 3, 7 - bodyDrop, pantsCol);
+      px(-5, -3, 4, 3, OUTLINE);
+      px(-4, -2, 3, 1, shoeCol);
+      px(-4, -1, 3, 1, soleCol);
+
       // Extended kicking leg!
       const kickY = st === 'HK' ? -15 : st === 'MK' ? -11 : st === 'crouchKick' ? -4 : -9;
       const kickReach = st === 'HK' ? 14 : st === 'MK' ? 12 : st === 'crouchKick' ? 13 : 10;
       px(0, kickY, kickReach, 4, OUTLINE);
-      px(0, kickY + 1, kickReach - 2, 2, p.outfit);
-      px(kickReach - 3, kickY, 4, 3, isHer ? '#fff' : p.skin);
+      px(0, kickY + 1, kickReach - 3, 2, pantsCol);
+      px(kickReach - 3, kickY + 1, 3, 2, shoeCol);
       if (st === 'HK') {
         px(kickReach, kickY - 1, 3, 4, p.accent);
       }
     } else if (st === 'jump') {
       // Tucked jump legs
-      px(-6, -11, 5, 6, p.outfitShade);
-      px(1, -13, 5, 6, p.outfit);
-      px(-6, -6, 4, 2, p.skin);
-      px(2, -8, 4, 2, p.skin);
+      px(-6, -11, 5, 6, OUTLINE);
+      px(-5, -10, 3, 4, pantsCol);
+      px(-6, -6, 4, 2, shoeCol);
+      px(1, -13, 5, 6, OUTLINE);
+      px(2, -12, 3, 4, pantsCol);
+      px(2, -8, 4, 2, shoeCol);
     } else if (isCrouch) {
-      px(-7, -6, 6, 5, p.outfitShade);
-      px(1, -6, 6, 5, p.outfit);
-      px(-7, -2, 5, 2, isHer ? '#fff' : p.skin);
-      px(2, -2, 5, 2, isHer ? '#fff' : p.skin);
+      px(-7, -6, 6, 5, OUTLINE);
+      px(-6, -5, 4, 3, pantsCol);
+      px(-7, -2, 5, 2, shoeCol);
+      px(1, -6, 6, 5, OUTLINE);
+      px(2, -5, 4, 3, pantsCol);
+      px(2, -2, 5, 2, shoeCol);
     } else {
       // Standing / Walking legs
       const stride = walkStep === 1 ? 2 : walkStep === 3 ? -2 : 0;
-      px(-6 - stride, -10, 5, 9, OUTLINE);
-      px(-5 - stride, -10, 3, 8, p.outfitShade);
-      px(-6 - stride, -2, 4, 2, isHer ? '#fff' : p.skin);
+      px(-6 - stride, -10, 5, 10, OUTLINE);
+      px(-5 - stride, -10, 3, 7, pantsCol);
+      px(-6 - stride, -3, 4, 2, shoeCol);
+      px(-6 - stride, -1, 4, 1, soleCol);
 
-      px(1 + stride, -10, 5, 9, OUTLINE);
-      px(2 + stride, -10, 3, 8, p.outfit);
-      px(2 + stride, -2, 4, 2, isHer ? '#fff' : p.skin);
+      px(1 + stride, -10, 5, 10, OUTLINE);
+      px(2 + stride, -10, 3, 7, pantsCol);
+      px(2 + stride, -3, 4, 2, shoeCol);
+      px(2 + stride, -1, 4, 1, soleCol);
     }
 
     // ---- TORSO ----
     const ty = -19 + bounce + bodyDrop;
     px(-6 + leanX, ty, 12, 10, OUTLINE);
-    px(-5 + leanX, ty + 1, 10, 8, p.outfit);
-    px(-5 + leanX, ty + 5, 5, 4, p.outfitShade);
-    // Belt / Sash
-    px(-5 + leanX, ty + 7, 10, 2, p.belt);
     if (isHer) {
-      // Skirt flaps & gold trim
-      px(-6 + leanX, ty + 8, 12, 3, p.outfit);
-      px(-5 + leanX, ty + 1, 10, 1, p.belt);
+      // Crisp white zip-up jacket (#F5F6FA) + silver zipper (#B8C0CC)
+      px(-5 + leanX, ty + 1, 10, 8, p.jacket);
+      px(-5 + leanX, ty + 6, 4, 3, p.jacketShade);
+      px(1 + leanX, ty + 1, 1, 8, p.zipper);
+      px(-5 + leanX, ty + 8, 10, 1, p.jacketShade);
     } else {
-      // Open V-neck gi chest
-      px(-1 + leanX, ty + 1, 3, 3, p.skinShade);
+      // Black high-collar zip-up fleece (#181920) + white Viking chest crest (#EAEAEA)
+      px(-5 + leanX, ty + 1, 10, 8, p.jacket);
+      px(-5 + leanX, ty + 1, 10, 2, p.jacketShade); // high collar rim
+      px(0 + leanX, ty + 2, 1, 7, '#2f3242'); // zipper seam
+      // White Viking-style crest on his left chest
+      px(2 + leanX, ty + 3, 2, 2, p.crest);
+      px(1 + leanX, ty + 3, 1, 1, p.crest);
     }
 
     // ---- HEAD ----
     const hy = ty - 8;
-    px(-4 + leanX, hy, 8, 8, OUTLINE);
-    px(-3 + leanX, hy + 1, 6, 6, p.skin);
-    // Eyes
-    px(1 + leanX, hy + 3, 2, 1, '#fff');
-    px(2 + leanX, hy + 3, 1, 1, OUTLINE);
-
     if (isHer) {
-      // Twin buns + ribbon tails
-      px(-6 + leanX, hy - 1, 3, 3, p.hair);
-      px(-4 + leanX, hy - 1, 8, 3, p.hair);
-      px(-6 + leanX, hy - 1, 2, 1, p.headband);
-      const flutter = Math.floor(tick / 8) % 2;
-      px(-7 + leanX, hy + 1 + flutter, 2, 3, p.headband);
+      // Taupe-grey hijab (#8D847E) neatly draped over black inner layer (#16161C)
+      px(-5 + leanX, hy - 1, 10, 10, OUTLINE);
+      px(-4 + leanX, hy, 8, 8, p.hijab);
+      px(-4 + leanX, hy + 7, 8, 2, p.hijabShade);
+      // Black inner layer framing face
+      px(-2 + leanX, hy + 1, 6, 6, p.innerLayer);
+      // Face & dark brown eyes
+      px(-1 + leanX, hy + 2, 5, 5, p.skin);
+      px(2 + leanX, hy + 3, 2, 1, '#FFF6E5');
+      px(3 + leanX, hy + 3, 1, 1, p.eyes);
+      px(2 + leanX, hy + 5, 2, 1, '#b84a5e'); // smile
     } else {
-      // Spiky hair + red headband + fluttering tails
-      px(-4 + leanX, hy - 2, 8, 3, p.hair);
-      px(-5 + leanX, hy - 1, 2, 2, p.hair);
-      px(2 + leanX, hy - 3, 2, 2, p.hair);
-      px(-4 + leanX, hy + 1, 8, 2, p.headband);
-      const flutter = Math.floor(tick / 7) % 2;
-      px(-7 + leanX, hy + 1 + flutter, 3, 1, p.headband);
-      px(-8 + leanX, hy + 2 + flutter, 2, 1, p.headband);
+      // Short dark hair (#1C1B22), neat full beard & mustache (#1C1B22), friendly grin
+      px(-4 + leanX, hy - 1, 8, 9, OUTLINE);
+      px(-3 + leanX, hy, 6, 3, p.hair);
+      px(-2 + leanX, hy, 4, 1, '#2f2e3b');
+      px(-3 + leanX, hy + 2, 6, 5, p.skin);
+      // Eyes
+      px(1 + leanX, hy + 3, 2, 1, '#FFF6E5');
+      px(2 + leanX, hy + 3, 1, 1, p.eyes);
+      // Full beard & mustache + grin
+      px(-2 + leanX, hy + 5, 6, 3, p.beard);
+      px(1 + leanX, hy + 6, 2, 1, '#FFF6E5');
     }
 
-    // ---- ARMS / ATTACK POSES ----
+    // Helper: draw clear iced drink cup with golden-tan straw (#E2B66D)
+    const drawIcedCup = (cx, cy) => {
+      px(cx, cy, 4, 6, OUTLINE);
+      px(cx + 1, cy + 1, 2, 4, p.cup);
+      px(cx + 1, cy + 2, 2, 3, p.coffee);
+      px(cx + 1, cy + 2, 1, 1, '#FFF6E5'); // ice glint
+      px(cx + 2, cy - 2, 1, 3, p.straw); // golden-tan straw
+    };
+
+    // ---- ARMS / SIGNATURE POSES ----
+    const wristCol = isHer ? p.jacket : p.skin;
     if (st === 'LP' || st === 'MP' || st === 'HP') {
       const reach = st === 'HP' ? 14 : st === 'MP' ? 11 : 9;
-      px(-4 + leanX, ty + 2, 4, 4, p.skinShade);
+      px(-4 + leanX, ty + 2, 4, 4, isHer ? p.jacketShade : p.jacket);
       px(2 + leanX, ty + 1, reach, 4, OUTLINE);
-      px(2 + leanX, ty + 2, reach - 2, 2, p.skin);
-      px(reach - 1 + leanX, ty + 1, 4, 4, p.gloves);
-      if (st === 'HP') {
-        px(reach + 3 + leanX, ty, 3, 6, p.accent);
-      }
+      px(2 + leanX, ty + 2, reach - 3, 2, isHer ? p.jacket : p.jacketShade);
+      // Blue wristband on HIM's extended right wrist
+      if (!isHer) px(reach - 3 + leanX, ty + 2, 2, 2, p.wristband);
+      px(reach - 1 + leanX, ty + 2, 3, 2, p.skin);
+      if (st === 'HP') px(reach + 3 + leanX, ty, 3, 6, p.accent);
     } else if (st === 'hadouken' || st === 'super') {
-      // Two palms thrust forward!
       px(1 + leanX, ty + 1, 10, 5, OUTLINE);
-      px(1 + leanX, ty + 2, 8, 3, p.skin);
-      px(8 + leanX, ty + 1, 3, 5, p.gloves);
-      // Glowing energy orb between hands
+      px(1 + leanX, ty + 2, 7, 3, isHer ? p.jacket : p.jacketShade);
+      if (!isHer) px(6 + leanX, ty + 2, 2, 3, p.wristband);
+      px(8 + leanX, ty + 2, 3, 3, p.skin);
       px(11 + leanX, ty, 5, 6, p.accent);
-      px(12 + leanX, ty + 1, 3, 4, '#ffffff');
+      px(12 + leanX, ty + 1, 3, 4, '#FFF6E5');
     } else if (st === 'block') {
-      // Cross-arm guard
       px(1 + leanX, ty, 4, 8, OUTLINE);
-      px(2 + leanX, ty + 1, 2, 6, p.skin);
-      px(1 + leanX, ty, 4, 2, p.gloves);
+      px(2 + leanX, ty + 1, 2, 6, isHer ? p.jacket : p.jacketShade);
+      if (!isHer) px(2 + leanX, ty + 2, 2, 1, p.wristband);
     } else if (st === 'kneel_flowers') {
-      // One knee down, holding out pixel flower bouquet!
-      px(3 + leanX, ty + 2, 7, 3, p.skin);
-      // Stems & green leaves
+      px(3 + leanX, ty + 2, 7, 3, isHer ? p.jacket : p.jacketShade);
+      if (!isHer) px(7 + leanX, ty + 2, 2, 3, p.wristband);
       px(9 + leanX, ty - 2, 2, 7, '#38e57c');
       px(11 + leanX, ty - 1, 2, 5, '#38e57c');
-      // Colorful pixel blossoms (#FF4D79, #FFD13B, #FFF6E5)
       px(8 + leanX, ty - 5, 4, 4, '#FF4D79');
       px(11 + leanX, ty - 4, 4, 4, '#FFD13B');
       px(9 + leanX, ty - 7, 3, 3, '#FFF6E5');
-      // Floating heart
       const bob = Math.sin(tick * 0.14) * 2;
       px(-1, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
       px(2, hy - 8 + bob * 0.25, 2, 2, '#FF4D79');
       px(-1, hy - 6 + bob * 0.25, 5, 2, '#FF4D79');
     } else if (st === 'taunt') {
-      // Confident beckon / raised fist taunt
-      px(3 + leanX, ty - 4, 3, 6, p.skin);
-      px(2 + leanX, ty - 6, 4, 3, p.gloves);
-      px(-5 + leanX, ty + 2, 3, 4, p.gloves);
+      px(3 + leanX, ty - 3, 3, 5, isHer ? p.jacket : p.jacketShade);
+      if (isHer) {
+        drawIcedCup(4 + leanX, ty - 8);
+      } else {
+        px(3 + leanX, ty - 3, 2, 1, p.wristband);
+        // Glowing pixel phone held up in taunt!
+        px(4 + leanX, ty - 7, 3, 4, OUTLINE);
+        px(5 + leanX, ty - 6, 1, 2, '#38E8FF');
+      }
     } else if (st === 'victory') {
-      // Raised celebratory fist / peace sign!
-      px(2 + leanX, ty - 8, 3, 9, p.skin);
-      px(1 + leanX, ty - 10, 4, 3, p.gloves);
-      px(-6 + leanX, ty + 2, 3, 4, p.gloves);
-      // Floating pixel heart above victory pose
+      px(2 + leanX, ty - 7, 3, 8, isHer ? p.jacket : p.jacketShade);
+      if (isHer) {
+        // Raised clear iced drink cup in victory pose!
+        drawIcedCup(2 + leanX, ty - 12);
+      } else {
+        px(2 + leanX, ty - 6, 3, 1, p.wristband);
+        // Holding out pixel flowers in victory!
+        px(4 + leanX, ty - 10, 2, 5, '#38e57c');
+        px(3 + leanX, ty - 13, 4, 3, '#FF4D79');
+        px(5 + leanX, ty - 12, 3, 2, '#FFD13B');
+      }
       const bob = Math.sin(tick * 0.15) * 2;
-      px(-2, hy - 9 + bob * 0.25, 2, 2, '#ff4d8d');
-      px(1, hy - 9 + bob * 0.25, 2, 2, '#ff4d8d');
-      px(-2, hy - 7 + bob * 0.25, 5, 2, '#ff4d8d');
-      px(-1, hy - 5 + bob * 0.25, 3, 1, '#ff4d8d');
+      px(-2, hy - 9 + bob * 0.25, 2, 2, '#FF4D79');
+      px(1, hy - 9 + bob * 0.25, 2, 2, '#FF4D79');
+      px(-2, hy - 7 + bob * 0.25, 5, 2, '#FF4D79');
+      px(-1, hy - 5 + bob * 0.25, 3, 1, '#FF4D79');
     } else {
-      // Standard fighting guard arms
-      px(-4 + leanX, ty + 2, 4, 4, p.skinShade);
-      px(-4 + leanX, ty + 4, 3, 3, p.gloves);
-      px(3 + leanX, ty + 1, 4, 4, p.skin);
-      px(5 + leanX, ty + 1, 3, 3, p.gloves);
+      // Idle / Walk guard arms
+      px(-4 + leanX, ty + 2, 4, 4, isHer ? p.jacketShade : p.jacket);
+      px(-4 + leanX, ty + 5, 2, 2, p.skin);
+      px(3 + leanX, ty + 1, 4, 4, isHer ? p.jacket : p.jacketShade);
+      if (!isHer) {
+        // Blue wristband (#2D6CDF) on his right wrist!
+        px(5 + leanX, ty + 2, 2, 2, p.wristband);
+        px(6 + leanX, ty + 2, 2, 2, p.skin);
+      } else {
+        // Signature iced drink cup in HER idle pose!
+        px(5 + leanX, ty + 2, 2, 2, wristCol);
+        drawIcedCup(6 + leanX, ty - 2);
+      }
     }
 
     ctx.restore();
   }
 
-  // ---- 5. PROJECTILE (HEART HADOUKEN & SUPER BEAM) ----
+  // ---- 5. PROJECTILE (ICED-COFFEE SPLASH / HEART HADOUKEN & SUPER) ----
   function drawProjectile(ctx, proj, tick) {
     ctx.save();
     ctx.translate(Math.round(proj.x), Math.round(proj.y));
     const pulse = (Math.sin(tick * 0.6) + 1) * 0.5;
+    const isHerProj = proj.owner && proj.owner.id === 'her';
 
     if (proj.isSuper) {
-      // Giant multi-heart Super Wave
       ctx.fillStyle = proj.color;
       ctx.fillRect(-26, -24, 52, 48);
       ctx.fillStyle = proj.core;
       ctx.fillRect(-18, -16, 36, 32);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#FFF6E5';
       ctx.fillRect(-10, -8, 20, 16);
-      // Trailing pixel hearts
       for (let i = 1; i <= 3; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#ffe600' : '#ff4d8d';
+        ctx.fillStyle = i % 2 === 0 ? '#FFD13B' : '#FF4D79';
         ctx.fillRect(-proj.dir * i * 20 - 6, -6 + Math.sin(tick * 0.4 + i) * 6, 12, 12);
       }
+    } else if (isHerProj) {
+      // HER Signature: Iced-Coffee Splash + Heart Burst!
+      ctx.fillStyle = '#CFE8F5';
+      ctx.fillRect(-13, -10, 26, 20);
+      ctx.fillStyle = '#6E472B';
+      ctx.fillRect(-10, -7, 20, 14);
+      // Coffee splash droplets
+      ctx.fillStyle = '#E2B66D';
+      ctx.fillRect(-proj.dir * 16, -9 + Math.round(pulse * 4), 5, 5);
+      ctx.fillRect(-proj.dir * 14, 5 - Math.round(pulse * 3), 4, 4);
+      // Heart burst center
+      ctx.fillStyle = '#FF4D79';
+      ctx.fillRect(-6, -4, 5, 5);
+      ctx.fillRect(1, -4, 5, 5);
+      ctx.fillRect(-6, 0, 12, 4);
+      ctx.fillRect(-3, 4, 6, 2);
+      ctx.fillStyle = '#FFF6E5';
+      ctx.fillRect(-2, -2, 4, 3);
     } else {
-      // Classic Pixel Heart Hadouken fireball
+      // HIM Signature: Cyan & Heart Pink Hadouken
       const s = 3 + Math.round(pulse);
       ctx.fillStyle = proj.color;
       ctx.fillRect(-s * 4, -s * 3, s * 8, s * 6);
 
-      // Pixel heart shape inside
       const hs = 3;
       ctx.fillStyle = proj.core;
       ctx.fillRect(-hs * 3, -hs * 2, hs * 2, hs * 2);
@@ -562,7 +632,7 @@
       ctx.fillRect(-hs * 2, hs * 2, hs * 4, hs * 1);
       ctx.fillRect(-hs * 1, hs * 3, hs * 2, hs * 1);
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#FFF6E5';
       ctx.fillRect(-3, -2, 6, 4);
     }
     ctx.restore();

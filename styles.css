@@ -739,6 +739,21 @@ input, textarea, select {
   margin-top: 6px;
 }
 
+.pick-visuals {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.select-portrait-canvas {
+  image-rendering: pixelated;
+  width: 80px;
+  height: 80px;
+  border: 2px solid var(--border-gold);
+  background: #12101E;
+}
+
 .fighter-pick-title {
   font-family: var(--font-pixel);
   font-size: 8px;

@@ -20,16 +20,16 @@ window.STORY_CONFIG = {
       id: 'him',
       label: 'HIM',
       displayName: 'KAI',
-      title: 'THE LORE KEEPER',
+      title: 'THE VIKING PROTECTOR',
       style: 'SHOTOKAN HUG-STYLE',
-      bio: 'Swears he remembers every date accurately—yet somehow ended up with a 7/11 start and a 9/11 anniversary. Loyal, goofy, and always ready with snacks.',
+      bio: 'Swears he remembers every date accurately—yet somehow ended up with a 7/11 start and a 9/11 anniversary. Loyal, goofy, rocking the black high-collar fleece & blue wristband.',
       hadoukenName: 'HEART HADOUKEN',
       superName: 'SHINKU HEART-DOUKEN',
       taunts: [
         '"Check the 7/11 receipt!!"',
         '"It\'s 9/11 canon, look it up!"',
         '"Wait—did u eat yet?"',
-        '"Still undefeated in hugs!"'
+        '"Flowers on deck for u!"'
       ],
       stats: {
         PWR: 88,
@@ -46,14 +46,22 @@ window.STORY_CONFIG = {
         projectileCore: '#FF4D79'
       },
       palette: {
-        skin: '#f5c29b',
-        skinShade: '#d4956a',
-        hair: '#241c18',
-        headband: '#E62E45',
-        outfit: '#FFF6E5',
-        outfitShade: '#b8c4e0',
-        belt: '#12101E',
-        gloves: '#E62E45',
+        skin: '#E2AE86',
+        skinShade: '#C08860',
+        hair: '#1C1B22',
+        beard: '#1C1B22',
+        eyes: '#1C1B22',
+        jacket: '#181920',
+        jacketShade: '#2A2C38',
+        crest: '#EAEAEA',
+        wristband: '#2D6CDF',
+        pants: '#1E202B',
+        sneakers: '#181920',
+        sneakerSole: '#4A4E60',
+        outfit: '#181920',
+        outfitShade: '#2A2C38',
+        belt: '#2D6CDF',
+        gloves: '#2D6CDF',
         accent: '#38E8FF'
       }
     },
@@ -62,15 +70,15 @@ window.STORY_CONFIG = {
       label: 'HER',
       displayName: 'ARIA',
       title: 'THE SPARK STRIKER',
-      style: 'LIGHTNING ACROBATICS',
-      bio: 'Lightning-fast combos, sharpest memory in the arena, and the undisputed boss of inside jokes. Never lets him live down the 7/11 lore.',
-      hadoukenName: 'CUPID HADOUKEN',
+      style: 'ICED-COFFEE ACROBATICS',
+      bio: 'Lightning-fast combos, sharpest memory in the arena, and never without her iced drink. Never lets him live down the 7/11 lore.',
+      hadoukenName: 'ICED-COFFEE HADOUKEN',
       superName: 'HYAKURETSU LOVE COMBO',
       taunts: [
         '"7/11 vs 9/11—don\'t ask!"',
-        '"Comboing with inside jokes!"',
+        '"Sipping iced coffee mid-combo!"',
         '"Try blocking this smile!"',
-        '"Okay bestie, nice whiff!"'
+        '"Need more iced coffee ♥"'
       ],
       stats: {
         PWR: 80,
@@ -84,16 +92,28 @@ window.STORY_CONFIG = {
         damageScale: 0.98,
         projectileSpeed: 6.5,
         projectileColor: '#FF4D79',
-        projectileCore: '#FFD13B'
+        projectileCore: '#E2B66D'
       },
       palette: {
-        skin: '#fad0b4',
-        skinShade: '#dc9f7d',
-        hair: '#3d1e14',
-        headband: '#FFD13B',
-        outfit: '#26398f',
-        outfitShade: '#18245e',
-        belt: '#FFD13B',
+        skin: '#E4B490',
+        skinShade: '#C48E68',
+        eyes: '#2E1A12',
+        hijab: '#8D847E',
+        hijabShade: '#706863',
+        hijabLight: '#A89F98',
+        innerLayer: '#16161C',
+        jacket: '#F5F6FA',
+        jacketShade: '#D5D9E4',
+        zipper: '#B8C0CC',
+        pants: '#1F222E',
+        sneakers: '#F5F6FA',
+        sneakerSole: '#B8C0CC',
+        cup: '#CFE8F5',
+        coffee: '#6E472B',
+        straw: '#E2B66D',
+        outfit: '#F5F6FA',
+        outfitShade: '#D5D9E4',
+        belt: '#B8C0CC',
         gloves: '#FF4D79',
         accent: '#FF4D79'
       }
