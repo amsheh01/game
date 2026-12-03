@@ -3,6 +3,7 @@
    ========================================================================== */
 
 (function () {
+  const PAGE_BOOT_TS = Date.now();
   let activeIdentity = localStorage.getItem('love_fighter_identity') || 'him';
   let selectedMood = 'in_love';
   let selectedDateCategory = 'All';
@@ -480,16 +481,12 @@
 
     if (lastMessageCount >= 0) {
       const incoming = sorted.filter((m) => m && m.id && !knownMessageIds.has(m.id));
-      const partnerMsg = incoming.reverse().find((m) => m.player !== activeIdentity);
+      const partnerMsg = incoming
+        .reverse()
+        .find((m) => m.player !== activeIdentity && (m.createdAt || 0) >= PAGE_BOOT_TS - 3000);
       if (partnerMsg) {
         window.AudioSFX.messageSent();
         showLiveMessagePopup(partnerMsg);
-      } else if (incoming.length > 0 && sorted.length > lastMessageCount) {
-        const newest = sorted[sorted.length - 1];
-        if (newest && newest.player !== activeIdentity) {
-          window.AudioSFX.messageSent();
-          showLiveMessagePopup(newest);
-        }
       }
     }
     knownMessageIds = new Set(sorted.map((m) => m.id).filter(Boolean));

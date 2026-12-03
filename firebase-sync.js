@@ -1,27 +1,21 @@
 /* ==========================================================================
-   FIREBASE-SYNC.JS — Real-Time Firestore Sync + Automatic localStorage Fallback
+   FIREBASE-SYNC.JS — Real-Time Firestore v13.4.0 Sync + localStorage Fallback
    ==========================================================================
-   HOW TO ENABLE REAL-TIME CLOUD SYNC FOR BOTH OF YOU:
-   1. Create a free Firebase project at https://console.firebase.google.com/
-   2. Enable Cloud Firestore (in Test Mode or with your couple rules).
-   3. Register a Web App in Project Settings and paste your config values below.
-   4. Deploy to GitHub Pages or Vercel — both of you will sync in real time!
-
-   Until you paste your keys below, everything automatically uses localStorage
-   (+ BroadcastChannel across tabs) so the entire game works offline right away.
+   Uses Firebase SDK v13.4.0 Modular CDN imports (no npm/build step required)
+   with automatic localStorage + BroadcastChannel fallback if offline.
    ========================================================================== */
 
 (function () {
   const FIREBASE_CONFIG = {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+    apiKey: "AIzaSyAiLcQbMyhLxpbohHB7MUB5mfHc4mxvePE",
+    authDomain: "bit-site-6e69c.firebaseapp.com",
+    projectId: "bit-site-6e69c",
+    storageBucket: "bit-site-6e69c.firebasestorage.app",
+    messagingSenderId: "346134993129",
+    appId: "1:346134993129:web:0aa368e3edfdd85ab63878"
   };
 
-  // Optional namespace if you share one Firestore database
+  // Namespace prefix for Firestore collections & localStorage keys
   const ROOM_PREFIX = 'love_fighter_v1';
 
   const KEYS = {
@@ -46,7 +40,9 @@
   };
 
   let db = null;
+  let fs = null;
   let isLiveFirebase = false;
+  let unsubs = [];
   let bc = null;
 
   try {
@@ -68,12 +64,7 @@
   });
 
   function hasValidFirebaseConfig() {
-    return Boolean(
-      FIREBASE_CONFIG.apiKey &&
-      FIREBASE_CONFIG.projectId &&
-      typeof window.firebase !== 'undefined' &&
-      typeof window.firebase.firestore === 'function'
-    );
+    return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
   }
 
   function seedInitialLocalData() {
@@ -184,109 +175,140 @@
     });
   }
 
+  function clearFirestoreListeners() {
+    unsubs.forEach((fn) => {
+      try { if (typeof fn === 'function') fn(); } catch (_) {}
+    });
+    unsubs = [];
+  }
+
   function switchToLocalFallback(reason) {
     if (reason) {
       console.warn('[FirebaseSync] Falling back to localStorage:', reason);
     }
+    clearFirestoreListeners();
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
     ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
   }
 
-  function init() {
-    seedInitialLocalData();
-
-    if (hasValidFirebaseConfig()) {
-      try {
-        if (!window.firebase.apps.length) {
-          window.firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        db = window.firebase.firestore();
-        isLiveFirebase = true;
-        setupFirestoreListeners();
-      } catch (err) {
-        switchToLocalFallback(err);
-      }
-    } else {
-      isLiveFirebase = false;
+  async function initFirebaseModular() {
+    if (!hasValidFirebaseConfig()) {
+      switchToLocalFallback();
+      return;
     }
 
+    try {
+      const [appMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
+      ]);
+
+      const apps = appMod.getApps();
+      const app = apps.length ? apps[0] : appMod.initializeApp(FIREBASE_CONFIG);
+      db = fsMod.getFirestore(app);
+      fs = fsMod;
+      isLiveFirebase = true;
+      setupFirestoreListeners();
+      notifyModeListeners();
+    } catch (err) {
+      switchToLocalFallback(err);
+    }
+  }
+
+  function init() {
+    seedInitialLocalData();
+    // Emit initial local cache immediately while Firebase CDN module loads
     notifyModeListeners();
+    ['daily', 'messages', 'savedDates', 'customIdeas', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
+    initFirebaseModular();
   }
 
   function setupFirestoreListeners() {
-    if (!db) return;
+    if (!db || !fs) return;
+    clearFirestoreListeners();
 
-    const col = (name) => db.collection(`${ROOM_PREFIX}_${name}`);
+    const colRef = (name) => fs.collection(db, `${ROOM_PREFIX}_${name}`);
 
-    col('daily_updates')
-      .orderBy('createdAt', 'desc')
-      .limit(30)
-      .onSnapshot(
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('daily_updates'), fs.orderBy('createdAt', 'desc'), fs.limit(30)),
         (snap) => {
           const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           listeners.daily.forEach((cb) => cb(items));
         },
         (err) => switchToLocalFallback(err)
-      );
+      )
+    );
 
-    col('love_messages')
-      .orderBy('createdAt', 'asc')
-      .limit(100)
-      .onSnapshot(
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('love_messages'), fs.orderBy('createdAt', 'asc'), fs.limit(100)),
         (snap) => {
           const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           listeners.messages.forEach((cb) => cb(items));
         },
         (err) => switchToLocalFallback(err)
-      );
+      )
+    );
 
-    col('saved_dates')
-      .orderBy('createdAt', 'desc')
-      .onSnapshot(
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('saved_dates'), fs.orderBy('createdAt', 'desc')),
         (snap) => {
           const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           listeners.savedDates.forEach((cb) => cb(items));
         },
         (err) => switchToLocalFallback(err)
-      );
+      )
+    );
 
-    col('custom_date_ideas')
-      .orderBy('createdAt', 'desc')
-      .onSnapshot(
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('custom_date_ideas'), fs.orderBy('createdAt', 'desc')),
         (snap) => {
           const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           listeners.customIdeas.forEach((cb) => cb(items));
         },
         (err) => switchToLocalFallback(err)
-      );
-
-    col('unlocked_memories').onSnapshot(
-      (snap) => {
-        const ids = snap.docs.map((d) => d.id);
-        listeners.memories.forEach((cb) => cb(ids));
-      },
-      (err) => switchToLocalFallback(err)
+      )
     );
 
-    col('coop_meta').doc('shared').onSnapshot(
-      (doc) => {
-        const data = doc.exists ? doc.data() : { streakCount: 1, lastActiveDay: '', secretUnlocked: false };
-        listeners.coopMeta.forEach((cb) => cb(data));
-      },
-      (err) => switchToLocalFallback(err)
+    unsubs.push(
+      fs.onSnapshot(
+        colRef('unlocked_memories'),
+        (snap) => {
+          const ids = snap.docs.map((d) => d.id);
+          listeners.memories.forEach((cb) => cb(ids));
+        },
+        (err) => switchToLocalFallback(err)
+      )
     );
 
-    col('calendar_events')
-      .orderBy('createdAt', 'asc')
-      .onSnapshot(
+    unsubs.push(
+      fs.onSnapshot(
+        fs.doc(db, `${ROOM_PREFIX}_coop_meta`, 'shared'),
+        (snap) => {
+          const data = snap.exists()
+            ? snap.data()
+            : { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
+          listeners.coopMeta.forEach((cb) => cb(data));
+        },
+        (err) => switchToLocalFallback(err)
+      )
+    );
+
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('calendar_events'), fs.orderBy('createdAt', 'asc')),
         (snap) => {
           const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           listeners.calendarEvents.forEach((cb) => cb(items));
         },
         (err) => switchToLocalFallback(err)
-      );
+      )
+    );
   }
 
   function uid() {
@@ -348,7 +370,6 @@
 
     async addCalendarEvent({ dateKey, title, note, icon, addedBy }) {
       const entry = {
-        id: uid(),
         dateKey,
         title: (title || '').trim().slice(0, 60),
         note: (note || '').trim().slice(0, 120),
@@ -356,25 +377,26 @@
         addedBy: addedBy || 'him',
         createdAt: Date.now()
       };
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_calendar_events`).add(entry);
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_calendar_events`), entry);
           this.recordActivityDay();
-          return entry;
+          return { id: ref.id, ...entry };
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
-      const list = [...readLocal('calendarEvents'), entry];
+      const localEntry = { id: uid(), ...entry };
+      const list = [...readLocal('calendarEvents'), localEntry];
       writeLocal('calendarEvents', list);
       this.recordActivityDay();
-      return entry;
+      return localEntry;
     },
 
     async deleteCalendarEvent(id) {
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_calendar_events`).doc(id).delete();
+          await fs.deleteDoc(fs.doc(db, `${ROOM_PREFIX}_calendar_events`, id));
           return;
         } catch (err) {
           switchToLocalFallback(err);
@@ -387,21 +409,21 @@
     async recordActivityDay() {
       const today = new Date().toISOString().slice(0, 10);
       const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          const ref = db.collection(`${ROOM_PREFIX}_coop_meta`).doc('shared');
-          const snap = await ref.get();
-          const cur = snap.exists ? snap.data() : { streakCount: 0, lastActiveDay: '', secretUnlocked: false };
+          const ref = fs.doc(db, `${ROOM_PREFIX}_coop_meta`, 'shared');
+          const snap = await fs.getDoc(ref);
+          const cur = snap.exists() ? snap.data() : { streakCount: 0, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
           if (cur.lastActiveDay !== today) {
             const nextStreak = cur.lastActiveDay === yesterday ? (cur.streakCount || 0) + 1 : Math.max(1, cur.streakCount || 1);
-            await ref.set({ ...cur, streakCount: nextStreak, lastActiveDay: today }, { merge: true });
+            await fs.setDoc(ref, { ...cur, streakCount: nextStreak, lastActiveDay: today }, { merge: true });
           }
           return;
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
-      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false };
+      const cur = readLocal('coopMeta') || { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
       if (cur.lastActiveDay !== today) {
         const nextStreak = cur.lastActiveDay === yesterday ? (cur.streakCount || 0) + 1 : Math.max(1, cur.streakCount || 1);
         writeLocal('coopMeta', { ...cur, streakCount: nextStreak, lastActiveDay: today });
@@ -409,9 +431,13 @@
     },
 
     async unlockSecretCheat() {
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_coop_meta`).doc('shared').set({ secretUnlocked: true }, { merge: true });
+          await fs.setDoc(
+            fs.doc(db, `${ROOM_PREFIX}_coop_meta`, 'shared'),
+            { secretUnlocked: true },
+            { merge: true }
+          );
           return;
         } catch (err) {
           switchToLocalFallback(err);
@@ -424,12 +450,12 @@
     async addCoopXp(amount = 25) {
       const delta = Math.max(0, Number(amount) || 0);
       if (!delta) return;
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          const ref = db.collection(`${ROOM_PREFIX}_coop_meta`).doc('shared');
-          const snap = await ref.get();
-          const cur = snap.exists ? snap.data() : { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
-          await ref.set({ ...cur, bonusXp: (cur.bonusXp || 0) + delta }, { merge: true });
+          const ref = fs.doc(db, `${ROOM_PREFIX}_coop_meta`, 'shared');
+          const snap = await fs.getDoc(ref);
+          const cur = snap.exists() ? snap.data() : { streakCount: 1, lastActiveDay: '', secretUnlocked: false, bonusXp: 0 };
+          await fs.setDoc(ref, { ...cur, bonusXp: (cur.bonusXp || 0) + delta }, { merge: true });
           return;
         } catch (err) {
           switchToLocalFallback(err);
@@ -441,77 +467,77 @@
 
     async postDailyUpdate({ player, mood, text }) {
       const entry = {
-        id: uid(),
         player,
         mood,
         text: text.trim().slice(0, 140),
         createdAt: Date.now()
       };
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_daily_updates`).add(entry);
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_daily_updates`), entry);
           this.recordActivityDay();
-          return entry;
+          return { id: ref.id, ...entry };
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
-      const list = [entry, ...readLocal('daily')].slice(0, 30);
+      const localEntry = { id: uid(), ...entry };
+      const list = [localEntry, ...readLocal('daily')].slice(0, 30);
       writeLocal('daily', list);
       this.recordActivityDay();
-      return entry;
+      return localEntry;
     },
 
     async sendLoveMessage({ player, text }) {
       const entry = {
-        id: uid(),
         player,
         text: text.trim().slice(0, 240),
         createdAt: Date.now()
       };
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_love_messages`).add(entry);
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_love_messages`), entry);
           this.recordActivityDay();
-          return entry;
+          return { id: ref.id, ...entry };
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
-      const list = [...readLocal('messages'), entry].slice(-100);
+      const localEntry = { id: uid(), ...entry };
+      const list = [...readLocal('messages'), localEntry].slice(-100);
       writeLocal('messages', list);
       this.recordActivityDay();
-      return entry;
+      return localEntry;
     },
 
     async saveAcceptedDate({ category, title, desc }) {
       const entry = {
-        id: uid(),
         category,
         title: title.trim().slice(0, 80),
         desc: desc || '',
         done: false,
         createdAt: Date.now()
       };
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_saved_dates`).add(entry);
-          return entry;
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_saved_dates`), entry);
+          return { id: ref.id, ...entry };
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
-      const list = [entry, ...readLocal('savedDates')];
+      const localEntry = { id: uid(), ...entry };
+      const list = [localEntry, ...readLocal('savedDates')];
       writeLocal('savedDates', list);
-      return entry;
+      return localEntry;
     },
 
     async toggleSavedDateDone(id, currentDone) {
       const nextDone = !currentDone;
       const completedAt = nextDone ? Date.now() : null;
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_saved_dates`).doc(id).update({ done: nextDone, completedAt });
+          await fs.updateDoc(fs.doc(db, `${ROOM_PREFIX}_saved_dates`, id), { done: nextDone, completedAt });
           return;
         } catch (err) {
           switchToLocalFallback(err);
@@ -524,9 +550,9 @@
     },
 
     async deleteSavedDate(id) {
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_saved_dates`).doc(id).delete();
+          await fs.deleteDoc(fs.doc(db, `${ROOM_PREFIX}_saved_dates`, id));
           return;
         } catch (err) {
           switchToLocalFallback(err);
@@ -538,29 +564,29 @@
 
     async addCustomDateIdea({ category, title }) {
       const entry = {
-        id: uid(),
         category,
         title: title.trim().slice(0, 80),
         desc: 'Custom date idea added by you two ♥',
         createdAt: Date.now()
       };
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_custom_date_ideas`).add(entry);
-          return entry;
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_custom_date_ideas`), entry);
+          return { id: ref.id, ...entry };
         } catch (err) {
           switchToLocalFallback(err);
         }
       }
-      const list = [entry, ...readLocal('customIdeas')];
+      const localEntry = { id: uid(), ...entry };
+      const list = [localEntry, ...readLocal('customIdeas')];
       writeLocal('customIdeas', list);
-      return entry;
+      return localEntry;
     },
 
     async unlockMemoryCard(memoryId) {
-      if (isLiveFirebase && db) {
+      if (isLiveFirebase && db && fs) {
         try {
-          await db.collection(`${ROOM_PREFIX}_unlocked_memories`).doc(memoryId).set({
+          await fs.setDoc(fs.doc(db, `${ROOM_PREFIX}_unlocked_memories`, memoryId), {
             unlockedAt: Date.now()
           });
           this.recordActivityDay();
