@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LOVE FIGHTER II' — 16-Bit Relationship Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Optional CRT Scanlines & Vignette Overlay -->
+  <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="arcade-shell">
+    <!-- Top Arcade Cabinet Header Bar -->
+    <header class="cabinet-bar">
+      <div class="cabinet-bar-left">
+        <button id="btn-home" class="pixel-btn pixel-btn-sm hidden" title="Return to Main Menu">
+          ◄ MENU
+        </button>
+        <span class="cabinet-brand">CPS-II HEART SYSTEM</span>
+        <span id="sync-badge" class="sync-badge sync-local" title="Data sync mode">
+          ● LOCAL MODE
+        </span>
+      </div>
+
+      <div class="cabinet-bar-right">
+        <div class="player-switch" title="Choose who is posting in Hub modes">
+          <span class="switch-label">ACTIVE:</span>
+          <button id="btn-identity-him" class="id-pill active" data-player="him">P1 HIM</button>
+          <button id="btn-identity-her" class="id-pill" data-player="her">P2 HER</button>
+        </div>
+        <button id="btn-crt-toggle" class="pixel-btn pixel-btn-sm" aria-pressed="true" title="Toggle CRT Scanlines">
+          CRT: ON
+        </button>
+        <button id="btn-sfx-toggle" class="pixel-btn pixel-btn-sm" aria-pressed="true" title="Toggle 8-Bit Sound Effects">
+          SFX: ON
+        </button>
+      </div>
+    </header>
+
+    <main class="cabinet-screen-wrap">
+      <!-- ==================== 1. MAIN ARCADE MENU ==================== -->
+      <section id="screen-menu" class="game-screen active">
+        <div class="menu-bg-grid" aria-hidden="true"></div>
+
+        <div class="title-lockup">
+          <div class="title-super-tag">SNES / CPS-2 CHAMPION EDITION</div>
+          <h1 class="arcade-logo">
+            <span class="logo-line-1">LOVE FIGHTER II'</span>
+            <span class="logo-line-2">HEART EDITION</span>
+          </h1>
+          <div class="insert-coin-blink">★ PRESS START OR SELECT A MODE ★</div>
+        </div>
+
+        <nav class="main-menu-grid" aria-label="Arcade Modes">
+          <button class="mode-card mode-story" data-nav="select">
+            <div class="mode-badge">1P ARCADE</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="story" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>STORYLINE ARCADE</h2>
+              <p>Play as Him or Her across 3 relationship stages &amp; unlock Memory Cards.</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+
+          <button class="mode-card mode-daily" data-nav="daily">
+            <div class="mode-badge">LIVE SYNC</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="daily" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>DAILY UPDATE BOARD</h2>
+              <p>Post your status &amp; pixel mood icon on our shared bulletin board.</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+
+          <button class="mode-card mode-dates" data-nav="dates">
+            <div class="mode-badge">ROULETTE</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="dates" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>MYSTERY DATES</h2>
+              <p>Spin the arcade slot machine for date ideas &amp; save upcoming plans.</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+
+          <button class="mode-card mode-inbox" data-nav="inbox">
+            <div class="mode-badge">2P CHAT</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="inbox" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>16-BIT LOVE INBOX</h2>
+              <p>Send real-time love notes &amp; arcade emotes as Player 1 or Player 2.</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+        </nav>
+
+        <div class="menu-footer-actions">
+          <button id="btn-open-memories" class="pixel-btn pixel-btn-gold">
+            ★ MEMORY CARDS (<span id="menu-memory-count">0/3</span>)
+          </button>
+          <button id="btn-open-controls" class="pixel-btn">
+            ? ARCADE CONTROLS
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 2. CHARACTER SELECT ==================== -->
+      <section id="screen-select" class="game-screen">
+        <div class="screen-banner">
+          <h2>PLAYER SELECT — STORYLINE MODE</h2>
+          <p class="banner-sub">CHOOSE YOUR FIGHTER &amp; STARTING CHAPTER</p>
+        </div>
+
+        <div class="select-layout">
+          <div class="fighter-cards-row">
+            <button id="pick-him" class="fighter-pick-card selected" data-fighter="him">
+              <div class="p1-tag">P1</div>
+              <canvas id="preview-him" width="120" height="128"></canvas>
+              <div class="fighter-pick-name" id="pick-him-name">HIM</div>
+              <div class="fighter-pick-title" id="pick-him-title">THE COZY BRAWLER</div>
+            </button>
+
+            <div class="select-vs-center">
+              <div class="vs-emblem-sm">VS</div>
+              <div class="stage-picker">
+                <label class="stage-picker-label">STARTING STAGE</label>
+                <div id="stage-select-list" class="stage-pills"></div>
+              </div>
+            </div>
+
+            <button id="pick-her" class="fighter-pick-card" data-fighter="her">
+              <div class="p2-tag">P2</div>
+              <canvas id="preview-her" width="120" height="128"></canvas>
+              <div class="fighter-pick-name" id="pick-her-name">HER</div>
+              <div class="fighter-pick-title" id="pick-her-title">THE SPARK STRIKER</div>
+            </button>
+          </div>
+
+          <div class="fighter-dossier pixel-panel">
+            <div class="dossier-left">
+              <div class="dossier-header">
+                <span id="dossier-name" class="dossier-name">HIM</span>
+                <span id="dossier-style" class="dossier-style">BALANCED / HEART HADOUKEN</span>
+              </div>
+              <p id="dossier-bio" class="dossier-bio"></p>
+              <div class="dossier-specials">
+                <span class="spec-chip">↓ ↘ → + PUNCH: <strong id="dossier-hadouken">HEART HADOUKEN</strong></span>
+                <span class="spec-chip">LOVE 100%: <strong id="dossier-super">SHINKU HEART-DOUKEN</strong></span>
+              </div>
+            </div>
+            <div class="dossier-stats" id="dossier-stats"></div>
+          </div>
+
+          <div class="select-actions">
+            <button id="btn-start-arcade" class="pixel-btn pixel-btn-fire pixel-btn-lg">
+              ► FIGHT! START STORYLINE
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. VS SCREEN ==================== -->
+      <section id="screen-vs" class="game-screen">
+        <div class="vs-stage-banner">
+          <span id="vs-stage-num">STAGE 1</span> — <span id="vs-stage-name">HOW WE MET</span>
+        </div>
+        <div class="vs-fighters-row">
+          <div class="vs-side vs-left">
+            <canvas id="vs-portrait-left" width="160" height="160"></canvas>
+            <div id="vs-name-left" class="vs-fighter-name">HIM</div>
+            <div class="vs-role-tag">YOU</div>
+          </div>
+          <div class="vs-bolt-center">
+            <div class="vs-big-text">VS</div>
+          </div>
+          <div class="vs-side vs-right">
+            <canvas id="vs-portrait-right" width="160" height="160"></canvas>
+            <div id="vs-name-right" class="vs-fighter-name">HER</div>
+            <div id="vs-opponent-tag" class="vs-role-tag">RIVAL</div>
+          </div>
+        </div>
+        <div class="vs-quote-box pixel-panel">
+          <p id="vs-quote-text">"Let's see how strong your heart really is!"</p>
+        </div>
+        <div class="vs-continue-row">
+          <button id="btn-vs-proceed" class="pixel-btn pixel-btn-fire">
+            ► ENTER ARENA
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 4. FIGHT ARENA ==================== -->
+      <section id="screen-fight" class="game-screen">
+        <div class="fight-topbar">
+          <span id="fight-stage-label" class="fight-stage-label">STAGE 1: HOW WE MET</span>
+          <div class="fight-topbar-btns">
+            <button id="btn-toggle-touchpad" class="pixel-btn pixel-btn-xs">PAD: AUTO</button>
+            <button id="btn-move-list" class="pixel-btn pixel-btn-xs">MOVES</button>
+            <button id="btn-restart-stage" class="pixel-btn pixel-btn-xs">RETRY</button>
+          </div>
+        </div>
+
+        <div class="arena-frame">
+          <canvas id="fight-canvas" width="640" height="360"></canvas>
+
+          <!-- Pre/Post Fight Dialogue Overlay -->
+          <div id="dialogue-overlay" class="dialogue-overlay hidden">
+            <div class="dialogue-box pixel-panel">
+              <canvas id="dialogue-portrait" width="72" height="72"></canvas>
+              <div class="dialogue-content">
+                <div id="dialogue-speaker" class="dialogue-speaker">HIM</div>
+                <p id="dialogue-text" class="dialogue-text"></p>
+                <div class="dialogue-hint">
+                  <button id="btn-dialogue-next" class="pixel-btn pixel-btn-sm pixel-btn-gold">
+                    NEXT ►
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post-Match Result & Memory Card Unlock Overlay -->
+          <div id="match-result-overlay" class="match-result-overlay hidden">
+            <div class="result-card pixel-panel">
+              <div id="result-badge" class="result-badge">STAGE CLEAR!</div>
+              <h3 id="result-title" class="result-title">MEMORY CARD UNLOCKED!</h3>
+              <div id="result-memory-preview" class="memory-card-mini"></div>
+              <div class="result-buttons">
+                <button id="btn-next-stage" class="pixel-btn pixel-btn-fire">NEXT STAGE ►</button>
+                <button id="btn-retry-stage" class="pixel-btn">PLAY AGAIN</button>
+                <button id="btn-result-menu" class="pixel-btn">MAIN MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Quick Legend (Desktop) -->
+        <div class="controls-strip" id="controls-strip">
+          <span><strong>MOVE:</strong> WASD / ARROWS</span>
+          <span><strong>PUNCH (L/M/H):</strong> U / I / O</span>
+          <span><strong>KICK (L/M/H):</strong> J / K / L</span>
+          <span><strong>HEART HADOUKEN:</strong> ↓ ↘ → + U/I/O</span>
+          <span><strong>SUPER (100%):</strong> Q / SPACE</span>
+        </div>
+
+        <!-- On-Screen Arcade D-Pad + 6-Button Pad (Mobile / Toggleable) -->
+        <div id="touch-arcade-pad" class="touch-arcade-pad">
+          <div class="dpad-zone" id="touch-dpad" aria-label="Arcade D-Pad">
+            <div class="dpad-cross">
+              <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+              <div class="dpad-btn dpad-left" data-dir="left">◄</div>
+              <div class="dpad-center">●</div>
+              <div class="dpad-btn dpad-right" data-dir="right">►</div>
+              <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+            </div>
+          </div>
+
+          <div class="arcade-center-btns">
+            <button class="pad-special-btn" id="touch-hadouken" title="Quick Heart Hadouken">♥ FIRE</button>
+            <button class="pad-super-btn" id="touch-super" title="Super Combo when Love Meter is 100%">★ SUPER</button>
+          </div>
+
+          <div class="six-button-zone" aria-label="6-Button Arcade Pad">
+            <div class="btn-row">
+              <button class="arc-btn arc-lp" data-act="LP">LP</button>
+              <button class="arc-btn arc-mp" data-act="MP">MP</button>
+              <button class="arc-btn arc-hp" data-act="HP">HP</button>
+            </div>
+            <div class="btn-row">
+              <button class="arc-btn arc-lk" data-act="LK">LK</button>
+              <button class="arc-btn arc-mk" data-act="MK">MK</button>
+              <button class="arc-btn arc-hk" data-act="HK">HK</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. MEMORY CARDS GALLERY ==================== -->
+      <section id="screen-memories" class="game-screen">
+        <div class="screen-banner">
+          <h2>UNLOCKED MEMORY CARDS</h2>
+          <p class="banner-sub">DEFEAT STAGES IN STORYLINE ARCADE TO COLLECT ALL CARDS</p>
+        </div>
+        <div id="memories-grid" class="memories-grid"></div>
+      </section>
+
+      <!-- ==================== 6. DAILY UPDATE BOARD ==================== -->
+      <section id="screen-daily" class="game-screen">
+        <div class="screen-banner">
+          <h2>DAILY UPDATE BOARD</h2>
+          <p class="banner-sub">STATUS &amp; PIXEL MOOD CHECK-IN</p>
+        </div>
+
+        <div class="daily-fighters-grid">
+          <article class="status-card pixel-panel status-him">
+            <div class="status-card-head">
+              <canvas id="daily-portrait-him" width="64" height="64"></canvas>
+              <div>
+                <div class="status-who">PLAYER 1 · <span id="daily-name-him">HIM</span></div>
+                <div class="status-mood-row" id="daily-mood-him"></div>
+              </div>
+            </div>
+            <p class="status-message" id="daily-text-him">No update posted yet.</p>
+            <div class="status-time" id="daily-time-him">—</div>
+          </article>
+
+          <article class="status-card pixel-panel status-her">
+            <div class="status-card-head">
+              <canvas id="daily-portrait-her" width="64" height="64"></canvas>
+              <div>
+                <div class="status-who">PLAYER 2 · <span id="daily-name-her">HER</span></div>
+                <div class="status-mood-row" id="daily-mood-her"></div>
+              </div>
+            </div>
+            <p class="status-message" id="daily-text-her">No update posted yet.</p>
+            <div class="status-time" id="daily-time-her">—</div>
+          </article>
+        </div>
+
+        <form id="daily-form" class="pixel-panel hub-form">
+          <div class="form-row-head">
+            <span class="form-title">POST YOUR DAILY STATUS AS <strong id="daily-posting-as">P1 HIM</strong></span>
+          </div>
+          <div class="mood-picker" id="mood-picker" role="radiogroup" aria-label="Select pixel mood icon"></div>
+          <div class="input-action-row">
+            <input
+              id="daily-input"
+              type="text"
+              maxlength="140"
+              class="pixel-input"
+              placeholder="What's your vibe today? (e.g. Grabbed coffee & thinking of u!)"
+              required
+            />
+            <button type="submit" class="pixel-btn pixel-btn-fire">POST UPDATE</button>
+          </div>
+        </form>
+
+        <div class="pixel-panel feed-panel">
+          <h3 class="panel-subtitle">RECENT BULLETIN LOG</h3>
+          <ul id="daily-history-list" class="daily-history-list"></ul>
+        </div>
+      </section>
+
+      <!-- ==================== 7. RANDOM DATES GENERATOR ==================== -->
+      <section id="screen-dates" class="game-screen">
+        <div class="screen-banner">
+          <h2>MYSTERY STAGE DATE ROULETTE</h2>
+          <p class="banner-sub">ROLL A RANDOM DATE IDEA OR ADD YOUR OWN</p>
+        </div>
+
+        <div class="dates-layout">
+          <div class="slot-machine pixel-panel">
+            <div class="category-tabs" id="date-category-tabs">
+              <button class="cat-tab active" data-cat="All">ALL</button>
+              <button class="cat-tab" data-cat="Cozy">COZY</button>
+              <button class="cat-tab" data-cat="Foodie">FOODIE</button>
+              <button class="cat-tab" data-cat="Adventure">ADVENTURE</button>
+              <button class="cat-tab" data-cat="Stay-In">STAY-IN</button>
+            </div>
+
+            <div class="slot-window" id="slot-window">
+              <div class="slot-reels">
+                <div class="slot-reel" id="slot-reel-cat">MYSTERY</div>
+                <div class="slot-reel slot-reel-main" id="slot-reel-title">PRESS SPIN TO ROLL!</div>
+              </div>
+              <p class="slot-desc" id="slot-desc">Pick a category filter above and spin the 16-bit date wheel.</p>
+            </div>
+
+            <div class="slot-actions">
+              <button id="btn-spin-date" class="pixel-btn pixel-btn-fire pixel-btn-lg">
+                ★ SPIN MYSTERY STAGE!
+              </button>
+              <button id="btn-accept-date" class="pixel-btn pixel-btn-gold hidden">
+                ♥ ACCEPT &amp; SAVE DATE
+              </button>
+            </div>
+
+            <form id="custom-date-form" class="custom-date-form">
+              <select id="custom-date-cat" class="pixel-select">
+                <option value="Cozy">Cozy</option>
+                <option value="Foodie">Foodie</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Stay-In">Stay-In</option>
+              </select>
+              <input
+                id="custom-date-input"
+                type="text"
+                maxlength="80"
+                class="pixel-input"
+                placeholder="Add custom date idea..."
+                required
+              />
+              <button type="submit" class="pixel-btn">+ ADD IDEA</button>
+            </form>
+          </div>
+
+          <div class="saved-dates-panel pixel-panel">
+            <h3 class="panel-subtitle">UPCOMING SAVED DATES (<span id="saved-dates-count">0</span>)</h3>
+            <ul id="saved-dates-list" class="saved-dates-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. 16-BIT LOVE INBOX ==================== -->
+      <section id="screen-inbox" class="game-screen">
+        <div class="screen-banner">
+          <h2>16-BIT LOVE INBOX</h2>
+          <p class="banner-sub">LIVE TWO-WAY ARCADE MESSAGE LOG</p>
+        </div>
+
+        <div class="inbox-container pixel-panel">
+          <div class="inbox-header-strip">
+            <span>CHANNEL: <strong>COUPLE LINK</strong></span>
+            <span>SENDING AS: <strong id="inbox-sending-as" class="tag-p1">PLAYER 1 (HIM)</strong></span>
+          </div>
+
+          <div id="inbox-messages" class="inbox-messages" role="log" aria-live="polite"></div>
+
+          <div class="quick-emotes" aria-label="Quick Arcade Emotes">
+            <button type="button" class="emote-btn" data-emote="♥ Sending a Heart Hadouken!">♥ HADOUKEN</button>
+            <button type="button" class="emote-btn" data-emote="Miss you! Come home soon ★">★ MISS U</button>
+            <button type="button" class="emote-btn" data-emote="Peace Offering: Boba / Snacks? 🍵">☮ PEACE OFFERING</button>
+            <button type="button" class="emote-btn" data-emote="You win this round! GG ♥">🏆 GG!</button>
+          </div>
+
+          <form id="inbox-form" class="input-action-row">
+            <input
+              id="inbox-input"
+              type="text"
+              maxlength="240"
+              class="pixel-input"
+              placeholder="Write a love note..."
+              required
+            />
+            <button type="submit" class="pixel-btn pixel-btn-fire">SEND ►</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal for Controls / Move List -->
+  <div id="arcade-modal" class="arcade-modal hidden" role="dialog" aria-modal="true">
+    <div class="arcade-modal-box pixel-panel">
+      <div class="modal-head">
+        <h3 id="modal-title">ARCADE MOVE LIST &amp; CONTROLS</h3>
+        <button id="btn-close-modal" class="pixel-btn pixel-btn-sm">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (Optional: automatically falls back to localStorage if offline or unconfigured) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Core Modular Scripts -->
+  <script src="story-config.js"></script>
+  <script src="firebase-sync.js"></script>
+  <script src="audio-sfx.js"></script>
+  <script src="pixel-sprites.js"></script>
+  <script src="stage-renderer.js"></script>
+  <script src="fighter-engine.js"></script>
+  <script src="hub-modes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
