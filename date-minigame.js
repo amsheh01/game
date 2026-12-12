@@ -249,6 +249,15 @@
   }
 
   function stepPhysics() {
+    if (jumpBuffer > 0) {
+      jumpBuffer -= 1;
+      if (playerActor.z <= 0) {
+        jumpBuffer = 0;
+        playerActor.vz = 7.2;
+        window.AudioSFX.cursor();
+      }
+    }
+
     if (playerActor.z > 0 || playerActor.vz > 0) {
       playerActor.z += playerActor.vz;
       playerActor.vz -= 0.56;
@@ -631,8 +640,14 @@
     rafId = requestAnimationFrame(loop);
   }
 
+  let jumpBuffer = 0;
+
   function startLoop() {
     running = true;
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+      document.activeElement.blur();
+    }
+    if (canvas) canvas.focus();
     if (!rafId) loop();
   }
 
@@ -653,8 +668,13 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+          document.activeElement.blur();
+        }
       }
       if (!e.repeat && e.code === 'Space') {
+        jumpBuffer = 8;
         triggerDateJump();
         return;
       }
@@ -662,19 +682,28 @@
     });
 
     window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') e.preventDefault();
       keysDown.delete(e.code);
     });
 
-    if (canvas) {
-      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-      canvas.addEventListener('mousedown', (e) => {
+    const dateArena = canvas ? canvas.closest('.arena-frame') : null;
+    [canvas, dateArena].filter(Boolean).forEach((el) => {
+      el.addEventListener('contextmenu', (e) => {
+        if (running) e.preventDefault();
+      });
+    });
+
+    if (dateArena) {
+      dateArena.addEventListener('mousedown', (e) => {
         if (!running) return;
-        if (e.button === 0) {
-          e.preventDefault();
-          triggerDatePunch();
-        } else if (e.button === 2) {
+        if (e.target && e.target.closest('button, a, input, select, .result-card')) return;
+        if (canvas) canvas.focus();
+        if (e.button === 2 || (e.button === 0 && e.ctrlKey)) {
           e.preventDefault();
           triggerDateSpecial();
+        } else if (e.button === 0) {
+          e.preventDefault();
+          triggerDatePunch();
         }
       });
     }

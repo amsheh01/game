@@ -58,6 +58,7 @@
   let beams = [];
   let sparks = [];
   let shakeFrames = 0;
+  let jumpBuffer = 0;
 
   const keysDown = new Set();
   const touchDirs = { up: false, down: false, left: false, right: false };
@@ -72,6 +73,10 @@
   function startAct({ chosenPlayerId, startActIdx = 0 }) {
     if (!canvas) initDom();
     stop();
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    if (canvas) canvas.focus();
 
     playerId = chosenPlayerId === 'him' ? 'him' : 'her';
     partnerId = playerId === 'him' ? 'her' : 'him';
@@ -424,6 +429,16 @@
       return;
     }
 
+    if (jumpBuffer > 0) {
+      jumpBuffer -= 1;
+      if (player.z <= 0) {
+        jumpBuffer = 0;
+        player.vz = 7.2;
+        window.AudioSFX.cursor();
+      }
+    }
+
+    // Jump physics
     if (player.z > 0 || player.vz > 0) {
       player.z += player.vz;
       player.vz -= 0.56;
@@ -942,11 +957,16 @@
       if (!running) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+          document.activeElement.blur();
+        }
       }
       if (!e.repeat && e.code === 'Space') {
         if (mode === 'dialogue') {
           triggerInteract();
         } else {
+          jumpBuffer = 8;
           triggerStoryJump();
         }
         return;
@@ -959,20 +979,34 @@
     });
 
     window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') e.preventDefault();
       keysDown.delete(e.code);
     });
 
     const storyCanvas = document.getElementById('story-canvas');
-    if (storyCanvas) {
-      storyCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
-      storyCanvas.addEventListener('mousedown', (e) => {
-        if (!running || mode !== 'explore') return;
-        if (e.button === 0) {
-          e.preventDefault();
-          triggerStoryPunch();
-        } else if (e.button === 2) {
+    const storyArena = storyCanvas ? storyCanvas.closest('.arena-frame') : null;
+    [storyCanvas, storyArena].filter(Boolean).forEach((el) => {
+      el.addEventListener('contextmenu', (e) => {
+        if (running) e.preventDefault();
+      });
+    });
+
+    if (storyArena) {
+      storyArena.addEventListener('mousedown', (e) => {
+        if (!running) return;
+        if (e.target && e.target.closest('button, a, input, select, .dialogue-box, .result-card')) return;
+        if (mode === 'dialogue') {
+          advanceDialogue();
+          return;
+        }
+        if (mode !== 'explore') return;
+        if (storyCanvas) storyCanvas.focus();
+        if (e.button === 2 || (e.button === 0 && e.ctrlKey)) {
           e.preventDefault();
           triggerStorySpecial();
+        } else if (e.button === 0) {
+          e.preventDefault();
+          triggerStoryPunch();
         }
       });
     }

@@ -183,6 +183,18 @@
         </div>
 
         <nav class="main-menu-grid" aria-label="Arcade Modes">
+          <button class="mode-card goodluck-card-highlight" data-nav="goodluck">
+            <div class="mode-badge" style="background:#FFD13B;color:#12101E;">CUTSCENE</div>
+            <div class="mode-icon-box">
+              <canvas class="menu-sprite-icon" data-icon="inbox" width="48" height="48"></canvas>
+            </div>
+            <div class="mode-info">
+              <h2>GOOD LUCK TOMORROW</h2>
+              <p>3 scene quiet evening animated note, scarf untangle &amp; bouquet ♥</p>
+            </div>
+            <span class="mode-arrow">►</span>
+          </button>
+
           <button class="mode-card mode-story" data-nav="story">
             <div class="mode-badge">4 ACTS</div>
             <div class="mode-icon-box">
@@ -344,7 +356,7 @@
         </div>
 
         <div class="arena-frame">
-          <canvas id="story-canvas" width="640" height="360"></canvas>
+          <canvas id="story-canvas" width="640" height="360" tabindex="0"></canvas>
 
           <div id="story-dialogue-overlay" class="dialogue-overlay hidden">
             <div id="story-dialogue-box" class="dialogue-box pixel-panel">
@@ -505,7 +517,7 @@
         </div>
 
         <div class="arena-frame">
-          <canvas id="fight-canvas" width="640" height="360"></canvas>
+          <canvas id="fight-canvas" width="640" height="360" tabindex="0"></canvas>
 
           <!-- Pre/Post Fight Dialogue Overlay -->
           <div id="dialogue-overlay" class="dialogue-overlay hidden">
@@ -567,14 +579,14 @@
 
         <!-- Keyboard Quick Legend (Desktop) -->
         <div class="controls-strip" id="controls-strip">
-          <span><strong>MOVE / CROUCH:</strong> WASD / ARROWS</span>
-          <span><strong>JUMP:</strong> SPACE / W</span>
-          <span><strong>PUNCH:</strong> LEFT CLICK or U/I/O</span>
-          <span><strong>FIREBALL / BEAM:</strong> RIGHT CLICK or ↓↘→+U</span>
-          <span><strong>SUPER:</strong> Q</span>
+          <span><strong>MOVE / CROUCH:</strong> W A S D</span>
+          <span><strong>JUMP:</strong> SPACE</span>
+          <span><strong>PUNCH:</strong> LEFT CLICK</span>
+          <span><strong>FIREBALL / KAMEHAMEHA:</strong> RIGHT CLICK</span>
+          <span><strong>SUPER / TAUNT:</strong> Q / T</span>
         </div>
 
-        <!-- On-Screen Arcade D-Pad + 6-Button Pad (Mobile / Toggleable) -->
+        <!-- On-Screen Arcade D-Pad + Touch Action Pad (Mobile / Toggleable) -->
         <div id="touch-arcade-pad" class="touch-arcade-pad">
           <div class="dpad-zone" id="touch-dpad" aria-label="Arcade D-Pad">
             <div class="dpad-cross">
@@ -587,21 +599,19 @@
           </div>
 
           <div class="arcade-center-btns">
-            <button class="pad-special-btn" id="touch-hadouken" title="Quick Heart Hadouken">♥ FIRE</button>
+            <button class="pad-special-btn" id="touch-hadouken" title="Fireball or Kamehameha Beam">🔥 / ⚡ BLAST</button>
             <button class="pad-super-btn" id="touch-super" title="Super Combo when Love Meter is 100%">★ SUPER</button>
             <button class="pad-special-btn" id="touch-taunt" style="background:#272047;border-color:#38E8FF;" title="Inside Joke Taunt">💬 TAUNT</button>
           </div>
 
-          <div class="six-button-zone" aria-label="6-Button Arcade Pad">
+          <div class="six-button-zone" aria-label="Action Pad">
             <div class="btn-row">
-              <button class="arc-btn arc-lp" data-act="LP">LP</button>
-              <button class="arc-btn arc-mp" data-act="MP">MP</button>
-              <button class="arc-btn arc-hp" data-act="HP">HP</button>
+              <button class="arc-btn arc-mp" data-act="MP">PUNCH</button>
+              <button class="arc-btn arc-hp" data-act="HP">HEAVY</button>
             </div>
             <div class="btn-row">
-              <button class="arc-btn arc-lk" data-act="LK">LK</button>
-              <button class="arc-btn arc-mk" data-act="MK">MK</button>
-              <button class="arc-btn arc-hk" data-act="HK">HK</button>
+              <button class="arc-btn arc-mk" data-act="MK">KICK</button>
+              <button class="arc-btn arc-hadou" data-act="HADOUKEN">BEAM</button>
             </div>
           </div>
         </div>
@@ -720,7 +730,7 @@
         </div>
 
         <div class="arena-frame">
-          <canvas id="date-mini-canvas" width="640" height="270"></canvas>
+          <canvas id="date-mini-canvas" width="640" height="270" tabindex="0"></canvas>
 
           <div id="date-mini-clear" class="match-result-overlay hidden">
             <div class="result-card pixel-panel">
@@ -767,6 +777,48 @@
             <button type="button" id="date-touch-jump" class="pixel-btn pixel-btn-sm">JUMP</button>
             <button type="button" id="date-touch-punch" class="pixel-btn pixel-btn-sm pixel-btn-gold">PUNCH</button>
             <button type="button" id="date-touch-blast" class="pixel-btn pixel-btn-sm pixel-btn-fire">BLAST</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7C. GOOD LUCK TOMORROW CUTSCENE ==================== -->
+      <section id="screen-goodluck" class="game-screen">
+        <div class="goodluck-topbar">
+          <div>
+            <h2 class="cal-title">★ GOOD LUCK TOMORROW ★</h2>
+            <span id="goodluck-scene-badge" class="goodluck-scene-badge">SCENE 1 · QUIET EVENING</span>
+          </div>
+          <div class="fight-topbar-btns">
+            <button type="button" id="btn-goodluck-auto" class="pixel-btn pixel-btn-xs active">AUTO: ON</button>
+            <button type="button" id="btn-goodluck-replay" class="pixel-btn pixel-btn-xs pixel-btn-gold">↻ REPLAY</button>
+          </div>
+        </div>
+
+        <div class="arena-frame">
+          <canvas id="goodluck-canvas" width="640" height="360"></canvas>
+
+          <div id="goodluck-dialogue-bar" class="dialogue-overlay">
+            <div class="dialogue-box pixel-panel goodluck-dialogue-box">
+              <div class="dialogue-content">
+                <div id="goodluck-speaker" class="dialogue-speaker">KIDDO</div>
+                <p id="goodluck-text" class="dialogue-text"></p>
+                <div class="dialogue-hint">
+                  <button type="button" id="btn-goodluck-next" class="pixel-btn pixel-btn-sm pixel-btn-gold">NEXT ►</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="goodluck-end-overlay" class="match-result-overlay hidden">
+            <div class="result-card pixel-panel" style="border-color:#FFD13B;">
+              <div class="result-badge">FOR BOODY ♥</div>
+              <h3 id="goodluck-end-title" class="result-title">YOU'VE GOT THIS TOMORROW ♥️</h3>
+              <p id="goodluck-end-sub" class="goodluck-end-sub"></p>
+              <div class="result-buttons" style="margin-top:12px;">
+                <button type="button" id="btn-goodluck-end-replay" class="pixel-btn pixel-btn-fire">↻ REPLAY</button>
+                <button type="button" id="btn-goodluck-menu" class="pixel-btn">◄ HUB MENU</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -867,6 +919,7 @@
   <script src="story-engine.js"></script>
   <script src="hub-modes.js"></script>
   <script src="date-minigame.js"></script>
+  <script src="goodluck-cutscene.js"></script>
   <script src="homepage-scene.js"></script>
   <script src="app.js"></script>
 </body>

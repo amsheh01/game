@@ -27,7 +27,7 @@
   ];
   let secretBuffer = [];
 
-  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'inbox'];
+  const SCREENS = ['prologue', 'menu', 'goodluck', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'inbox'];
 
   function showScreen(name) {
     if (currentScreen === 'fight' && name !== 'fight') {
@@ -41,6 +41,9 @@
     }
     if (currentScreen === 'date-game' && name !== 'date-game' && window.DateMiniGame) {
       window.DateMiniGame.stopLoop();
+    }
+    if (currentScreen === 'goodluck' && name !== 'goodluck' && window.GoodLuckCutscene) {
+      window.GoodLuckCutscene.stop();
     }
 
     currentScreen = name;
@@ -67,6 +70,8 @@
       renderTrophyRoom();
     } else if (name === 'date-game' && window.DateMiniGame) {
       window.DateMiniGame.startLoop();
+    } else if (name === 'goodluck' && window.GoodLuckCutscene) {
+      window.GoodLuckCutscene.start();
     }
   }
 
@@ -810,6 +815,14 @@
     initMainMenu();
     initCharacterSelect();
     if (window.DateMiniGame) window.DateMiniGame.init();
+    if (window.GoodLuckCutscene) window.GoodLuckCutscene.init();
+    const glMenuBtn = document.getElementById('btn-goodluck-menu');
+    if (glMenuBtn) {
+      glMenuBtn.addEventListener('click', () => {
+        window.AudioSFX.cancel();
+        showScreen('menu');
+      });
+    }
     const miniMenuBtn = document.getElementById('btn-date-mini-menu');
     if (miniMenuBtn) {
       miniMenuBtn.addEventListener('click', () => {

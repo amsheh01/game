@@ -95,6 +95,7 @@
       comboCount: 0,
       comboTimer: 0,
       superAura: 0,
+      jumpBuffer: 0,
       aiCooldown: 18,
       combat: cfg.combat
     };
@@ -109,6 +110,10 @@
   function startMatch({ chosenPlayerId, startStageIdx = 0, onComplete }) {
     if (!canvas) initDom();
     stop();
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    if (canvas) canvas.focus();
 
     playerId = chosenPlayerId;
     opponentId = playerId === 'him' ? 'her' : 'him';
@@ -160,6 +165,7 @@
     p1.stateFrame = 0;
     p1.hitstun = 0;
     p1.comboCount = 0;
+    p1.jumpBuffer = 0;
 
     p2.x = 470;
     p2.y = GROUND_Y;
@@ -217,7 +223,7 @@
 
   function beginRoundIntro() {
     phase = 'intro';
-    phaseFrames = 78;
+    phaseFrames = 36;
     bannerText = `ROUND ${roundNum}`;
     bannerSub = stageData.isBoss
       ? (stageData.bossTitle || 'BOSS ROUND!')
@@ -338,15 +344,18 @@
     if (!running || phase !== 'fight' || !p1) return;
     if (p1.hitstun > 0 || p1.state === 'ko') return;
 
+    const curMove = MOVE_DATA[p1.state];
+    const inCancelableRecovery = curMove && p1.stateFrame >= curMove.startup + curMove.active;
     const canAct =
       p1.state === 'idle' ||
       p1.state === 'walk' ||
       p1.state === 'crouch' ||
       p1.state === 'jump' ||
-      p1.state === 'block';
+      p1.state === 'block' ||
+      inCancelableRecovery;
     if (!canAct) return;
 
-    // Super Combo shortcut ('SUPER' / Q / Space)
+    // Super Combo shortcut ('SUPER' / Q)
     if (action === 'SUPER') {
       if (p1.loveMeter >= 100 && p1.y >= GROUND_Y - 2) {
         startMove(p1, 'super');
@@ -356,11 +365,9 @@
       return;
     }
 
-    // Explicit Hadouken quick button (for touch pad)
+    // Explicit Special / Fireball (BOODY) or Cyan Kamehameha Beam (KIDDO)
     if (action === 'HADOUKEN') {
-      if (p1.y >= GROUND_Y - 2) {
-        startMove(p1, 'hadouken');
-      }
+      startMove(p1, 'hadouken');
       return;
     }
 
@@ -617,15 +624,17 @@
 
     // Standard movement
     if (isPlayer) {
+      if (f.jumpBuffer > 0) f.jumpBuffer -= 1;
       if (f.y >= GROUND_Y - 2) {
         f.facing = opp.x >= f.x ? 1 : -1;
         const left = isDirHeld('left');
         const right = isDirHeld('right');
         const down = isDirHeld('down');
-        const up = isDirHeld('up');
+        const up = isDirHeld('up') || f.jumpBuffer > 0;
         const holdingBack = (f.facing === 1 && left) || (f.facing === -1 && right);
 
         if (up) {
+          f.jumpBuffer = 0;
           f.vy = f.combat.jumpForce;
           f.vx = left ? -f.combat.walkSpeed * 1.05 : right ? f.combat.walkSpeed * 1.05 : 0;
           f.state = 'jump';
@@ -1264,63 +1273,84 @@
     ctx.fillText(text, isPlayer ? x : x + w, y - 4);
   }
 
-  // ---- GLOBAL KEYBOARD & TOUCH BINDINGS ----
+  // ---- GLOBAL KEYBOARD, MOUSE & TOUCH BINDINGS ----
   function bindInputs() {
     window.addEventListener('keydown', (ev) => {
       if (!running) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(ev.code)) {
         ev.preventDefault();
+        ev.stopPropagation();
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+          document.activeElement.blur();
+        }
       }
 
       if (phase === 'preDialogue' || phase === 'postDialogue') {
-        if (ev.code === 'Enter' || ev.code === 'Space') {
+        if (!ev.repeat && (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'KeyE')) {
           advanceDialogue();
         }
         return;
       }
 
       if (phase === 'continue') {
-        if (ev.code === 'Enter' || ev.code === 'Space') {
+        if (!ev.repeat && (ev.code === 'Enter' || ev.code === 'Space')) {
           acceptContinueAndRevealGift();
         }
         return;
       }
 
-      if (ev.repeat) return;
       keysDown.add(ev.code);
+      if (ev.repeat) return;
 
-      const map = {
-        KeyU: 'LP',
-        KeyI: 'MP',
-        KeyO: 'HP',
-        KeyJ: 'LK',
-        KeyK: 'MK',
-        KeyL: 'HK',
-        KeyT: 'TAUNT',
-        KeyQ: 'SUPER'
-      };
-      if (map[ev.code]) {
-        triggerPlayerAttack(map[ev.code]);
+      if (ev.code === 'Space' && p1) {
+        p1.jumpBuffer = 10;
+        return;
+      }
+
+      if (ev.code === 'KeyQ') {
+        triggerPlayerAttack('SUPER');
+      } else if (ev.code === 'KeyT') {
+        triggerPlayerAttack('TAUNT');
       }
     });
 
     window.addEventListener('keyup', (ev) => {
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+      }
       keysDown.delete(ev.code);
     });
 
     const fightCanvas = document.getElementById('fight-canvas');
-    if (fightCanvas) {
-      fightCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
-      fightCanvas.addEventListener('mousedown', (e) => {
-        if (!running || phase !== 'fight') return;
-        if (e.button === 0) {
-          e.preventDefault();
-          triggerPlayerAttack('MP');
-        } else if (e.button === 2) {
-          e.preventDefault();
-          triggerPlayerAttack('HADOUKEN');
-        }
+    const fightArena = fightCanvas ? fightCanvas.closest('.arena-frame') : null;
+    [fightCanvas, fightArena].filter(Boolean).forEach((targetEl) => {
+      targetEl.addEventListener('contextmenu', (e) => {
+        if (running) e.preventDefault();
       });
+    });
+
+    const handleArenaMouseDown = (e) => {
+      if (!running) return;
+      if (e.target && e.target.closest('button, a, input, select, .dialogue-box, .result-card')) return;
+      if (phase === 'preDialogue' || phase === 'postDialogue') {
+        advanceDialogue();
+        return;
+      }
+      if (phase !== 'fight') return;
+      if (fightCanvas) fightCanvas.focus();
+      if (e.button === 2 || (e.button === 0 && e.ctrlKey)) {
+        e.preventDefault();
+        triggerPlayerAttack('HADOUKEN');
+      } else if (e.button === 0) {
+        e.preventDefault();
+        triggerPlayerAttack('MP');
+      }
+    };
+
+    if (fightArena) {
+      fightArena.addEventListener('mousedown', handleArenaMouseDown);
+    } else if (fightCanvas) {
+      fightCanvas.addEventListener('mousedown', handleArenaMouseDown);
     }
 
     // Touch D-Pad (supports dragging thumb smoothly for quarter-circle!)

@@ -1025,6 +1025,10 @@ input, textarea, select {
   aspect-ratio: 16 / 9;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  pointer-events: auto;
+  cursor: crosshair;
+  outline: none;
+  user-select: none;
 }
 
 /* Pre/Post Fight Dialogue */
@@ -1037,6 +1041,7 @@ input, textarea, select {
   justify-content: center;
   padding: 14px;
   z-index: 20;
+  pointer-events: none;
 }
 
 .dialogue-box {
@@ -1046,6 +1051,7 @@ input, textarea, select {
   gap: 12px;
   align-items: center;
   border-color: var(--border-gold);
+  pointer-events: auto;
 }
 
 #dialogue-portrait {
@@ -1089,6 +1095,7 @@ input, textarea, select {
   justify-content: center;
   padding: 14px;
   z-index: 25;
+  pointer-events: none;
 }
 
 .result-card {
@@ -1096,6 +1103,7 @@ input, textarea, select {
   max-width: 520px;
   text-align: center;
   border-color: var(--border-gold);
+  pointer-events: auto;
 }
 
 .result-badge {
@@ -1883,6 +1891,10 @@ input, textarea, select {
   aspect-ratio: 16 / 9;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  pointer-events: auto;
+  cursor: crosshair;
+  outline: none;
+  user-select: none;
 }
 
 #story-dialogue-portrait {
@@ -2444,6 +2456,10 @@ input, textarea, select {
   aspect-ratio: 640 / 270;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  pointer-events: auto;
+  cursor: crosshair;
+  outline: none;
+  user-select: none;
 }
 
 .date-mini-controls {
@@ -2518,6 +2534,55 @@ input, textarea, select {
   flex-wrap: wrap;
   gap: 6px;
   justify-content: flex-end;
+}
+
+/* ==================== GOOD LUCK TOMORROW CUTSCENE ==================== */
+.goodluck-card-highlight {
+  border-color: var(--border-gold);
+  box-shadow: 0 5px 0 #07050e, 0 0 18px rgba(255, 77, 121, 0.25);
+}
+
+.goodluck-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.goodluck-scene-badge {
+  display: inline-block;
+  font-size: 8px;
+  color: var(--accent-cyan);
+  margin-top: 4px;
+}
+
+#goodluck-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}
+
+.goodluck-dialogue-box {
+  background: rgba(18, 16, 30, 0.94);
+  border-color: var(--accent-pink);
+}
+
+.goodluck-end-sub {
+  font-size: 9px;
+  line-height: 1.65;
+  color: var(--text-main);
+  margin: 8px 0;
+}
+
+#btn-goodluck-auto.active {
+  background: #1d5738;
+  border-color: var(--accent-green);
 }
 
 /* Responsive Tweaks */

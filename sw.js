@@ -2,7 +2,7 @@
    SW.JS — Offline-First PWA Service Worker for SKYLINE 911
    ========================================================================== */
 
-const CACHE_NAME = 'skyline-911-pwa-v9';
+const CACHE_NAME = 'skyline-911-pwa-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './story-engine.js',
   './hub-modes.js',
   './date-minigame.js',
+  './goodluck-cutscene.js',
   './homepage-scene.js',
   './app.js'
 ];
