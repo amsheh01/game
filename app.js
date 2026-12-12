@@ -249,7 +249,7 @@
       window.AudioSFX.confirm();
       sec.classList.add('prologue-leaving');
       setTimeout(() => {
-        showScreen('menu');
+        showScreen('goodluck');
       }, 420);
     };
 
@@ -817,12 +817,13 @@
     if (window.DateMiniGame) window.DateMiniGame.init();
     if (window.GoodLuckCutscene) window.GoodLuckCutscene.init();
     const glMenuBtn = document.getElementById('btn-goodluck-menu');
-    if (glMenuBtn) {
-      glMenuBtn.addEventListener('click', () => {
-        window.AudioSFX.cancel();
+    const glSkipBtn = document.getElementById('btn-goodluck-skip');
+    [glMenuBtn, glSkipBtn].filter(Boolean).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.AudioSFX.confirm();
         showScreen('menu');
       });
-    }
+    });
     const miniMenuBtn = document.getElementById('btn-date-mini-menu');
     if (miniMenuBtn) {
       miniMenuBtn.addEventListener('click', () => {

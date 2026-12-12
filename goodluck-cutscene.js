@@ -621,6 +621,19 @@
         autoBtn.classList.toggle('active', autoPlay);
       });
     }
+
+    window.addEventListener('keydown', (e) => {
+      if (!running || e.repeat) return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        if (stage === 'end_card') {
+          window.AudioSFX.confirm();
+          if (window.ArcadeRouter) window.ArcadeRouter.showScreen('menu');
+        } else {
+          advanceScene();
+        }
+      }
+    });
   }
 
   window.GoodLuckCutscene = {
