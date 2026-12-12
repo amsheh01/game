@@ -350,10 +350,9 @@ window.STORY_CONFIG = {
       "Right now, I just need you to be okay and be well for tomorrow's exam.",
       "Do your best. it's all going to go fine at the end of the day."
     ],
-    scene2Caption: 'Slowly untangling the knots together and wrapping up warm side by side ♥',
     scene3Line: 'We worry too much till we see how small the bubble is from the outside.',
     endCardTitle: "YOU'VE GOT THIS TOMORROW ♥️",
-    endCardSub: 'Sleep well, breathe easy, and go crush that exam. Your Kiddo is cheering for you!'
+    endCardSub: ''
   },
 
   // 3D. 4-ACT WALKABLE STORYLINE MODE (Chronological Interactive Story)

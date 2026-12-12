@@ -162,50 +162,29 @@
     const nextBtn = document.getElementById('btn-goodluck-next');
     if (!box || !speakerEl || !textEl) return;
 
-    if (stage === 'end_card') {
-      box.classList.add('hidden');
-      if (stepBadge) stepBadge.textContent = 'FINALE ♥';
-      return;
-    }
-
-    box.classList.remove('hidden');
-
-    if (stage === 's1_walk') {
-      if (stepBadge) stepBadge.textContent = 'SCENE 1 · QUIET EVENING';
-      speakerEl.textContent = 'QUIET EVENING';
-      speakerEl.style.color = '#38E8FF';
-      textEl.textContent = 'Kiddo walks gently up to Boody...';
-      if (nextBtn) nextBtn.textContent = 'NEXT ►';
-    } else if (stage === 's1_line') {
+    if (stage === 's1_line') {
+      box.classList.remove('hidden');
       if (stepBadge) stepBadge.textContent = `SCENE 1 · ${lineIdx + 1} / ${lines.length}`;
-      speakerEl.textContent = 'KIDDO (CONCERNED & GENTLE)';
+      speakerEl.textContent = 'KIDDO';
       speakerEl.style.color = '#FF4D79';
       textEl.textContent = `"${lines[lineIdx] || ''}"`;
       if (nextBtn) nextBtn.textContent = 'NEXT ►';
-    } else if (stage === 's2_untangle') {
-      if (stepBadge) stepBadge.textContent = 'SCENE 2 · UNTANGLING TOGETHER';
-      speakerEl.textContent = 'KIDDO & BOODY';
-      speakerEl.style.color = '#FFD13B';
-      textEl.textContent = 'A tangled knitted scarf sits between them. Gently untangling it together...';
-      if (nextBtn) nextBtn.textContent = 'NEXT ►';
-    } else if (stage === 's2_wrap') {
-      if (stepBadge) stepBadge.textContent = 'SCENE 2 · WARM SIDE BY SIDE';
-      speakerEl.textContent = 'KIDDO & BOODY';
-      speakerEl.style.color = '#FFD13B';
-      textEl.textContent = cfg.scene2Caption || 'Wrapped warmly in the scarf side by side ♥';
-      if (nextBtn) nextBtn.textContent = 'NEXT ►';
-    } else if (stage === 's3_bouquet') {
-      if (stepBadge) stepBadge.textContent = 'SCENE 3 · THE BOUQUET';
-      speakerEl.textContent = 'KIDDO → BOODY';
-      speakerEl.style.color = '#FF4D79';
-      textEl.textContent = 'Kiddo smiles softly and hands Boody a colorful flower bouquet...';
-      if (nextBtn) nextBtn.textContent = 'NEXT ►';
     } else if (stage === 's3_quote') {
-      if (stepBadge) stepBadge.textContent = 'SCENE 3 · REFLECTION';
-      speakerEl.textContent = 'QUIET REFLECTION ♥';
+      box.classList.remove('hidden');
+      if (stepBadge) stepBadge.textContent = 'SCENE 3';
+      speakerEl.textContent = 'KIDDO ♥';
       speakerEl.style.color = '#38E8FF';
       textEl.textContent = `"${cfg.scene3Line || ''}"`;
       if (nextBtn) nextBtn.textContent = 'FINISH ♥';
+    } else {
+      // No narrating text during silent visual animation beats
+      box.classList.add('hidden');
+      if (stepBadge) {
+        if (stage === 's1_walk') stepBadge.textContent = 'SCENE 1';
+        else if (stage === 's2_untangle' || stage === 's2_wrap') stepBadge.textContent = 'SCENE 2';
+        else if (stage === 's3_bouquet') stepBadge.textContent = 'SCENE 3';
+        else if (stage === 'end_card') stepBadge.textContent = 'FINALE ♥';
+      }
     }
   }
 
@@ -252,7 +231,7 @@
       kiddoX += (294 - kiddoX) * 0.08;
       boodyX += (346 - boodyX) * 0.08;
       if (tick % 28 === 0) spawnWarmSparks(320, 198, 2);
-      if (autoPlay && stageTick >= 170) {
+      if (stageTick >= 115) {
         advanceScene();
       }
     } else if (stage === 's3_bouquet') {
