@@ -23,7 +23,8 @@
     messages: `${ROOM_PREFIX}_love_messages`,
     memories: `${ROOM_PREFIX}_unlocked_memories`,
     coopMeta: `${ROOM_PREFIX}_coop_meta`,
-    calendarEvents: `${ROOM_PREFIX}_calendar_events`
+    calendarEvents: `${ROOM_PREFIX}_calendar_events`,
+    lovedNoticed: `${ROOM_PREFIX}_loved_noticed`
   };
 
   const listeners = {
@@ -32,6 +33,7 @@
     memories: new Set(),
     coopMeta: new Set(),
     calendarEvents: new Set(),
+    lovedNoticed: new Set(),
     mode: new Set()
   };
 
@@ -120,6 +122,24 @@
     if (!localStorage.getItem(KEYS.calendarEvents)) {
       localStorage.setItem(KEYS.calendarEvents, JSON.stringify([]));
     }
+
+    if (!localStorage.getItem(KEYS.lovedNoticed)) {
+      const seeds = (window.STORY_CONFIG && Array.isArray(window.STORY_CONFIG.LOVED_NOTICED_SEEDS))
+        ? window.STORY_CONFIG.LOVED_NOTICED_SEEDS
+        : [];
+      const seededList = seeds.map((s, idx) => {
+        const parsed = s.date ? Date.parse(`${s.date}T12:00:00`) : NaN;
+        return {
+          id: s.id || `seed-loved-${idx + 1}`,
+          player: s.player === 'him' ? 'him' : 'her',
+          date: s.date || new Date(now - (idx + 1) * 86400000).toISOString().slice(0, 10),
+          text: (s.text || '').trim().slice(0, 160),
+          createdAt: Number.isNaN(parsed) ? now - (idx + 1) * 86400000 : parsed,
+          isSeed: true
+        };
+      });
+      localStorage.setItem(KEYS.lovedNoticed, JSON.stringify(seededList));
+    }
   }
 
   function readLocal(channel) {
@@ -169,7 +189,7 @@
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
-    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed'].forEach(emitLocal);
   }
 
   async function initFirebaseModular() {
@@ -200,7 +220,7 @@
     seedInitialLocalData();
     // Emit initial local cache immediately while Firebase CDN module loads
     notifyModeListeners();
-    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed'].forEach(emitLocal);
     initFirebaseModular();
   }
 
@@ -266,6 +286,17 @@
         (err) => switchToLocalFallback(err)
       )
     );
+
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('loved_noticed'), fs.orderBy('createdAt', 'desc'), fs.limit(100)),
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          listeners.lovedNoticed.forEach((cb) => cb(items));
+        },
+        (err) => switchToLocalFallback(err)
+      )
+    );
   }
 
   function uid() {
@@ -311,6 +342,51 @@
       listeners.calendarEvents.add(cb);
       if (!isLiveFirebase) cb(readLocal('calendarEvents'));
       return () => listeners.calendarEvents.delete(cb);
+    },
+
+    subscribeLovedNoticed(cb) {
+      listeners.lovedNoticed.add(cb);
+      if (!isLiveFirebase) cb(readLocal('lovedNoticed'));
+      return () => listeners.lovedNoticed.delete(cb);
+    },
+
+    async addLovedNoticed({ player, date, text }) {
+      const cleanText = (text || '').trim().slice(0, 160);
+      if (!cleanText) return null;
+      const entry = {
+        player: player === 'him' ? 'him' : 'her',
+        date: date || new Date().toISOString().slice(0, 10),
+        text: cleanText,
+        createdAt: Date.now()
+      };
+      if (isLiveFirebase && db && fs) {
+        try {
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_loved_noticed`), entry);
+          this.recordActivityDay();
+          return { id: ref.id, ...entry };
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const localEntry = { id: uid(), ...entry };
+      const list = [localEntry, ...readLocal('lovedNoticed')].slice(0, 100);
+      writeLocal('lovedNoticed', list);
+      this.recordActivityDay();
+      return localEntry;
+    },
+
+    async deleteLovedNoticed(id) {
+      if (!id) return;
+      if (isLiveFirebase && db && fs) {
+        try {
+          await fs.deleteDoc(fs.doc(db, `${ROOM_PREFIX}_loved_noticed`, id));
+          return;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const list = readLocal('lovedNoticed').filter((item) => item.id !== id);
+      writeLocal('lovedNoticed', list);
     },
 
     async addCalendarEvent({ dateKey, title, note, icon, addedBy }) {

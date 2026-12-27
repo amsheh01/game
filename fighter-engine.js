@@ -130,7 +130,7 @@
     skyClearing = false;
     stopContinueCountdown();
     document.getElementById('continue-overlay').classList.add('hidden');
-    document.getElementById('apology-gift-overlay').classList.add('hidden');
+    document.getElementById('appreciation-gift-overlay').classList.add('hidden');
 
     p1 = createFighter(playerId, 170, 1, false);
     p2 = createFighter(opponentId, 470, -1, true);
@@ -263,14 +263,14 @@
     document.getElementById('continue-overlay').classList.add('hidden');
     window.AudioSFX.victory();
 
-    const gift = window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
-    document.getElementById('apology-heading').textContent = gift.heading;
-    document.getElementById('apology-letter-body').textContent = gift.letter;
-    document.getElementById('apology-gift-title').textContent = gift.giftTitle;
-    document.getElementById('apology-gift-desc').textContent = gift.giftDescription;
-    document.getElementById('apology-coop-banner').textContent =
-      gift.finaleBanner || 'BOODY & KIDDO: COOP FOR LIFE';
-    document.getElementById('apology-gift-overlay').classList.remove('hidden');
+    const gift = window.STORY_CONFIG.APPRECIATION_LETTER_AND_GIFT || window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
+    document.getElementById('appreciation-heading').textContent = gift.heading;
+    document.getElementById('appreciation-letter-body').textContent = gift.letter;
+    document.getElementById('appreciation-gift-title').textContent = gift.giftTitle;
+    document.getElementById('appreciation-gift-desc').textContent = gift.giftDescription;
+    document.getElementById('appreciation-coop-banner').textContent =
+      gift.finaleBanner || 'BOODY & KIDDO: CO-OP FOR LIFE';
+    document.getElementById('appreciation-gift-overlay').classList.remove('hidden');
   }
 
   function stop() {
@@ -285,7 +285,7 @@
     document.getElementById('dialogue-overlay').classList.add('hidden');
     document.getElementById('match-result-overlay').classList.add('hidden');
     document.getElementById('continue-overlay').classList.add('hidden');
-    document.getElementById('apology-gift-overlay').classList.add('hidden');
+    document.getElementById('appreciation-gift-overlay').classList.add('hidden');
   }
 
   // ---- INPUT READING & MOTION BUFFER ----
@@ -854,9 +854,9 @@
       skyClearing = true;
       const herFighter = p1.id === 'her' ? p1 : p2;
       const himFighter = p1.id === 'him' ? p1 : p2;
-      herFighter.state = 'offer_peace_gift';
+      herFighter.state = 'offer_gift';
       himFighter.state = 'victory';
-      bannerSub = 'KIDDO\'S PEACE OFFERING: FLOWERS & ICED COFFEE!';
+      bannerSub = 'ALWAYS IN YOUR CORNER: FLOWERS & ICED COFFEE!';
     } else {
       bannerSub = `${winner.name} WINS ROUND ${roundNum}!`;
     }
@@ -1008,7 +1008,7 @@
           if (stageData.isFinale) {
             const herFighter = p1.id === 'her' ? p1 : p2;
             const himFighter = p1.id === 'him' ? p1 : p2;
-            herFighter.state = 'offer_peace_gift';
+            herFighter.state = 'offer_gift';
             himFighter.state = 'victory';
           }
           window.AudioSFX.victory();
@@ -1048,7 +1048,7 @@
 
     if (playerWon) {
       const mem = stageData.memoryCard;
-      badge.textContent = stageData.isPeaceStage ? 'PEACE OFFERING ACCEPTED ♥' : mem.stageLabel;
+      badge.textContent = stageData.isFinale ? 'CO-OP FOR LIFE ♥' : mem.stageLabel;
       title.textContent = `MEMORY UNLOCKED: ${mem.title}`;
       memBox.innerHTML = `
         <div style="color:#00e5ff;font-family:'Press Start 2P',monospace;font-size:8px;margin-bottom:4px;">${mem.dateTag}</div>
@@ -1433,7 +1433,7 @@
     const giftDoneBtn = document.getElementById('btn-gift-close');
     if (giftDoneBtn) {
       giftDoneBtn.addEventListener('click', () => {
-        document.getElementById('apology-gift-overlay').classList.add('hidden');
+        document.getElementById('appreciation-gift-overlay').classList.add('hidden');
         showMatchResultOverlay(true);
       });
     }

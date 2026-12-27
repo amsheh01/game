@@ -1,8 +1,8 @@
 /* ==========================================================================
    GOODLUCK-CUTSCENE.JS — "GOOD LUCK TOMORROW" 3-Scene 16-Bit Cutscene
-   Scene 1: Quiet evening sky, Boody upset & Kiddo gently reassuring (6 lines)
+   Scene 1: Quiet evening sky, Kiddo warmly checking in & cheering Boody on
    Scene 2: Untangling the knitted scarf/blanket & wrapping up side by side
-   Scene 3: Colorful 16 bit bouquet, relieved smile & final bubble reflection
+   Scene 3: Colorful 16 bit bouquet, bright smile & final bubble reflection
    ========================================================================== */
 
 (function () {
@@ -508,8 +508,8 @@
     drawEveningBackground();
 
     if (stage === 's1_walk' || stage === 's1_line') {
-      drawActor('her', kiddoX, 248, 1, 'concerned', { walking: stage === 's1_walk' });
-      drawActor('him', boodyX, 248, -1, 'upset');
+      drawActor('her', kiddoX, 248, 1, 'gentle', { walking: stage === 's1_walk' });
+      drawActor('him', boodyX, 248, -1, 'normal');
       if (stage === 's1_line') {
         // Gentle pixel speech pointer above Kiddo
         ctx.fillStyle = '#12101E';

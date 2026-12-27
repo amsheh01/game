@@ -6,12 +6,12 @@
    ========================================================================== */
 
 window.STORY_CONFIG = {
-  // 0A. OPENING APOLOGY PROLOGUE (First screen on load — Edit anytime!)
+  // 0A. OPENING APPRECIATION PROLOGUE (First screen on load — Edit anytime!)
   OPENING_PROLOGUE: {
     seal: '♥ FROM YOUR KIDDO ♥',
-    title: 'FOR YOU · BEFORE WE PLAY',
+    title: 'FOR YOU.WHAT MY HEART SEES',
     body:
-      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I created this little world as a way to show you all the other sides of my love for you, from where we started, to every day ahead.",
+      "My eyes notice the easy things. The way you walk into a room, the way you smile, the way you always look like you belong at the top. My heart is the one that actually appreciates them. Every quiet effort, every steady moment, every little way you care. I built this world to hold onto what my eyes see and what my heart never wants to stop noticing.",
     buttonText: 'PRESS START / ENTER OUR WORLD →'
   },
 
@@ -20,7 +20,7 @@ window.STORY_CONFIG = {
   DATING_START_DATE: '2024-09-11',
   ANNIVERSARY_MONTH_DAY: '09-11',
   ANNIVERSARY_LABEL: '9/11 OFFICIAL ANNIVERSARY',
-  COUPLE_TAGLINE: 'OFFICIAL DATE 9/11 · COOP FOREVER',
+  COUPLE_TAGLINE: 'OFFICIAL DATE 9/11 · CO-OP FOREVER',
 
   // 1. FIGHTERS ("BOODY" & "KIDDO") — Customize names, colors, stats & taunts!
   CHARACTERS: {
@@ -62,7 +62,6 @@ window.STORY_CONFIG = {
         jacket: '#181920',
         jacketShade: '#2A2C38',
         crest: '#EAEAEA',
-        wristband: '#2D6CDF',
         pants: '#1E202B',
         sneakers: '#181920',
         sneakerSole: '#4A4E60',
@@ -270,8 +269,8 @@ window.STORY_CONFIG = {
     {
       id: 'stage-4',
       number: 4,
-      title: 'THE PEACE OFFERING',
-      location: 'RAINY ROOFTOP FINALE',
+      title: 'ALWAYS IN YOUR CORNER',
+      location: 'STARRY ROOFTOP FINALE',
       theme: 'rainy_rooftop',
       aiAggression: 0.74,
       roundsToWin: 2,
@@ -279,47 +278,47 @@ window.STORY_CONFIG = {
       isBoss: false,
       isFinale: true,
       vsQuote: {
-        him: '"No storm lasts forever. I\'m right here with flowers, iced coffee, and all my heart."',
-        her: '"Through any storm, I built this world to choose your happiness every single day."'
+        him: '"No matter what the day brings, I\'m always in your corner with flowers, iced coffee, and all my heart."',
+        her: '"I built this world to hold onto what my eyes see and what my heart appreciates in you every day."'
       },
       preDialogue: {
         him: [
-          { speaker: 'her', text: 'I know things got stormy and I\'m truly sorry for any hurt I caused. Let\'s clear these clouds together.' },
-          { speaker: 'him', text: 'Bring your best heart combo. I\'m listening and right here on your team.' }
+          { speaker: 'her', text: 'Every quiet effort, every steady moment—my heart sees all of it. Ready for our rooftop finale?' },
+          { speaker: 'him', text: 'Bring your best heart combo. Always in your corner, always on your team.' }
         ],
         her: [
-          { speaker: 'her', text: 'I built this whole world for your happiness, to clear the rain and show you every side of my love for you.' },
-          { speaker: 'him', text: 'Show me everything you\'ve got, then let\'s see those stars come out.' }
+          { speaker: 'her', text: 'I built this whole world to celebrate what my eyes see and what my heart never wants to stop noticing in you.' },
+          { speaker: 'him', text: 'Show me everything you\'ve got, then let\'s watch those stars come out together.' }
         ]
       },
       postDialogue: {
         him: [
-          { speaker: 'her', text: 'Look up, the rain stopped and the stars came out! Here are pixel flowers, your favorite iced coffee, and a peace offering from your Kiddo.' }
+          { speaker: 'her', text: 'Look up, the stars came out! Here are pixel flowers, your favorite iced coffee, and everything my heart appreciates in you.' }
         ],
         her: [
-          { speaker: 'her', text: 'The sky cleared! Here are flowers, iced coffee, and my whole heart. Thank you for always being my partner, Boody.' }
+          { speaker: 'her', text: 'The sky lit up with stars! Here are flowers, iced coffee, and my whole heart. Thank you for always being my partner, Boody.' }
         ]
       },
       memoryCard: {
         id: 'mem-4',
         stageLabel: 'FINALE TROPHY',
-        title: 'THE PEACE OFFERING',
-        dateTag: 'STAGE 4 · COOP FOR LIFE',
-        description: 'Kiddo\'s peace offering to Boody: pixel flowers, iced coffee, a starry sky after the rain, and a promise to always protect each other\'s happiness.',
-        quote: '"BOODY & KIDDO: COOP FOR LIFE"'
+        title: 'ALWAYS IN YOUR CORNER',
+        dateTag: 'STAGE 4 · CO-OP FOR LIFE',
+        description: 'Pixel flowers, iced coffee, a starry rooftop sky, and celebrating every quiet effort and steady moment together.',
+        quote: '"BOODY & KIDDO: CO-OP FOR LIFE"'
       }
     }
   ],
 
-  // 3. FINALE "CONTINUE? 9... 8..." APOLOGY LETTER & GIFT (KIDDO -> BOODY, Edit anytime!)
-  APOLOGY_LETTER_AND_GIFT: {
-    heading: 'FOR BOODY · FROM YOUR KIDDO',
+  // 3. FINALE "CONTINUE? 9... 8..." APPRECIATION LETTER & GIFT (KIDDO -> BOODY, Edit anytime!)
+  APPRECIATION_LETTER_AND_GIFT: {
+    heading: 'WHAT MY HEART SEES · FOR BOODY',
     letter:
-      "I'm truly sorry for any hurt or distress I've caused you. In pursuit of your happiness, I made this entire arcade world so you can always see how deeply I care about our story, from our 9/11 chapter, to every inside joke, to every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
+      "Every quiet effort, every steady moment, every little way you care—my heart notices and appreciates all of it. I made this entire arcade world to hold onto our story, from our 9/11 chapter to every inside joke and every single day ahead. Here are pixel flowers, an iced coffee, and all my love.",
     giftTitle: '★ KIDDO\'S GIFT TO BOODY · REDEEMABLE ANYTIME ★',
     giftDescription:
-      '1x Coffee & Date Night on me + your favorite meal + unlimited patience and hugs ♥',
-    finaleBanner: 'BOODY & KIDDO: COOP FOR LIFE'
+      '1x Coffee & Date Night on me + your favorite meal + unlimited cheering and hugs ♥',
+    finaleBanner: 'BOODY & KIDDO: CO-OP FOR LIFE'
   },
 
   // 3B. VITAL SAFETY DISCLAIMER (Shown before entering 6-button SF2 Fight Mode)
@@ -331,11 +330,12 @@ window.STORY_CONFIG = {
 
   // 3C. QUOTABLE MARQUEE (Daily quotes & reflections shown on the Arcade Hub)
   DAILY_QUOTES: [
+    '“What the eyes see, the heart remembers and mine keeps choosing you.”',
     '“We worry too much till we see how small the bubble is from the outside.”',
-    '“In pursuit of your happiness, every level in this world is built for you.”',
+    '“Every level in this world is built to hold onto what my heart appreciates in you.”',
     '“Official since 9/11. Our story stays undefeated.”',
     '“No matter how many rounds life throws at us, it’s always Boody & Kiddo.”',
-    '“Even after a rainy rooftop, our sky always clears into stars.”',
+    '“Even under a quiet night sky, our rooftop always lights up with stars.”',
     '“One iced coffee, one smile, and a lifetime of adventures together.”'
   ],
 
@@ -343,16 +343,56 @@ window.STORY_CONFIG = {
   GOOD_LUCK_CUTSCENE: {
     title: 'GOOD LUCK TOMORROW',
     scene1Lines: [
-      "I'm sorry for disturbing you...",
-      "I care about everything you say. truly, I'm always interested.",
-      "I struggle with concentration for reasons I'm actively working on, so please know I never brush you off.",
-      "I try hard to listen, understand, and be present with you. I hope you never get any other impression.",
-      "Right now, I just need you to be okay and be well for tomorrow's exam.",
-      "Do your best. it's all going to go fine at the end of the day."
+      "Just checking in on my favorite person. I'm proud of you, and I know you've got it all.",
+      "I love hearing everything you share, and I admire every quiet effort you put into your goals.",
+      "You always walk into a room like you belong at the top, and tomorrow is no different.",
+      "Take a deep breath, stay steady, and trust all the work you've already put in.",
+      "I'm always in your corner, cheering you on for tomorrow's exam.",
+      "Do your best. You've got this, and it's all going to go great at the end of the day."
     ],
     scene3Line: 'We worry too much till we see how small the bubble is from the outside.',
     endCardTitle: "YOU'VE GOT THIS TOMORROW ♥️",
     endCardSub: ''
+  },
+
+  // 3F. "THINGS I LOVED & NOTICED TODAY" SEED ENTRIES (Swap in real ones anytime!)
+  // Format: { id: 'seed-loved-1', player: 'her' | 'him', date: 'YYYY-MM-DD', text: '...' }
+  LOVED_NOTICED_SEEDS: [
+    // Placeholder 1 — Swap with a real thing you noticed & loved today:
+    {
+      id: 'seed-loved-1',
+      player: 'her',
+      date: '2026-12-26',
+      text: 'The steady, calm way you walked into the room and made everything feel lighter.'
+    },
+    // Placeholder 2 — Swap with a quiet effort or thoughtful detail you appreciated:
+    {
+      id: 'seed-loved-2',
+      player: 'her',
+      date: '2026-12-25',
+      text: 'Every little check-in you sent even while juggling a super busy day.'
+    },
+    // Placeholder 3 — Swap with a favorite moment from Boody or Kiddo:
+    {
+      id: 'seed-loved-3',
+      player: 'him',
+      date: '2026-12-24',
+      text: 'The way your smile shows up the exact second you take the first sip of iced coffee.'
+    }
+  ],
+
+  // 3G. "TODAY'S AUDIO TRACK" SOUND TEST DECK (Update your daily song anytime!)
+  // - audioUrl: local .mp3 (e.g. './audio/song.mp3') or direct audio URL.
+  //             Leave empty ('') to play the built-in 16-bit cozy chiptune loop.
+  // - externalLink: optional Spotify / YouTube / SoundCloud URL for fallback button.
+  // - bpm: tempo used to sync Kiddo & Boody's pixel dance bounce (default 112).
+  TODAYS_AUDIO_TRACK: {
+    title: 'STARLIGHT CO-OP (SOUND TEST 01)',
+    artist: 'SKYLINE 911 · DAILY PICK',
+    note: 'Picked this track to celebrate every quiet effort and every bright moment with you.',
+    audioUrl: '',
+    externalLink: '',
+    bpm: 112
   },
 
   // 3D. 4-ACT WALKABLE STORYLINE MODE (Chronological Interactive Story)
@@ -627,19 +667,19 @@ window.STORY_CONFIG = {
         isFinale: true,
         dialogue: {
           him: [
-            { speaker: 'narrator', text: 'ON THE CALL · KIDDO\'S VOICE IS SHAKING THROUGH TEARS...' },
-            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Through tears) "Boody, I\'m sorry I\'m crying on the phone right now... I\'ve been so scared to lose you since Venom night."' },
+            { speaker: 'narrator', text: 'ON THE CALL · KIDDO\'S VOICE IS FULL OF EMOTION...' },
+            { speaker: 'her', expr: 'crying', bubble: '*emotional call*', text: '(Through happy tears) "Boody, I just had to call you tonight... ever since Venom night, I realized how much you mean to me."' },
             { speaker: 'her', expr: 'crying', text: '"I\'m deeply in love with you. From the moment I sent \'Hi bestie\', I just wanted to be close to you forever."' },
-            { speaker: 'him', expr: 'blush', text: '"Hey Kiddo, don\'t cry. You could never lose me. I\'ve been falling for you the whole time too."' },
-            { speaker: 'her', expr: 'offer_peace_gift', text: '"Then here is my gift to you, Boody: pixel flowers, your favorite iced coffee, and a whole world built for your happiness!"' },
-            { speaker: 'narrator', text: '★ BOODY & KIDDO: COOP FOR LIFE ★' }
+            { speaker: 'him', expr: 'blush', text: '"Hey Kiddo, don\'t cry. You\'ve always got me. I\'ve been falling for you the whole time too."' },
+            { speaker: 'her', expr: 'offer_gift', text: '"Then here is my gift to you, Boody: pixel flowers, your favorite iced coffee, and a whole world built for what my heart sees in you!"' },
+            { speaker: 'narrator', text: '★ BOODY & KIDDO: CO-OP FOR LIFE ★' }
           ],
           her: [
-            { speaker: 'narrator', text: 'ON THE CALL · TEARS FALLING AS YOU FINALLY SPEAK YOUR HEART...' },
-            { speaker: 'her', expr: 'crying', bubble: '*crying on call*', text: '(Crying softly) "Boody, I\'m sorry for calling like this. I just couldn\'t sleep holding it in anymore. I\'m in love with you, and I refuse to lose you."' },
+            { speaker: 'narrator', text: 'ON THE CALL · HEART FULL AS YOU FINALLY SPEAK YOUR FEELINGS...' },
+            { speaker: 'her', expr: 'crying', bubble: '*emotional call*', text: '(Voice trembling with emotion) "Boody, I couldn\'t sleep holding it in anymore. I\'m completely in love with you, and I always want to be in your corner."' },
             { speaker: 'him', expr: 'blush', text: '"Breathe, Kiddo. I\'m right here and I\'m not going anywhere. I love you too, so much."' },
-            { speaker: 'her', expr: 'offer_peace_gift', text: '"And this whole 16 bit world, plus flowers and iced coffee, is my gift to you. From your Kiddo ♥"' },
-            { speaker: 'narrator', text: '★ BOODY & KIDDO: COOP FOR LIFE ★' }
+            { speaker: 'her', expr: 'offer_gift', text: '"And this whole 16 bit world, plus flowers and iced coffee, is my gift to you. From your Kiddo ♥"' },
+            { speaker: 'narrator', text: '★ BOODY & KIDDO: CO-OP FOR LIFE ★' }
           ]
         }
       }
@@ -792,6 +832,6 @@ window.STORY_CONFIG = {
     { id: 'hungry', label: 'HUNGRY', color: '#38e57c' },
     { id: 'sleepy', label: 'SLEEPY', color: '#a29bfe' },
     { id: 'hyped', label: 'HYPED', color: '#E62E45' },
-    { id: 'sorry', label: 'PEACE?', color: '#f8a5c2' }
+    { id: 'grateful', label: 'GRATEFUL', color: '#f8a5c2' }
   ]
 };
