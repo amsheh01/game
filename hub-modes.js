@@ -389,6 +389,8 @@
     initSharedCalendar();
     initSleepWidget();
     initLovedNoticedLog();
+    initHeartbeatTap();
+    initDoodleFridge();
   }
 
   // ---- 4. HOMEPAGE SHARED CALENDAR ----
@@ -809,6 +811,322 @@
       li.appendChild(topRow);
       li.appendChild(body);
       archiveList.appendChild(li);
+    });
+  }
+
+  // ---- 7. LIVE HEARTBEAT TAP ("THINKING OF YOU" REAL-TIME PULSE) ----
+  let lastHeartbeatSeenId = null;
+  let heartbeatInitialized = false;
+  let heartbeatToastTimer = null;
+
+  function triggerHeartbeatShower(senderId, isRemote) {
+    const layer = document.getElementById('heartbeat-burst-layer');
+    if (layer) {
+      const colors = senderId === 'her'
+        ? ['#FF4D79', '#FFD13B', '#FF8FB1', '#FFF6E5']
+        : ['#38E8FF', '#FF4D79', '#FFD13B', '#FFF6E5'];
+      for (let i = 0; i < 18; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'hb-float-heart';
+        heart.textContent = i % 4 === 0 ? '★' : '♥';
+        heart.style.left = `${8 + Math.random() * 84}%`;
+        heart.style.color = colors[i % colors.length];
+        heart.style.fontSize = `${14 + Math.floor(Math.random() * 14)}px`;
+        heart.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+        heart.style.animationDuration = `${(1.8 + Math.random() * 1.1).toFixed(2)}s`;
+        layer.appendChild(heart);
+        setTimeout(() => heart.remove(), 3200);
+      }
+    }
+
+    if (window.AudioSFX && window.AudioSFX.heartbeat) {
+      window.AudioSFX.heartbeat();
+    }
+
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(isRemote ? [90, 70, 140, 70, 90] : [65, 55, 110]);
+      }
+    } catch (_) {}
+
+    const toast = document.getElementById('heartbeat-toast');
+    if (toast) {
+      const who = senderId === 'her' ? 'KIDDO' : 'BOODY';
+      toast.textContent = isRemote
+        ? `♥ ${who} SENT A HEARTBEAT · THINKING OF YOU! ♥`
+        : `♥ HEARTBEAT SENT FROM ${who}! ♥`;
+      toast.classList.remove('hidden', 'from-him', 'from-her');
+      toast.classList.add(senderId === 'her' ? 'from-her' : 'from-him');
+      if (heartbeatToastTimer) clearTimeout(heartbeatToastTimer);
+      heartbeatToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4200);
+    }
+  }
+
+  function initHeartbeatTap() {
+    const btn = document.getElementById('btn-heartbeat-tap');
+    const statusEl = document.getElementById('heartbeat-status');
+    if (!btn) return;
+
+    btn.addEventListener('click', async () => {
+      btn.classList.remove('pulsing');
+      void btn.offsetWidth;
+      btn.classList.add('pulsing');
+      triggerHeartbeatShower(activeIdentity, false);
+      if (window.FirebaseSync && window.FirebaseSync.sendHeartbeat) {
+        const res = await window.FirebaseSync.sendHeartbeat({ player: activeIdentity });
+        if (res && res.id) lastHeartbeatSeenId = res.id;
+      }
+    });
+
+    if (window.FirebaseSync && window.FirebaseSync.subscribeHeartbeats) {
+      window.FirebaseSync.subscribeHeartbeats((list) => {
+        const sorted = [...(list || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const latest = sorted[0];
+
+        if (statusEl) {
+          if (latest) {
+            const who = latest.player === 'her' ? 'KIDDO' : 'BOODY';
+            statusEl.textContent = `LAST: ${who} · ${formatTimeAgo(latest.createdAt)}`;
+          } else {
+            statusEl.textContent = 'TAP TO SEND A LIVE PULSE ♥';
+          }
+        }
+
+        if (latest && latest.id) {
+          if (
+            heartbeatInitialized &&
+            latest.id !== lastHeartbeatSeenId &&
+            latest.player !== activeIdentity &&
+            (latest.createdAt || 0) >= PAGE_BOOT_TS - 3000
+          ) {
+            triggerHeartbeatShower(latest.player, true);
+          }
+          lastHeartbeatSeenId = latest.id;
+        }
+        heartbeatInitialized = true;
+      });
+    }
+  }
+
+  // ---- 8. PIXEL FRIDGE-MAGNET DOODLE PAD (16x16 REAL-TIME CANVAS) ----
+  const DOODLE_GRID = 16;
+  const DOODLE_PALETTE = [
+    { key: '1', name: 'Hot Pink', color: '#FF4D79' },
+    { key: '2', name: 'Cyan', color: '#38E8FF' },
+    { key: '3', name: 'Gold', color: '#FFD13B' },
+    { key: '4', name: 'Cream', color: '#FFF6E5' },
+    { key: '5', name: 'Coral', color: '#F08A5D' },
+    { key: '6', name: 'Mint', color: '#38e57c' },
+    { key: '7', name: 'Lavender', color: '#a29bfe' },
+    { key: '8', name: 'Coffee', color: '#8B5A3C' },
+    { key: '9', name: 'Ink', color: '#12101E' },
+    { key: '.', name: 'Eraser', color: '' }
+  ];
+  const DOODLE_COLOR_MAP = Object.fromEntries(DOODLE_PALETTE.map((c) => [c.key, c.color]));
+
+  let doodleBuffer = new Array(DOODLE_GRID * DOODLE_GRID).fill('.');
+  let selectedDoodleColor = '1';
+  let doodleDrawing = false;
+
+  function renderPixelGridToCanvas(canvas, pixelStr, showGridLines) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const w = canvas.width;
+    const h = canvas.height;
+    const cell = w / DOODLE_GRID;
+
+    ctx.fillStyle = '#0D0B1A';
+    ctx.fillRect(0, 0, w, h);
+
+    if (showGridLines) {
+      ctx.fillStyle = 'rgba(86, 75, 138, 0.22)';
+      for (let i = 1; i < DOODLE_GRID; i++) {
+        ctx.fillRect(Math.round(i * cell), 0, 1, h);
+        ctx.fillRect(0, Math.round(i * cell), w, 1);
+      }
+    }
+
+    if (!pixelStr) return;
+    for (let i = 0; i < DOODLE_GRID * DOODLE_GRID && i < pixelStr.length; i++) {
+      const ch = pixelStr[i];
+      const col = DOODLE_COLOR_MAP[ch];
+      if (!col) continue;
+      const gx = i % DOODLE_GRID;
+      const gy = Math.floor(i / DOODLE_GRID);
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.floor(gx * cell), Math.floor(gy * cell), Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+
+  function initDoodleFridge() {
+    const drawCanvas = document.getElementById('doodle-draw-canvas');
+    const paletteBox = document.getElementById('doodle-palette');
+    const clearBtn = document.getElementById('btn-doodle-clear');
+    const form = document.getElementById('doodle-pin-form');
+    if (!drawCanvas || !paletteBox) return;
+
+    const repaintEditor = () => {
+      renderPixelGridToCanvas(drawCanvas, doodleBuffer.join(''), true);
+    };
+
+    // Build palette swatches
+    paletteBox.innerHTML = '';
+    DOODLE_PALETTE.forEach((sw) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `doodle-swatch ${sw.key === selectedDoodleColor ? 'active' : ''} ${sw.key === '.' ? 'is-eraser' : ''}`;
+      b.title = sw.name;
+      b.dataset.key = sw.key;
+      if (sw.color) {
+        b.style.background = sw.color;
+      } else {
+        b.textContent = '✕';
+      }
+      b.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        selectedDoodleColor = sw.key;
+        paletteBox.querySelectorAll('.doodle-swatch').forEach((el) =>
+          el.classList.toggle('active', el.dataset.key === selectedDoodleColor)
+        );
+      });
+      paletteBox.appendChild(b);
+    });
+
+    const paintFromPointer = (ev) => {
+      const rect = drawCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const gx = Math.floor(((ev.clientX - rect.left) / rect.width) * DOODLE_GRID);
+      const gy = Math.floor(((ev.clientY - rect.top) / rect.height) * DOODLE_GRID);
+      if (gx < 0 || gx >= DOODLE_GRID || gy < 0 || gy >= DOODLE_GRID) return;
+      const idx = gy * DOODLE_GRID + gx;
+      if (doodleBuffer[idx] !== selectedDoodleColor) {
+        doodleBuffer[idx] = selectedDoodleColor;
+        repaintEditor();
+      }
+    };
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      doodleDrawing = true;
+      try { drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      paintFromPointer(e);
+    });
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!doodleDrawing) return;
+      e.preventDefault();
+      paintFromPointer(e);
+    });
+    const stopDrawing = () => { doodleDrawing = false; };
+    drawCanvas.addEventListener('pointerup', stopDrawing);
+    drawCanvas.addEventListener('pointercancel', stopDrawing);
+    drawCanvas.addEventListener('pointerleave', stopDrawing);
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        window.AudioSFX.cancel();
+        doodleBuffer.fill('.');
+        repaintEditor();
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pixels = doodleBuffer.join('');
+        if (!/[^.]/.test(pixels)) {
+          window.AudioSFX.cancel();
+          return;
+        }
+        const captionInput = document.getElementById('doodle-caption-input');
+        const caption = captionInput ? captionInput.value.trim() : '';
+        if (window.FirebaseSync && window.FirebaseSync.pinDoodle) {
+          await window.FirebaseSync.pinDoodle({
+            player: activeIdentity,
+            caption,
+            pixels
+          });
+        }
+        window.AudioSFX.confirm();
+        if (captionInput) captionInput.value = '';
+      });
+    }
+
+    repaintEditor();
+
+    if (window.FirebaseSync && window.FirebaseSync.subscribeDoodles) {
+      window.FirebaseSync.subscribeDoodles((list) => {
+        renderPinnedDoodles(list, repaintEditor);
+      });
+    }
+  }
+
+  function renderPinnedDoodles(list, repaintEditor) {
+    const featuredCanvas = document.getElementById('doodle-featured-canvas');
+    const featuredMeta = document.getElementById('doodle-featured-meta');
+    const featuredCaption = document.getElementById('doodle-featured-caption');
+    const gallery = document.getElementById('doodle-mini-gallery');
+    if (!featuredCanvas || !gallery) return;
+
+    const sorted = [...(list || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const latest = sorted[0];
+
+    if (!latest) {
+      renderPixelGridToCanvas(featuredCanvas, '', true);
+      if (featuredMeta) featuredMeta.textContent = 'FRIDGE EMPTY · DRAW ONE!';
+      if (featuredCaption) featuredCaption.textContent = 'Pin your first 16-bit magnet ♥';
+      gallery.innerHTML = '';
+      return;
+    }
+
+    const who = latest.player === 'her' ? 'KIDDO' : 'BOODY';
+    renderPixelGridToCanvas(featuredCanvas, latest.pixels, false);
+    if (featuredMeta) {
+      featuredMeta.textContent = `BY ${who} · ${formatTimeAgo(latest.createdAt)}`;
+      featuredMeta.className = `doodle-featured-meta is-${latest.player}`;
+    }
+    if (featuredCaption) {
+      featuredCaption.textContent = latest.caption ? `“${latest.caption}”` : 'Pinned on our fridge ♥';
+    }
+
+    gallery.innerHTML = '';
+    sorted.slice(0, 8).forEach((item) => {
+      const wrap = document.createElement('div');
+      wrap.className = `doodle-thumb-wrap is-${item.player}`;
+      wrap.title = `${item.player === 'her' ? 'KIDDO' : 'BOODY'}${item.caption ? ': ' + item.caption : ''} (click to load into editor)`;
+
+      const thumb = document.createElement('canvas');
+      thumb.width = 48;
+      thumb.height = 48;
+      thumb.className = 'doodle-thumb-canvas';
+      renderPixelGridToCanvas(thumb, item.pixels, false);
+
+      thumb.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        if (item.pixels && item.pixels.length === DOODLE_GRID * DOODLE_GRID) {
+          doodleBuffer = item.pixels.split('');
+          if (repaintEditor) repaintEditor();
+        }
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'doodle-thumb-del';
+      del.title = 'Remove magnet';
+      del.textContent = '✕';
+      del.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        window.AudioSFX.cancel();
+        if (window.FirebaseSync && window.FirebaseSync.deleteDoodle) {
+          window.FirebaseSync.deleteDoodle(item.id);
+        }
+      });
+
+      wrap.appendChild(thumb);
+      wrap.appendChild(del);
+      gallery.appendChild(wrap);
     });
   }
 

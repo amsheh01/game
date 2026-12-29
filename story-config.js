@@ -367,19 +367,60 @@ window.STORY_CONFIG = {
     */
   ],
 
-  // 3G. "TODAY'S AUDIO TRACK" SOUND TEST DECK (Update your daily song anytime!)
+  // 3G. "TODAY'S AUDIO TRACK" RETRO JUKEBOX (Update your daily songs anytime!)
   // - audioUrl: local .mp3 (e.g. './audio/song.mp3') or direct audio URL.
-  //             Leave empty ('') to play the built-in 16-bit Beethoven Symphony No. 9 ("Ode to Joy").
+  //             Leave empty ('') to play the built-in 16-bit synthPreset.
+  // - synthPreset: 'beethoven9' | 'clair_de_lune' | 'gymnopedie1' | 'starlight_coop'
   // - externalLink: optional Spotify / YouTube / SoundCloud URL for fallback button.
-  // - bpm: tempo used to sync playback & Kiddo + Boody's pixel dance bounce (default 116).
+  // - bpm: tempo used to sync playback & Kiddo + Boody's pixel dance bounce.
   TODAYS_AUDIO_TRACK: {
     title: 'SYMPHONY NO. 9 · ODE TO JOY',
     artist: 'LUDWIG VAN BEETHOVEN',
     note: 'A joyful classic while we celebrate every quiet effort and bright moment together.',
     audioUrl: '',
     externalLink: '',
+    synthPreset: 'beethoven9',
     bpm: 116
   },
+
+  AUDIO_JUKEBOX_TRACKS: [
+    {
+      title: 'SYMPHONY NO. 9 · ODE TO JOY',
+      artist: 'LUDWIG VAN BEETHOVEN',
+      note: 'A joyful classic while we celebrate every quiet effort and bright moment together.',
+      audioUrl: '',
+      externalLink: '',
+      synthPreset: 'beethoven9',
+      bpm: 116
+    },
+    {
+      title: 'CLAIR DE LUNE (16-BIT NIGHT)',
+      artist: 'CLAUDE DEBUSSY',
+      note: 'Soft moonlight, slow sway, and quiet late-night talks under the skyline.',
+      audioUrl: '',
+      externalLink: '',
+      synthPreset: 'clair_de_lune',
+      bpm: 82
+    },
+    {
+      title: 'GYMNOPÉDIE NO. 1 (PIXEL LO-FI)',
+      artist: 'ERIK SATIE',
+      note: 'Warm cozy cafe soundtrack for iced coffee sips and steady moments.',
+      audioUrl: '',
+      externalLink: '',
+      synthPreset: 'gymnopedie1',
+      bpm: 88
+    },
+    {
+      title: 'STARLIGHT CO-OP (ARCADE MIX)',
+      artist: 'SKYLINE 911 · ORIGINAL',
+      note: 'Upbeat 16-bit chiptune groove for our favorite co-op adventures.',
+      audioUrl: '',
+      externalLink: '',
+      synthPreset: 'starlight_coop',
+      bpm: 112
+    }
+  ],
 
   // 3D. 4-ACT WALKABLE STORYLINE MODE (Chronological Interactive Story)
   STORY_ACTS: [
