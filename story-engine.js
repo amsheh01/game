@@ -35,11 +35,23 @@
   const partner = {
     x: 492,
     y: 210,
+    z: 0,
     dir: 'left',
+    facingX: -1,
     moving: false,
+    crouching: false,
+    punching: false,
+    charging: false,
     expr: 'normal',
-    visible: true
+    visible: true,
+    isLiveRemote: false
   };
+
+  let liveStateMap = { him: null, her: null };
+  let liveSubscribed = false;
+  let lastLivePublishAt = 0;
+  let lastLocalBlastAt = 0;
+  let lastRemoteBlastAt = 0;
 
   let cinemaDiscussed = false;
   let activeBubble = null;
@@ -62,6 +74,35 @@
 
   const keysDown = new Set();
   const touchDirs = { up: false, down: false, left: false, right: false };
+
+  function ensureLiveSubscription() {
+    if (liveSubscribed || !window.FirebaseSync || !window.FirebaseSync.subscribeLiveState) return;
+    liveSubscribed = true;
+    window.FirebaseSync.subscribeLiveState((map) => {
+      liveStateMap = map || { him: null, her: null };
+    });
+  }
+
+  function publishStoryLiveState(force = false) {
+    if (!running || !window.FirebaseSync || !window.FirebaseSync.publishLiveState) return;
+    const now = Date.now();
+    if (!force && now - lastLivePublishAt < 95) return;
+    lastLivePublishAt = now;
+    window.FirebaseSync.publishLiveState(playerId, {
+      mode: 'story',
+      actIdx: actIndex,
+      x: Math.round(player.x),
+      y: Math.round(player.y),
+      z: Math.round(player.z),
+      dir: player.dir,
+      facingX: player.facingX,
+      moving: player.moving,
+      crouching: player.crouching,
+      punching: player.punchTimer > 0,
+      charging: player.chargeTimer > 0,
+      blastAt: lastLocalBlastAt
+    });
+  }
 
   function initDom() {
     canvas = document.getElementById('story-canvas');
@@ -486,6 +527,64 @@
 
     player.x = Math.max(36, Math.min(W - 36, player.x));
     player.y = Math.max(158, Math.min(H - 28, player.y));
+
+    // ---- LIVE 2P CO-OP PARTNER SYNC ----
+    ensureLiveSubscription();
+    publishStoryLiveState(false);
+
+    const remote = liveStateMap[partnerId];
+    const isPartnerLiveHere =
+      remote &&
+      window.FirebaseSync &&
+      window.FirebaseSync.isFresh(remote, 12000) &&
+      remote.mode === 'story' &&
+      remote.actIdx === actIndex;
+
+    if (isPartnerLiveHere) {
+      partner.visible = true;
+      partner.isLiveRemote = true;
+      partner.x += (remote.x - partner.x) * 0.3;
+      partner.y += (remote.y - partner.y) * 0.3;
+      partner.z += ((remote.z || 0) - partner.z) * 0.35;
+      partner.dir = remote.dir || 'left';
+      partner.facingX = remote.facingX || -1;
+      partner.moving = Boolean(remote.moving);
+      partner.crouching = Boolean(remote.crouching);
+      partner.punching = Boolean(remote.punching);
+      partner.charging = Boolean(remote.charging);
+
+      if (remote.blastAt && remote.blastAt > lastRemoteBlastAt) {
+        lastRemoteBlastAt = remote.blastAt;
+        if (partnerId === 'her') {
+          beams.push({
+            x: partner.x + partner.facingX * 20,
+            y: partner.y - 30 - partner.z,
+            dir: partner.facingX,
+            age: 0,
+            maxAge: 22
+          });
+          window.AudioSFX.superActivate();
+        } else {
+          projectiles.push({
+            owner: { id: 'him' },
+            x: partner.x + partner.facingX * 26,
+            y: partner.y - 30 - partner.z,
+            dir: partner.facingX,
+            speed: 6.2,
+            color: '#FFD13B',
+            core: '#FFF6E5',
+            isSuper: false
+          });
+          window.AudioSFX.hadouken();
+        }
+      }
+    } else {
+      partner.isLiveRemote = false;
+      partner.z = 0;
+      partner.crouching = false;
+      partner.punching = false;
+      partner.charging = false;
+    }
   }
 
   function triggerStoryJump() {
@@ -508,10 +607,12 @@
       maxAge: 11
     });
     window.AudioSFX.hitLight();
+    publishStoryLiveState(true);
   }
 
   function triggerStorySpecial() {
     if (!running || mode !== 'explore') return;
+    lastLocalBlastAt = Date.now();
     if (playerId === 'her') {
       if (player.chargeTimer <= 0) {
         player.chargeTimer = 10;
@@ -530,6 +631,7 @@
       });
       window.AudioSFX.hadouken();
     }
+    publishStoryLiveState(true);
   }
 
   function renderEnvironment() {
@@ -897,6 +999,19 @@
         );
       } else {
         window.PixelSprites.drawTopDownCharacter(ctx, { ...partner, id: partnerId, scale: 3 }, tick);
+        if (partner.isLiveRemote) {
+          const tag = partnerId === 'her' ? '★ P2 KIDDO' : '★ P1 BOODY';
+          const col = partnerId === 'her' ? '#FF4D79' : '#38E8FF';
+          ctx.fillStyle = 'rgba(18, 16, 30, 0.85)';
+          ctx.fillRect(Math.round(partner.x - 40), Math.round(partner.y - 74 - (partner.z || 0)), 80, 13);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(Math.round(partner.x - 40), Math.round(partner.y - 74 - (partner.z || 0)), 80, 13);
+          ctx.fillStyle = col;
+          ctx.font = '6px "Press Start 2P", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(tag, Math.round(partner.x), Math.round(partner.y - 65 - (partner.z || 0)));
+        }
       }
     });
 

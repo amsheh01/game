@@ -26,7 +26,9 @@
     calendarEvents: `${ROOM_PREFIX}_calendar_events`,
     lovedNoticed: `${ROOM_PREFIX}_loved_noticed`,
     heartbeats: `${ROOM_PREFIX}_heartbeats`,
-    doodles: `${ROOM_PREFIX}_doodles`
+    doodles: `${ROOM_PREFIX}_doodles`,
+    presence: `${ROOM_PREFIX}_presence`,
+    liveState: `${ROOM_PREFIX}_live_state`
   };
 
   const listeners = {
@@ -38,6 +40,8 @@
     lovedNoticed: new Set(),
     heartbeats: new Set(),
     doodles: new Set(),
+    presence: new Set(),
+    liveState: new Set(),
     mode: new Set()
   };
 
@@ -163,14 +167,25 @@
     if (!localStorage.getItem(KEYS.doodles)) {
       localStorage.setItem(KEYS.doodles, JSON.stringify([]));
     }
+
+    if (!localStorage.getItem(KEYS.presence)) {
+      localStorage.setItem(KEYS.presence, JSON.stringify({ him: null, her: null }));
+    }
+
+    if (!localStorage.getItem(KEYS.liveState)) {
+      localStorage.setItem(KEYS.liveState, JSON.stringify({ him: null, her: null }));
+    }
   }
 
   function readLocal(channel) {
     try {
       const raw = localStorage.getItem(KEYS[channel]);
+      if (channel === 'presence' || channel === 'liveState') {
+        return raw ? JSON.parse(raw) : { him: null, her: null };
+      }
       return raw ? JSON.parse(raw) : [];
     } catch (_) {
-      return [];
+      return (channel === 'presence' || channel === 'liveState') ? { him: null, her: null } : [];
     }
   }
 
@@ -212,7 +227,7 @@
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
-    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed', 'heartbeats', 'doodles'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed', 'heartbeats', 'doodles', 'presence', 'liveState'].forEach(emitLocal);
   }
 
   async function initFirebaseModular() {
@@ -243,7 +258,7 @@
     seedInitialLocalData();
     // Emit initial local cache immediately while Firebase CDN module loads
     notifyModeListeners();
-    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed', 'heartbeats', 'doodles'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed', 'heartbeats', 'doodles', 'presence', 'liveState'].forEach(emitLocal);
     initFirebaseModular();
   }
 
@@ -342,6 +357,38 @@
         (err) => switchToLocalFallback(err)
       )
     );
+
+    unsubs.push(
+      fs.onSnapshot(
+        colRef('presence'),
+        (snap) => {
+          const map = { him: null, her: null };
+          snap.docs.forEach((d) => {
+            if (d.id === 'him' || d.id === 'her') {
+              map[d.id] = d.data();
+            }
+          });
+          listeners.presence.forEach((cb) => cb(map));
+        },
+        (err) => switchToLocalFallback(err)
+      )
+    );
+
+    unsubs.push(
+      fs.onSnapshot(
+        colRef('live_state'),
+        (snap) => {
+          const map = { him: null, her: null };
+          snap.docs.forEach((d) => {
+            if (d.id === 'him' || d.id === 'her') {
+              map[d.id] = d.data();
+            }
+          });
+          listeners.liveState.forEach((cb) => cb(map));
+        },
+        (err) => switchToLocalFallback(err)
+      )
+    );
   }
 
   function uid() {
@@ -393,6 +440,65 @@
       listeners.lovedNoticed.add(cb);
       if (!isLiveFirebase) cb(readLocal('lovedNoticed'));
       return () => listeners.lovedNoticed.delete(cb);
+    },
+
+    subscribePresence(cb) {
+      listeners.presence.add(cb);
+      if (!isLiveFirebase) cb(readLocal('presence'));
+      return () => listeners.presence.delete(cb);
+    },
+
+    async updatePresence({ player, screen, subMode = '' }) {
+      const pid = player === 'her' ? 'her' : 'him';
+      const entry = {
+        player: pid,
+        screen: screen || 'menu',
+        subMode: String(subMode || ''),
+        updatedAt: Date.now()
+      };
+      if (isLiveFirebase && db && fs) {
+        try {
+          await fs.setDoc(fs.doc(db, `${ROOM_PREFIX}_presence`, pid), entry, { merge: true });
+          return entry;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const cur = readLocal('presence');
+      const next = { him: cur.him || null, her: cur.her || null, [pid]: entry };
+      writeLocal('presence', next);
+      return entry;
+    },
+
+    subscribeLiveState(cb) {
+      listeners.liveState.add(cb);
+      if (!isLiveFirebase) cb(readLocal('liveState'));
+      return () => listeners.liveState.delete(cb);
+    },
+
+    async publishLiveState(player, payload) {
+      const pid = player === 'her' ? 'her' : 'him';
+      const entry = {
+        ...payload,
+        player: pid,
+        updatedAt: Date.now()
+      };
+      if (isLiveFirebase && db && fs) {
+        try {
+          await fs.setDoc(fs.doc(db, `${ROOM_PREFIX}_live_state`, pid), entry);
+          return entry;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const cur = readLocal('liveState');
+      const next = { him: cur.him || null, her: cur.her || null, [pid]: entry };
+      writeLocal('liveState', next);
+      return entry;
+    },
+
+    isFresh(entry, maxAgeMs = 18000) {
+      return Boolean(entry && entry.updatedAt && (Date.now() - entry.updatedAt) < maxAgeMs);
     },
 
     subscribeHeartbeats(cb) {
