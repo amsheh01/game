@@ -775,7 +775,8 @@
     px(1, rightLegY + 1, 3, 2, isHer ? (p.sneakers || '#F5F6FA') : (p.sneakers || '#181920'));
 
     // Torso / Jacket
-    px(-5, -11, 10, 7, OUTLINE);
+    const ty = -11;
+    px(-5, ty, 10, 7, OUTLINE);
     if (isHer) {
       px(-4, -10, 8, 5, p.jacket || '#F5F6FA');
       px(-4, -7, 8, 2, p.jacketShade || '#D5D9E4');
