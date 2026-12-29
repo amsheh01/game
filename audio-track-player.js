@@ -19,7 +19,7 @@
   const W = 420;
   const H = 156;
   const OUTLINE = '#12101E';
-  const CHIPTUNE_DURATION = 32; // seconds per cycle for built-in Sound Test loop
+  const TOTAL_STEPS = 128; // 16 measures of 4/4 (8 eighth-note steps per measure)
 
   let canvas = null;
   let ctx = null;
@@ -32,9 +32,10 @@
   // HTML5 Audio element (completely independent from AudioSFX)
   let audioEl = null;
 
-  // Built-in 16-bit Sound Test chiptune synth (own AudioContext, independent from AudioSFX)
+  // Built-in 16-bit Beethoven Symphony No. 9 synth (own AudioContext, independent from AudioSFX)
   let musicCtx = null;
   let masterGain = null;
+  let warmFilter = null;
   let synthTimerId = null;
   let synthStep = 0;
   let synthElapsed = 0;
@@ -55,36 +56,113 @@
     size: i % 4 === 0 ? 3 : 2
   }));
 
-  // Warm 16-bit SNES-inspired melody & bassline (in Hz, 0 = rest, 32 eighth-note steps)
-  const MELODY_NOTES = [
-    523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
-    440.00, 0, 523.25, 659.25, 587.33, 0, 0, 0,
-    523.25, 0, 659.25, 783.99, 880.00, 0, 783.99, 659.25,
-    587.33, 659.25, 523.25, 0, 523.25, 0, 0, 0
-  ];
-  const BASS_NOTES = [
-    130.81, 0, 196.00, 0, 146.83, 0, 196.00, 0,
-    174.61, 0, 220.00, 0, 196.00, 0, 146.83, 0,
-    130.81, 0, 196.00, 0, 174.61, 0, 220.00, 0,
-    196.00, 0, 146.83, 0, 130.81, 0, 196.00, 0
-  ];
-  const ARP_CHORDS = [
-    [261.63, 329.63, 392.00], // C
-    [220.00, 261.63, 329.63], // Am
-    [174.61, 220.00, 261.63], // F
-    [196.00, 246.94, 293.66]  // G
-  ];
+  // Exact D Major frequencies for Beethoven's Symphony No. 9, Op. 125 ("Ode to Joy")
+  const N = {
+    E2: 82.41, F2s: 92.50, G2: 98.00, A2: 110.00, B2: 123.47,
+    D3: 146.83, E3: 164.81, F3s: 185.00, G3: 196.00, A3: 220.00,
+    G4: 392.00, A4: 440.00, B4: 493.88, C5s: 554.37,
+    D5: 587.33, E5: 659.25, F5s: 739.99, G5: 783.99, A5: 880.00
+  };
+
+  function expandVoice(events) {
+    const slots = new Array(TOTAL_STEPS).fill(null);
+    let pos = 0;
+    events.forEach(([freq, eighths]) => {
+      if (pos < TOTAL_STEPS && freq) {
+        slots[pos] = { freq, eighths };
+      }
+      pos += eighths;
+    });
+    return slots;
+  }
+
+  // Lead Melody: Beethoven Symphony No. 9 — Movement IV "Ode to Joy" (A - A' - B - A'')
+  const BEETHOVEN_LEAD = expandVoice([
+    // Phrase A (Measures 1-4)
+    [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
+    [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
+    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+    [N.F5s, 3], [N.E5, 1], [N.E5, 4],
+    // Phrase A' (Measures 5-8)
+    [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
+    [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
+    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+    [N.E5, 3], [N.D5, 1], [N.D5, 4],
+    // Phrase B (Measures 9-12)
+    [N.E5, 2], [N.E5, 2], [N.F5s, 2], [N.D5, 2],
+    [N.E5, 2], [N.F5s, 1], [N.G5, 1], [N.F5s, 2], [N.D5, 2],
+    [N.E5, 2], [N.F5s, 1], [N.G5, 1], [N.F5s, 2], [N.E5, 2],
+    [N.D5, 2], [N.E5, 2], [N.A4, 4],
+    // Phrase A'' Finale (Measures 13-16)
+    [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
+    [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
+    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+    [N.E5, 3], [N.D5, 1], [N.D5, 4]
+  ]);
+
+  // Strings / Alto Harmony in rich D-major thirds & sixths
+  const BEETHOVEN_HARMONY = expandVoice([
+    // Phrase A
+    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+    [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
+    [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+    [N.D5, 3], [N.C5s, 1], [N.C5s, 4],
+    // Phrase A'
+    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+    [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
+    [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+    [N.C5s, 3], [N.A4, 1], [N.A4, 4],
+    // Phrase B
+    [N.C5s, 2], [N.C5s, 2], [N.D5, 2], [N.A4, 2],
+    [N.C5s, 2], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.A4, 2],
+    [N.C5s, 2], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.C5s, 2],
+    [N.B4, 2], [N.C5s, 2], [N.G4, 4],
+    // Phrase A'' Finale
+    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+    [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
+    [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+    [N.C5s, 3], [N.A4, 1], [N.A4, 4]
+  ]);
+
+  // Cello / Bass counterpoint
+  const BEETHOVEN_BASS = expandVoice([
+    // Phrase A
+    [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
+    [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
+    [N.D3, 2], [N.B2, 2], [N.A2, 2], [N.D3, 2],
+    [N.A2, 4], [N.A2, 2], [N.E2, 2],
+    // Phrase A'
+    [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
+    [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
+    [N.B2, 2], [N.G2, 2], [N.A2, 2], [N.D3, 2],
+    [N.A2, 4], [N.D3, 4],
+    // Phrase B
+    [N.A2, 2], [N.E3, 2], [N.D3, 2], [N.F2s, 2],
+    [N.A2, 4], [N.D3, 2], [N.F2s, 2],
+    [N.A2, 4], [N.D3, 2], [N.A2, 2],
+    [N.B2, 2], [N.E2, 2], [N.A2, 4],
+    // Phrase A'' Finale
+    [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
+    [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
+    [N.B2, 2], [N.G2, 2], [N.A2, 2], [N.D3, 2],
+    [N.A2, 4], [N.D3, 4]
+  ]);
 
   function getTrackCfg() {
     const raw = (window.STORY_CONFIG && window.STORY_CONFIG.TODAYS_AUDIO_TRACK) || {};
     return {
-      title: raw.title || 'STARLIGHT CO-OP (SOUND TEST 01)',
-      artist: raw.artist || 'SKYLINE 911 · DAILY PICK',
-      note: raw.note || 'Put this on whenever you want a reminder of how much my heart appreciates you.',
+      title: raw.title || 'SYMPHONY NO. 9 · ODE TO JOY',
+      artist: raw.artist || 'LUDWIG VAN BEETHOVEN',
+      note: raw.note || 'A joyful classic while we celebrate every quiet effort and bright moment together.',
       audioUrl: (raw.audioUrl || '').trim(),
       externalLink: (raw.externalLink || '').trim(),
-      bpm: Number(raw.bpm) > 40 && Number(raw.bpm) < 220 ? Number(raw.bpm) : 112
+      bpm: Number(raw.bpm) > 40 && Number(raw.bpm) < 220 ? Number(raw.bpm) : 116
     };
+  }
+
+  function getSynthLoopDuration() {
+    const cfg = getTrackCfg();
+    return TOTAL_STEPS * (60 / cfg.bpm / 2);
   }
 
   function formatTime(sec) {
@@ -95,14 +173,21 @@
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  // ---- INDEPENDENT BUILT-IN 16-BIT SYNTH (USED WHEN audioUrl IS EMPTY) ----
+  // ---- INDEPENDENT BUILT-IN 16-BIT BEETHOVEN SYNTH (USED WHEN audioUrl IS EMPTY) ----
   function ensureMusicCtx() {
     if (!musicCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       musicCtx = new AudioCtx();
+      warmFilter = musicCtx.createBiquadFilter();
+      warmFilter.type = 'lowpass';
+      warmFilter.frequency.setValueAtTime(2400, musicCtx.currentTime);
+      warmFilter.Q.setValueAtTime(0.7, musicCtx.currentTime);
+
       masterGain = musicCtx.createGain();
-      masterGain.gain.setValueAtTime(isMusicMuted ? 0 : 0.24, musicCtx.currentTime);
+      masterGain.gain.setValueAtTime(isMusicMuted ? 0 : 0.28, musicCtx.currentTime);
+
+      warmFilter.connect(masterGain);
       masterGain.connect(musicCtx.destination);
     }
     if (musicCtx.state === 'suspended') {
@@ -114,70 +199,81 @@
   function scheduleSynthStep() {
     if (!isPlaying || usingExternalFile) return;
     const ac = ensureMusicCtx();
-    if (!ac || !masterGain) return;
+    if (!ac || !warmFilter) return;
 
     const cfg = getTrackCfg();
     const eighthDur = 60 / cfg.bpm / 2;
     const now = ac.currentTime;
-    const idx = synthStep % MELODY_NOTES.length;
+    const idx = synthStep % TOTAL_STEPS;
 
-    const playNote = (freq, dur, type, vol) => {
+    const playVoice = (freq, eighths, type, peakVol, attack = 0.018) => {
       if (!freq) return;
+      const dur = Math.max(0.08, eighths * eighthDur * 0.94);
       const osc = ac.createOscillator();
       const g = ac.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.015);
+      g.gain.linearRampToValueAtTime(peakVol, now + attack);
+      g.gain.setValueAtTime(peakVol * 0.82, now + Math.max(attack + 0.02, dur * 0.72));
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g);
-      g.connect(masterGain);
+      g.connect(warmFilter);
       osc.start(now);
-      osc.stop(now + dur + 0.02);
+      osc.stop(now + dur + 0.03);
     };
 
-    // Lead melody
-    const mel = MELODY_NOTES[idx];
-    if (mel) playNote(mel, eighthDur * 1.45, 'square', 0.16);
-
-    // Warm triangle bass
-    const bass = BASS_NOTES[idx];
-    if (bass) playNote(bass, eighthDur * 1.6, 'triangle', 0.28);
-
-    // Soft arpeggio shimmer
-    const chord = ARP_CHORDS[Math.floor(idx / 8) % ARP_CHORDS.length];
-    const arpFreq = chord[idx % chord.length] * 2;
-    playNote(arpFreq, eighthDur * 0.75, 'triangle', 0.08);
-
-    // Gentle beat pulse kick on quarter beats
-    if (idx % 2 === 0) {
-      const kickOsc = ac.createOscillator();
-      const kickGain = ac.createGain();
-      kickOsc.type = 'sine';
-      kickOsc.frequency.setValueAtTime(115, now);
-      kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
-      kickGain.gain.setValueAtTime(0.22, now);
-      kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      kickOsc.connect(kickGain);
-      kickGain.connect(masterGain);
-      kickOsc.start(now);
-      kickOsc.stop(now + 0.11);
+    // Lead melody (warm 16-bit strings + brass blend; grand lift on Phrase A'' measures 13-16)
+    const lead = BEETHOVEN_LEAD[idx];
+    const isGrandFinale = idx >= 96;
+    if (lead) {
+      playVoice(lead.freq, lead.eighths, 'square', isGrandFinale ? 0.14 : 0.11, 0.018);
+      playVoice(lead.freq, lead.eighths, 'triangle', isGrandFinale ? 0.18 : 0.14, 0.022);
     }
 
-    synthStep = (synthStep + 1) % MELODY_NOTES.length;
+    // Alto / String harmony
+    const harm = BEETHOVEN_HARMONY[idx];
+    if (harm) {
+      playVoice(harm.freq, harm.eighths, 'triangle', isGrandFinale ? 0.14 : 0.10, 0.025);
+    }
+
+    // Cello / Bass counterpoint
+    const bass = BEETHOVEN_BASS[idx];
+    if (bass) {
+      playVoice(bass.freq, bass.eighths, 'triangle', 0.24, 0.02);
+    }
+
+    // Soft orchestral timpani pulse on quarter beats (stronger on downbeats)
+    if (idx % 2 === 0) {
+      const isDownbeat = idx % 8 === 0;
+      const timpOsc = ac.createOscillator();
+      const timpGain = ac.createGain();
+      timpOsc.type = 'sine';
+      timpOsc.frequency.setValueAtTime(isDownbeat ? 146.83 : 110.0, now); // D3 / A2 timpani tuning!
+      timpOsc.frequency.exponentialRampToValueAtTime(isDownbeat ? 73.42 : 55.0, now + 0.11);
+      timpGain.gain.setValueAtTime(isDownbeat ? 0.2 : 0.1, now);
+      timpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      timpOsc.connect(timpGain);
+      timpGain.connect(warmFilter);
+      timpOsc.start(now);
+      timpOsc.stop(now + 0.13);
+    }
+
+    synthStep = (synthStep + 1) % TOTAL_STEPS;
   }
 
   function startSynthLoop() {
     stopSynthLoop();
     const cfg = getTrackCfg();
-    const stepMs = Math.round((60 / cfg.bpm / 2) * 1000);
+    const stepMs = (60 / cfg.bpm / 2) * 1000;
+    const loopDur = getSynthLoopDuration();
     ensureMusicCtx();
     synthLastTs = performance.now();
     scheduleSynthStep();
     synthTimerId = setInterval(() => {
       if (!isPlaying || usingExternalFile) return;
       const now = performance.now();
-      synthElapsed = (synthElapsed + (now - synthLastTs) / 1000) % CHIPTUNE_DURATION;
+      synthElapsed = (synthElapsed + (now - synthLastTs) / 1000) % loopDur;
       synthLastTs = now;
       scheduleSynthStep();
       updateProgressUI();
@@ -239,9 +335,10 @@
       durEl.textContent = dur > 0 ? formatTime(dur) : '--:--';
       seekEl.value = dur > 0 ? String(Math.min(1000, Math.round((cur / dur) * 1000))) : '0';
     } else {
+      const loopDur = getSynthLoopDuration();
       curEl.textContent = formatTime(synthElapsed);
-      durEl.textContent = formatTime(CHIPTUNE_DURATION);
-      seekEl.value = String(Math.min(1000, Math.round((synthElapsed / CHIPTUNE_DURATION) * 1000)));
+      durEl.textContent = formatTime(loopDur);
+      seekEl.value = String(Math.min(1000, Math.round((synthElapsed / loopDur) * 1000)));
     }
   }
 
@@ -299,7 +396,7 @@
       audioEl.muted = isMusicMuted;
     }
     if (masterGain && musicCtx) {
-      masterGain.gain.setValueAtTime(isMusicMuted ? 0 : 0.24, musicCtx.currentTime);
+      masterGain.gain.setValueAtTime(isMusicMuted ? 0 : 0.28, musicCtx.currentTime);
     }
     updateControlsUI();
   }
@@ -309,8 +406,8 @@
     if (usingExternalFile && audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
       audioEl.currentTime = clamped * audioEl.duration;
     } else {
-      synthElapsed = clamped * CHIPTUNE_DURATION;
-      synthStep = Math.floor(clamped * MELODY_NOTES.length) % MELODY_NOTES.length;
+      synthElapsed = clamped * getSynthLoopDuration();
+      synthStep = Math.floor(clamped * TOTAL_STEPS) % TOTAL_STEPS;
     }
     updateProgressUI();
   }
