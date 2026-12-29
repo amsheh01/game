@@ -369,16 +369,16 @@ window.STORY_CONFIG = {
 
   // 3G. "TODAY'S AUDIO TRACK" SOUND TEST DECK (Update your daily song anytime!)
   // - audioUrl: local .mp3 (e.g. './audio/song.mp3') or direct audio URL.
-  //             Leave empty ('') to play the built-in 16-bit cozy chiptune loop.
+  //             Leave empty ('') to play the built-in 16-bit Beethoven Symphony No. 9 ("Ode to Joy").
   // - externalLink: optional Spotify / YouTube / SoundCloud URL for fallback button.
-  // - bpm: tempo used to sync Kiddo & Boody's pixel dance bounce (default 112).
+  // - bpm: tempo used to sync playback & Kiddo + Boody's pixel dance bounce (default 116).
   TODAYS_AUDIO_TRACK: {
-    title: 'STARLIGHT CO-OP (SOUND TEST 01)',
-    artist: 'SKYLINE 911 · DAILY PICK',
-    note: 'Picked this track to celebrate every quiet effort and every bright moment with you.',
+    title: 'SYMPHONY NO. 9 · ODE TO JOY',
+    artist: 'LUDWIG VAN BEETHOVEN',
+    note: 'A joyful classic while we celebrate every quiet effort and bright moment together.',
     audioUrl: '',
     externalLink: '',
-    bpm: 112
+    bpm: 116
   },
 
   // 3D. 4-ACT WALKABLE STORYLINE MODE (Chronological Interactive Story)
