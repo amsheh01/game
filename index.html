@@ -45,6 +45,10 @@
     </div>
   </div>
 
+  <!-- Live Heartbeat Tap Floating Pixel Heart Shower & Toast -->
+  <div id="heartbeat-burst-layer" class="heartbeat-burst-layer" aria-hidden="true"></div>
+  <div id="heartbeat-toast" class="heartbeat-toast pixel-panel hidden" role="status" aria-live="polite"></div>
+
   <div class="arcade-shell">
     <!-- Top Arcade Cabinet Header Bar -->
     <header class="cabinet-bar">
@@ -150,15 +154,24 @@
             </div>
           </div>
 
-          <!-- Top-Corner "Is kiddo sleeping?" Widget -->
-          <aside id="sleep-corner-widget" class="sleep-widget pixel-panel" aria-label="Is kiddo sleeping widget">
-            <div class="sleep-widget-q">IS KIDDO SLEEPING?</div>
-            <div class="sleep-widget-btns">
-              <button type="button" id="btn-sleep-yes" class="pixel-btn pixel-btn-sm sleep-btn-yes">YES</button>
-              <button type="button" id="btn-sleep-no" class="pixel-btn pixel-btn-sm sleep-btn-no">NO</button>
-            </div>
-            <div id="sleep-widget-reply" class="sleep-widget-reply">Tap YES or NO ♥</div>
-          </aside>
+          <!-- Top-Corner Side Widgets: "Is kiddo sleeping?" + Live Heartbeat Tap -->
+          <div class="hero-side-widgets">
+            <aside id="sleep-corner-widget" class="sleep-widget pixel-panel" aria-label="Is kiddo sleeping widget">
+              <div class="sleep-widget-q">IS KIDDO SLEEPING?</div>
+              <div class="sleep-widget-btns">
+                <button type="button" id="btn-sleep-yes" class="pixel-btn pixel-btn-sm sleep-btn-yes">YES</button>
+                <button type="button" id="btn-sleep-no" class="pixel-btn pixel-btn-sm sleep-btn-no">NO</button>
+              </div>
+              <div id="sleep-widget-reply" class="sleep-widget-reply">Tap YES or NO ♥</div>
+            </aside>
+
+            <aside id="heartbeat-widget" class="heartbeat-widget pixel-panel" aria-label="Live Heartbeat Tap">
+              <button type="button" id="btn-heartbeat-tap" class="pixel-btn pixel-btn-fire heartbeat-tap-btn">
+                ♥ SEND HEARTBEAT
+              </button>
+              <div id="heartbeat-status" class="heartbeat-status">TAP TO SEND A LIVE PULSE ♥</div>
+            </aside>
+          </div>
         </div>
 
         <!-- Co-Op XP & Streak Counter -->
@@ -184,11 +197,18 @@
 
         <!-- Flagship Homepage Appreciation & Sound Test Row -->
         <div class="homepage-appreciation-grid">
-          <!-- TODAY'S AUDIO TRACK Retro Boombox / Sound Test Deck -->
+          <!-- TODAY'S AUDIO TRACK Retro Boombox / Multi-Track Jukebox Deck -->
           <section id="homepage-audio-track-panel" class="pixel-panel audio-track-widget" aria-label="Today's Audio Track">
             <div class="audio-deck-head">
-              <h2 class="cal-title">♪ TODAY'S AUDIO TRACK</h2>
-              <span id="audio-deck-led" class="audio-deck-led">● PAUSED</span>
+              <h2 class="cal-title">♪ RETRO TRACK BOX</h2>
+              <div class="audio-deck-right">
+                <div class="audio-jukebox-nav" role="group" aria-label="Switch audio track">
+                  <button type="button" id="btn-track-prev" class="pixel-btn pixel-btn-xs audio-nav-btn" title="Previous Track">◄</button>
+                  <span id="audio-track-index" class="audio-track-index">TRK 01/04</span>
+                  <button type="button" id="btn-track-next" class="pixel-btn pixel-btn-xs audio-nav-btn" title="Next Track">►</button>
+                </div>
+                <span id="audio-deck-led" class="audio-deck-led">● PAUSED</span>
+              </div>
             </div>
 
             <div class="audio-stage-frame">
@@ -353,6 +373,49 @@
             <span class="mode-arrow">►</span>
           </button>
         </nav>
+
+        <!-- Pixel Fridge-Magnet Doodle Pad (16x16 Live Shared Board) -->
+        <section id="homepage-doodle-panel" class="pixel-panel doodle-fridge-panel" aria-label="Pixel Fridge Magnet Doodle Pad">
+          <div class="doodle-head">
+            <div>
+              <h2 class="cal-title">📌 PIXEL FRIDGE-MAGNET DOODLE PAD</h2>
+              <p class="doodle-sub">Draw a 16×16 pixel doodle and pin it live to our shared fridge ♥</p>
+            </div>
+          </div>
+
+          <div class="doodle-layout">
+            <div class="doodle-editor-col">
+              <div class="doodle-canvas-wrap">
+                <canvas id="doodle-draw-canvas" width="192" height="192" aria-label="16 by 16 pixel drawing pad"></canvas>
+              </div>
+              <div id="doodle-palette" class="doodle-palette" role="radiogroup" aria-label="Pixel color palette"></div>
+              <form id="doodle-pin-form" class="doodle-pin-form">
+                <input
+                  type="text"
+                  id="doodle-caption-input"
+                  maxlength="48"
+                  class="pixel-input doodle-caption-input"
+                  placeholder="Tiny caption (optional)..."
+                />
+                <div class="doodle-btn-row">
+                  <button type="button" id="btn-doodle-clear" class="pixel-btn pixel-btn-sm">CLEAR</button>
+                  <button type="submit" class="pixel-btn pixel-btn-sm pixel-btn-gold">📌 PIN TO FRIDGE</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="doodle-fridge-col">
+              <div class="doodle-magnet-frame">
+                <div class="doodle-magnet-pin" aria-hidden="true"></div>
+                <div id="doodle-featured-meta" class="doodle-featured-meta">FRIDGE EMPTY · DRAW ONE!</div>
+                <canvas id="doodle-featured-canvas" width="160" height="160" aria-label="Latest pinned pixel doodle"></canvas>
+                <div id="doodle-featured-caption" class="doodle-featured-caption">Pin your first 16-bit magnet ♥</div>
+              </div>
+              <div class="doodle-gallery-label">RECENT MAGNETS (TAP TO LOAD)</div>
+              <div id="doodle-mini-gallery" class="doodle-mini-gallery"></div>
+            </div>
+          </div>
+        </section>
 
         <!-- Homepage Shared Calendar + Quick Leave a Message Hub -->
         <div class="homepage-widgets-grid">

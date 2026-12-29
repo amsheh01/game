@@ -19,7 +19,6 @@
   const W = 420;
   const H = 156;
   const OUTLINE = '#12101E';
-  const TOTAL_STEPS = 128; // 16 measures of 4/4 (8 eighth-note steps per measure)
 
   let canvas = null;
   let ctx = null;
@@ -28,11 +27,12 @@
   let isMusicMuted = false;
   let usingExternalFile = false;
   let fileErrored = false;
+  let currentTrackIdx = 0;
 
   // HTML5 Audio element (completely independent from AudioSFX)
   let audioEl = null;
 
-  // Built-in 16-bit Beethoven Symphony No. 9 synth (own AudioContext, independent from AudioSFX)
+  // Built-in 16-bit Retro Jukebox synth (own AudioContext, independent from AudioSFX)
   let musicCtx = null;
   let masterGain = null;
   let warmFilter = null;
@@ -56,19 +56,19 @@
     size: i % 4 === 0 ? 3 : 2
   }));
 
-  // Exact D Major frequencies for Beethoven's Symphony No. 9, Op. 125 ("Ode to Joy")
+  // Note frequency table (Hz)
   const N = {
     E2: 82.41, F2s: 92.50, G2: 98.00, A2: 110.00, B2: 123.47,
-    D3: 146.83, E3: 164.81, F3s: 185.00, G3: 196.00, A3: 220.00,
-    G4: 392.00, A4: 440.00, B4: 493.88, C5s: 554.37,
-    D5: 587.33, E5: 659.25, F5s: 739.99, G5: 783.99, A5: 880.00
+    C3: 130.81, C3s: 138.59, D3: 146.83, E3: 164.81, F3: 174.61, F3s: 185.00, G3: 196.00, A3: 220.00, B3: 246.94,
+    C4: 261.63, C4s: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, F4s: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, C5s: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, F5s: 739.99, G5: 783.99, A5: 880.00
   };
 
-  function expandVoice(events) {
-    const slots = new Array(TOTAL_STEPS).fill(null);
+  function expandVoice(events, totalSteps) {
+    const slots = new Array(totalSteps).fill(null);
     let pos = 0;
     events.forEach(([freq, eighths]) => {
-      if (pos < TOTAL_STEPS && freq) {
+      if (pos < totalSteps && freq) {
         slots[pos] = { freq, eighths };
       }
       pos += eighths;
@@ -76,93 +76,224 @@
     return slots;
   }
 
-  // Lead Melody: Beethoven Symphony No. 9 — Movement IV "Ode to Joy" (A - A' - B - A'')
-  const BEETHOVEN_LEAD = expandVoice([
-    // Phrase A (Measures 1-4)
-    [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
-    [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
-    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
-    [N.F5s, 3], [N.E5, 1], [N.E5, 4],
-    // Phrase A' (Measures 5-8)
-    [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
-    [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
-    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
-    [N.E5, 3], [N.D5, 1], [N.D5, 4],
-    // Phrase B (Measures 9-12)
-    [N.E5, 2], [N.E5, 2], [N.F5s, 2], [N.D5, 2],
-    [N.E5, 2], [N.F5s, 1], [N.G5, 1], [N.F5s, 2], [N.D5, 2],
-    [N.E5, 2], [N.F5s, 1], [N.G5, 1], [N.F5s, 2], [N.E5, 2],
-    [N.D5, 2], [N.E5, 2], [N.A4, 4],
-    // Phrase A'' Finale (Measures 13-16)
-    [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
-    [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
-    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
-    [N.E5, 3], [N.D5, 1], [N.D5, 4]
-  ]);
+  // ---- PRESET 1: BEETHOVEN SYMPHONY NO. 9 ("ODE TO JOY", D Major, 128 eighth-notes) ----
+  const PRESET_BEETHOVEN9 = {
+    totalSteps: 128,
+    filterHz: 2400,
+    timpani: true,
+    lead: expandVoice([
+      [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
+      [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
+      [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+      [N.F5s, 3], [N.E5, 1], [N.E5, 4],
+      [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
+      [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
+      [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+      [N.E5, 3], [N.D5, 1], [N.D5, 4],
+      [N.E5, 2], [N.E5, 2], [N.F5s, 2], [N.D5, 2],
+      [N.E5, 2], [N.F5s, 1], [N.G5, 1], [N.F5s, 2], [N.D5, 2],
+      [N.E5, 2], [N.F5s, 1], [N.G5, 1], [N.F5s, 2], [N.E5, 2],
+      [N.D5, 2], [N.E5, 2], [N.A4, 4],
+      [N.F5s, 2], [N.F5s, 2], [N.G5, 2], [N.A5, 2],
+      [N.A5, 2], [N.G5, 2], [N.F5s, 2], [N.E5, 2],
+      [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+      [N.E5, 3], [N.D5, 1], [N.D5, 4]
+    ], 128),
+    harmony: expandVoice([
+      [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+      [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
+      [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+      [N.D5, 3], [N.C5s, 1], [N.C5s, 4],
+      [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+      [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
+      [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+      [N.C5s, 3], [N.A4, 1], [N.A4, 4],
+      [N.C5s, 2], [N.C5s, 2], [N.D5, 2], [N.A4, 2],
+      [N.C5s, 2], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.A4, 2],
+      [N.C5s, 2], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.C5s, 2],
+      [N.B4, 2], [N.C5s, 2], [N.G4, 4],
+      [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
+      [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
+      [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+      [N.C5s, 3], [N.A4, 1], [N.A4, 4]
+    ], 128),
+    bass: expandVoice([
+      [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
+      [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
+      [N.D3, 2], [N.B2, 2], [N.A2, 2], [N.D3, 2],
+      [N.A2, 4], [N.A2, 2], [N.E2, 2],
+      [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
+      [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
+      [N.B2, 2], [N.G2, 2], [N.A2, 2], [N.D3, 2],
+      [N.A2, 4], [N.D3, 4],
+      [N.A2, 2], [N.E3, 2], [N.D3, 2], [N.F2s, 2],
+      [N.A2, 4], [N.D3, 2], [N.F2s, 2],
+      [N.A2, 4], [N.D3, 2], [N.A2, 2],
+      [N.B2, 2], [N.E2, 2], [N.A2, 4],
+      [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
+      [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
+      [N.B2, 2], [N.G2, 2], [N.A2, 2], [N.D3, 2],
+      [N.A2, 4], [N.D3, 4]
+    ], 128)
+  };
 
-  // Strings / Alto Harmony in rich D-major thirds & sixths
-  const BEETHOVEN_HARMONY = expandVoice([
-    // Phrase A
-    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
-    [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
-    [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
-    [N.D5, 3], [N.C5s, 1], [N.C5s, 4],
-    // Phrase A'
-    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
-    [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
-    [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
-    [N.C5s, 3], [N.A4, 1], [N.A4, 4],
-    // Phrase B
-    [N.C5s, 2], [N.C5s, 2], [N.D5, 2], [N.A4, 2],
-    [N.C5s, 2], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.A4, 2],
-    [N.C5s, 2], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.C5s, 2],
-    [N.B4, 2], [N.C5s, 2], [N.G4, 4],
-    // Phrase A'' Finale
-    [N.D5, 2], [N.D5, 2], [N.E5, 2], [N.F5s, 2],
-    [N.F5s, 2], [N.E5, 2], [N.D5, 2], [N.C5s, 2],
-    [N.A4, 2], [N.B4, 2], [N.C5s, 2], [N.D5, 2],
-    [N.C5s, 3], [N.A4, 1], [N.A4, 4]
-  ]);
+  // ---- PRESET 2: CLAIR DE LUNE (16-Bit Moonlit Arrangement, 64 steps) ----
+  const PRESET_CLAIR = {
+    totalSteps: 64,
+    filterHz: 1850,
+    timpani: false,
+    softWave: true,
+    lead: expandVoice([
+      [0, 2], [N.F5s, 4], [N.D5, 2],
+      [N.C5s, 3], [N.D5, 1], [N.C5s, 4],
+      [N.B4, 3], [N.C5s, 1], [N.B4, 2], [N.A4, 2],
+      [N.A4, 4], [N.B4, 4],
+      [0, 2], [N.A5, 4], [N.F5s, 2],
+      [N.E5, 3], [N.F5s, 1], [N.E5, 4],
+      [N.D5, 3], [N.E5, 1], [N.C5s, 4],
+      [N.D5, 8]
+    ], 64),
+    harmony: expandVoice([
+      [N.D4, 2], [N.A4, 2], [N.D5, 2], [N.A4, 2],
+      [N.C4s, 2], [N.A4, 2], [N.E5, 2], [N.A4, 2],
+      [N.B3, 2], [N.F4s, 2], [N.D5, 2], [N.F4s, 2],
+      [N.A3, 2], [N.E4, 2], [N.C5s, 2], [N.E4, 2],
+      [N.D4, 2], [N.A4, 2], [N.F5s, 2], [N.A4, 2],
+      [N.C4s, 2], [N.A4, 2], [N.E5, 2], [N.A4, 2],
+      [N.B3, 2], [N.G4, 2], [N.B4, 2], [N.A4, 2],
+      [N.D4, 2], [N.F4s, 2], [N.A4, 4]
+    ], 64),
+    bass: expandVoice([
+      [N.D3, 8], [N.A2, 8], [N.B2, 8], [N.A2, 8],
+      [N.D3, 8], [N.A2, 8], [N.G2, 4], [N.A2, 4], [N.D3, 8]
+    ], 64)
+  };
 
-  // Cello / Bass counterpoint
-  const BEETHOVEN_BASS = expandVoice([
-    // Phrase A
-    [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
-    [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
-    [N.D3, 2], [N.B2, 2], [N.A2, 2], [N.D3, 2],
-    [N.A2, 4], [N.A2, 2], [N.E2, 2],
-    // Phrase A'
-    [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
-    [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
-    [N.B2, 2], [N.G2, 2], [N.A2, 2], [N.D3, 2],
-    [N.A2, 4], [N.D3, 4],
-    // Phrase B
-    [N.A2, 2], [N.E3, 2], [N.D3, 2], [N.F2s, 2],
-    [N.A2, 4], [N.D3, 2], [N.F2s, 2],
-    [N.A2, 4], [N.D3, 2], [N.A2, 2],
-    [N.B2, 2], [N.E2, 2], [N.A2, 4],
-    // Phrase A'' Finale
-    [N.D3, 2], [N.A2, 2], [N.D3, 2], [N.A2, 2],
-    [N.D3, 2], [N.G2, 2], [N.D3, 2], [N.A2, 2],
-    [N.B2, 2], [N.G2, 2], [N.A2, 2], [N.D3, 2],
-    [N.A2, 4], [N.D3, 4]
-  ]);
+  // ---- PRESET 3: GYMNOPÉDIE NO. 1 (Warm Pixel Lo-Fi Waltz, 72 steps = 12 measures of 3/4) ----
+  const PRESET_GYMNOPEDIE = {
+    totalSteps: 72,
+    filterHz: 1950,
+    timpani: false,
+    softWave: true,
+    lead: expandVoice([
+      [0, 6], [0, 6],
+      [0, 2], [N.F5s, 2], [N.A5, 2],
+      [N.G5, 2], [N.F5s, 2], [N.C5s, 2],
+      [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+      [N.A4, 6],
+      [N.F4s, 6],
+      [0, 2], [N.F5s, 2], [N.A5, 2],
+      [N.G5, 2], [N.F5s, 2], [N.C5s, 2],
+      [N.B4, 2], [N.C5s, 2], [N.D5, 2],
+      [N.A4, 6],
+      [N.D5, 6]
+    ], 72),
+    harmony: expandVoice([
+      [0, 2], [N.B4, 4], [0, 2], [N.A4, 4],
+      [0, 2], [N.B4, 4], [0, 2], [N.A4, 4],
+      [0, 2], [N.B4, 4], [0, 2], [N.A4, 4],
+      [0, 2], [N.B4, 4], [0, 2], [N.A4, 4],
+      [0, 2], [N.B4, 4], [0, 2], [N.A4, 4],
+      [0, 2], [N.B4, 4], [0, 2], [N.F4s, 4]
+    ], 72),
+    bass: expandVoice([
+      [N.G2, 6], [N.D3, 6],
+      [N.G2, 6], [N.D3, 6],
+      [N.G2, 6], [N.D3, 6],
+      [N.G2, 6], [N.D3, 6],
+      [N.G2, 6], [N.D3, 6],
+      [N.G2, 6], [N.D3, 6]
+    ], 72)
+  };
+
+  // ---- PRESET 4: STARLIGHT CO-OP (Upbeat 16-Bit Arcade Original, 64 steps) ----
+  const PRESET_STARLIGHT = {
+    totalSteps: 64,
+    filterHz: 2800,
+    timpani: true,
+    lead: expandVoice([
+      [N.C5, 2], [N.E5, 1], [N.G5, 1], [N.E5, 2], [N.D5, 1], [N.C5, 1],
+      [N.A4, 2], [N.C5, 1], [N.E5, 1], [N.D5, 4],
+      [N.C5, 2], [N.E5, 1], [N.G5, 1], [N.A5, 2], [N.G5, 1], [N.E5, 1],
+      [N.D5, 1], [N.E5, 1], [N.C5, 2], [N.C5, 4],
+      [N.G5, 2], [N.E5, 1], [N.G5, 1], [N.A5, 2], [N.G5, 2],
+      [N.F5, 2], [N.E5, 1], [N.D5, 1], [N.E5, 4],
+      [N.D5, 2], [N.E5, 1], [N.F5, 1], [N.E5, 2], [N.D5, 2],
+      [N.C5, 4], [N.G4, 4]
+    ], 64),
+    harmony: expandVoice([
+      [N.E4, 2], [N.G4, 2], [N.C5, 2], [N.G4, 2],
+      [N.F4, 2], [N.A4, 2], [N.G4, 4],
+      [N.E4, 2], [N.G4, 2], [N.C5, 2], [N.G4, 2],
+      [N.G4, 2], [N.F4, 2], [N.E4, 4],
+      [N.C5, 2], [N.G4, 2], [N.C5, 2], [N.B4, 2],
+      [N.A4, 2], [N.G4, 2], [N.G4, 4],
+      [N.F4, 2], [N.A4, 2], [N.G4, 2], [N.F4, 2],
+      [N.E4, 4], [N.E4, 4]
+    ], 64),
+    bass: expandVoice([
+      [N.C3, 2], [N.G2, 2], [N.C3, 2], [N.G2, 2],
+      [N.F3, 2], [N.C3, 2], [N.G2, 4],
+      [N.C3, 2], [N.G2, 2], [N.F3, 2], [N.C3, 2],
+      [N.G2, 2], [N.G2, 2], [N.C3, 4],
+      [N.A2, 2], [N.E3, 2], [N.F3, 2], [N.C3, 2],
+      [N.D3, 2], [N.G2, 2], [N.C3, 4],
+      [N.F3, 2], [N.C3, 2], [N.G2, 2], [N.G2, 2],
+      [N.C3, 4], [N.G2, 4]
+    ], 64)
+  };
+
+  const SYNTH_PRESETS = {
+    beethoven9: PRESET_BEETHOVEN9,
+    clair_de_lune: PRESET_CLAIR,
+    gymnopedie1: PRESET_GYMNOPEDIE,
+    starlight_coop: PRESET_STARLIGHT
+  };
+
+  function getPlaylist() {
+    const cfg = window.STORY_CONFIG || {};
+    if (Array.isArray(cfg.AUDIO_JUKEBOX_TRACKS) && cfg.AUDIO_JUKEBOX_TRACKS.length > 0) {
+      return cfg.AUDIO_JUKEBOX_TRACKS;
+    }
+    if (cfg.TODAYS_AUDIO_TRACK) {
+      return [cfg.TODAYS_AUDIO_TRACK];
+    }
+    return [
+      {
+        title: 'SYMPHONY NO. 9 · ODE TO JOY',
+        artist: 'LUDWIG VAN BEETHOVEN',
+        note: 'A joyful classic while we celebrate every quiet effort and bright moment together.',
+        audioUrl: '',
+        externalLink: '',
+        synthPreset: 'beethoven9',
+        bpm: 116
+      }
+    ];
+  }
 
   function getTrackCfg() {
-    const raw = (window.STORY_CONFIG && window.STORY_CONFIG.TODAYS_AUDIO_TRACK) || {};
+    const list = getPlaylist();
+    const raw = list[currentTrackIdx % list.length] || list[0] || {};
+    const presetKey = raw.synthPreset && SYNTH_PRESETS[raw.synthPreset] ? raw.synthPreset : 'beethoven9';
     return {
       title: raw.title || 'SYMPHONY NO. 9 · ODE TO JOY',
       artist: raw.artist || 'LUDWIG VAN BEETHOVEN',
       note: raw.note || 'A joyful classic while we celebrate every quiet effort and bright moment together.',
       audioUrl: (raw.audioUrl || '').trim(),
       externalLink: (raw.externalLink || '').trim(),
+      synthPreset: presetKey,
       bpm: Number(raw.bpm) > 40 && Number(raw.bpm) < 220 ? Number(raw.bpm) : 116
     };
   }
 
+  function getActivePreset() {
+    return SYNTH_PRESETS[getTrackCfg().synthPreset] || PRESET_BEETHOVEN9;
+  }
+
   function getSynthLoopDuration() {
     const cfg = getTrackCfg();
-    return TOTAL_STEPS * (60 / cfg.bpm / 2);
+    const preset = getActivePreset();
+    return preset.totalSteps * (60 / cfg.bpm / 2);
   }
 
   function formatTime(sec) {
@@ -173,7 +304,7 @@
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  // ---- INDEPENDENT BUILT-IN 16-BIT BEETHOVEN SYNTH (USED WHEN audioUrl IS EMPTY) ----
+  // ---- INDEPENDENT BUILT-IN 16-BIT JUKEBOX SYNTH (USED WHEN audioUrl IS EMPTY) ----
   function ensureMusicCtx() {
     if (!musicCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -202,9 +333,12 @@
     if (!ac || !warmFilter) return;
 
     const cfg = getTrackCfg();
+    const preset = getActivePreset();
     const eighthDur = 60 / cfg.bpm / 2;
     const now = ac.currentTime;
-    const idx = synthStep % TOTAL_STEPS;
+    const idx = synthStep % preset.totalSteps;
+
+    warmFilter.frequency.setTargetAtTime(preset.filterHz || 2400, now, 0.04);
 
     const playVoice = (freq, eighths, type, peakVol, attack = 0.018) => {
       if (!freq) return;
@@ -223,33 +357,34 @@
       osc.stop(now + dur + 0.03);
     };
 
-    // Lead melody (warm 16-bit strings + brass blend; grand lift on Phrase A'' measures 13-16)
-    const lead = BEETHOVEN_LEAD[idx];
-    const isGrandFinale = idx >= 96;
+    const lead = preset.lead[idx];
+    const isGrandFinale = preset === PRESET_BEETHOVEN9 && idx >= 96;
     if (lead) {
-      playVoice(lead.freq, lead.eighths, 'square', isGrandFinale ? 0.14 : 0.11, 0.018);
-      playVoice(lead.freq, lead.eighths, 'triangle', isGrandFinale ? 0.18 : 0.14, 0.022);
+      if (preset.softWave) {
+        playVoice(lead.freq, lead.eighths, 'triangle', 0.22, 0.03);
+        playVoice(lead.freq, lead.eighths, 'sine', 0.12, 0.04);
+      } else {
+        playVoice(lead.freq, lead.eighths, 'square', isGrandFinale ? 0.14 : 0.11, 0.018);
+        playVoice(lead.freq, lead.eighths, 'triangle', isGrandFinale ? 0.18 : 0.14, 0.022);
+      }
     }
 
-    // Alto / String harmony
-    const harm = BEETHOVEN_HARMONY[idx];
+    const harm = preset.harmony[idx];
     if (harm) {
       playVoice(harm.freq, harm.eighths, 'triangle', isGrandFinale ? 0.14 : 0.10, 0.025);
     }
 
-    // Cello / Bass counterpoint
-    const bass = BEETHOVEN_BASS[idx];
+    const bass = preset.bass[idx];
     if (bass) {
-      playVoice(bass.freq, bass.eighths, 'triangle', 0.24, 0.02);
+      playVoice(bass.freq, bass.eighths, 'triangle', 0.23, 0.02);
     }
 
-    // Soft orchestral timpani pulse on quarter beats (stronger on downbeats)
-    if (idx % 2 === 0) {
+    if (preset.timpani && idx % 2 === 0) {
       const isDownbeat = idx % 8 === 0;
       const timpOsc = ac.createOscillator();
       const timpGain = ac.createGain();
       timpOsc.type = 'sine';
-      timpOsc.frequency.setValueAtTime(isDownbeat ? 146.83 : 110.0, now); // D3 / A2 timpani tuning!
+      timpOsc.frequency.setValueAtTime(isDownbeat ? 146.83 : 110.0, now);
       timpOsc.frequency.exponentialRampToValueAtTime(isDownbeat ? 73.42 : 55.0, now + 0.11);
       timpGain.gain.setValueAtTime(isDownbeat ? 0.2 : 0.1, now);
       timpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
@@ -259,7 +394,7 @@
       timpOsc.stop(now + 0.13);
     }
 
-    synthStep = (synthStep + 1) % TOTAL_STEPS;
+    synthStep = (synthStep + 1) % preset.totalSteps;
   }
 
   function startSynthLoop() {
@@ -287,7 +422,7 @@
     }
   }
 
-  // ---- PLAYBACK CONTROLS ----
+  // ---- PLAYBACK CONTROLS & JUKEBOX TRACK SWITCHING ----
   function setStatusMessage(msg, isWarn = false) {
     const el = document.getElementById('audio-track-status');
     if (!el) return;
@@ -299,6 +434,106 @@
     el.textContent = msg;
     el.classList.toggle('is-warn', isWarn);
     el.classList.remove('hidden');
+  }
+
+  function renderTrackMetaUI() {
+    const list = getPlaylist();
+    const cfg = getTrackCfg();
+    const titleEl = document.getElementById('audio-track-title');
+    const artistEl = document.getElementById('audio-track-artist');
+    const noteEl = document.getElementById('audio-track-note');
+    const extBtn = document.getElementById('btn-track-external');
+    const indexEl = document.getElementById('audio-track-index');
+
+    if (titleEl) titleEl.textContent = cfg.title;
+    if (artistEl) artistEl.textContent = cfg.artist;
+    if (noteEl) noteEl.textContent = cfg.note;
+    if (indexEl) {
+      const curNum = String((currentTrackIdx % list.length) + 1).padStart(2, '0');
+      const totNum = String(list.length).padStart(2, '0');
+      indexEl.textContent = `TRK ${curNum}/${totNum}`;
+    }
+
+    if (extBtn) {
+      if (cfg.externalLink) {
+        extBtn.href = cfg.externalLink;
+        extBtn.classList.remove('hidden');
+      } else {
+        extBtn.classList.add('hidden');
+      }
+    }
+  }
+
+  function prepareExternalAudioForCurrentTrack() {
+    if (audioEl) {
+      audioEl.pause();
+      audioEl.removeAttribute('src');
+      audioEl = null;
+    }
+    fileErrored = false;
+    usingExternalFile = false;
+
+    const cfg = getTrackCfg();
+    if (cfg.audioUrl) {
+      usingExternalFile = true;
+      audioEl = new Audio();
+      audioEl.preload = 'metadata';
+      audioEl.src = cfg.audioUrl;
+      audioEl.muted = isMusicMuted;
+
+      audioEl.addEventListener('loadedmetadata', updateProgressUI);
+      audioEl.addEventListener('timeupdate', updateProgressUI);
+      audioEl.addEventListener('ended', () => {
+        // Auto-advance to next Jukebox track if multiple tracks exist
+        if (getPlaylist().length > 1) {
+          switchTrack(1, true);
+        } else {
+          isPlaying = false;
+          updateControlsUI();
+          updateProgressUI();
+        }
+      });
+      audioEl.addEventListener('error', () => {
+        fileErrored = true;
+        if (isPlaying) {
+          usingExternalFile = false;
+          startSynthLoop();
+          setStatusMessage(
+            cfg.externalLink
+              ? 'Could not load audio URL — playing 16-bit Sound Test loop (or open link) ♪'
+              : 'Could not load audio URL — playing built-in 16-bit Sound Test loop ♪',
+            true
+          );
+        }
+      });
+    }
+  }
+
+  function switchTrack(delta, forcePlay) {
+    const list = getPlaylist();
+    if (list.length <= 1) return;
+    const wasPlaying = isPlaying || Boolean(forcePlay);
+
+    stopSynthLoop();
+    if (audioEl) audioEl.pause();
+
+    currentTrackIdx = (currentTrackIdx + delta + list.length) % list.length;
+    synthStep = 0;
+    synthElapsed = 0;
+    playSeconds = 0;
+    lastBeatInt = -1;
+
+    setStatusMessage('');
+    renderTrackMetaUI();
+    prepareExternalAudioForCurrentTrack();
+    updateProgressUI();
+
+    if (wasPlaying) {
+      isPlaying = false;
+      togglePlay();
+    } else {
+      updateControlsUI();
+    }
   }
 
   function updateControlsUI() {
@@ -359,7 +594,6 @@
         setStatusMessage('');
         updateControlsUI();
       } catch (_) {
-        // Fallback smoothly if browser blocks or file cannot play
         fileErrored = true;
         usingExternalFile = false;
         isPlaying = true;
@@ -406,8 +640,9 @@
     if (usingExternalFile && audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
       audioEl.currentTime = clamped * audioEl.duration;
     } else {
+      const preset = getActivePreset();
       synthElapsed = clamped * getSynthLoopDuration();
-      synthStep = Math.floor(clamped * TOTAL_STEPS) % TOTAL_STEPS;
+      synthStep = Math.floor(clamped * preset.totalSteps) % preset.totalSteps;
     }
     updateProgressUI();
   }
@@ -821,62 +1056,30 @@
     ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
-    const cfg = getTrackCfg();
-
-    const titleEl = document.getElementById('audio-track-title');
-    const artistEl = document.getElementById('audio-track-artist');
-    const noteEl = document.getElementById('audio-track-note');
-    const extBtn = document.getElementById('btn-track-external');
-
-    if (titleEl) titleEl.textContent = cfg.title;
-    if (artistEl) artistEl.textContent = cfg.artist;
-    if (noteEl) noteEl.textContent = cfg.note;
-
-    if (extBtn) {
-      if (cfg.externalLink) {
-        extBtn.href = cfg.externalLink;
-        extBtn.classList.remove('hidden');
-      } else {
-        extBtn.classList.add('hidden');
-      }
-    }
-
-    // Prepare dedicated HTML5 Audio if audioUrl is provided
-    if (cfg.audioUrl) {
-      usingExternalFile = true;
-      audioEl = new Audio();
-      audioEl.preload = 'metadata';
-      audioEl.src = cfg.audioUrl;
-
-      audioEl.addEventListener('loadedmetadata', updateProgressUI);
-      audioEl.addEventListener('timeupdate', updateProgressUI);
-      audioEl.addEventListener('ended', () => {
-        isPlaying = false;
-        updateControlsUI();
-        updateProgressUI();
-      });
-      audioEl.addEventListener('error', () => {
-        fileErrored = true;
-        if (isPlaying) {
-          usingExternalFile = false;
-          startSynthLoop();
-          setStatusMessage(
-            cfg.externalLink
-              ? 'Could not load audio URL — playing 16-bit Sound Test loop (or open link) ♪'
-              : 'Could not load audio URL — playing built-in 16-bit Sound Test loop ♪',
-            true
-          );
-        }
-      });
-    }
+    renderTrackMetaUI();
+    prepareExternalAudioForCurrentTrack();
 
     const playBtn = document.getElementById('btn-track-play');
+    const prevBtn = document.getElementById('btn-track-prev');
+    const nextBtn = document.getElementById('btn-track-next');
     const muteBtn = document.getElementById('btn-track-mute');
     const seekEl = document.getElementById('audio-track-seek');
 
     if (playBtn) {
       playBtn.addEventListener('click', () => {
         togglePlay();
+      });
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (window.AudioSFX) window.AudioSFX.cursor();
+        switchTrack(-1, false);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (window.AudioSFX) window.AudioSFX.cursor();
+        switchTrack(1, false);
       });
     }
     if (muteBtn) {
@@ -903,6 +1106,8 @@
     init,
     togglePlay,
     pause: pauseTrack,
+    nextTrack: () => switchTrack(1, false),
+    prevTrack: () => switchTrack(-1, false),
     isPlaying: () => isPlaying
   };
 })();

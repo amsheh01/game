@@ -169,6 +169,14 @@
     messageSent() {
       tone(659, 880, 0.06, 'triangle', 0.11, 0);
       tone(880, 1174, 0.09, 'triangle', 0.11, 0.06);
+    },
+
+    heartbeat() {
+      // Warm 16-bit lub-dub + sparkle chime
+      tone(196, 110, 0.09, 'sine', 0.18, 0);
+      tone(220, 120, 0.11, 'sine', 0.16, 0.13);
+      tone(587.33, 880, 0.12, 'triangle', 0.1, 0.22);
+      tone(880, 1174.66, 0.16, 'triangle', 0.09, 0.31);
     }
   };
 })();

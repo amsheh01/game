@@ -24,7 +24,9 @@
     memories: `${ROOM_PREFIX}_unlocked_memories`,
     coopMeta: `${ROOM_PREFIX}_coop_meta`,
     calendarEvents: `${ROOM_PREFIX}_calendar_events`,
-    lovedNoticed: `${ROOM_PREFIX}_loved_noticed`
+    lovedNoticed: `${ROOM_PREFIX}_loved_noticed`,
+    heartbeats: `${ROOM_PREFIX}_heartbeats`,
+    doodles: `${ROOM_PREFIX}_doodles`
   };
 
   const listeners = {
@@ -34,6 +36,8 @@
     coopMeta: new Set(),
     calendarEvents: new Set(),
     lovedNoticed: new Set(),
+    heartbeats: new Set(),
+    doodles: new Set(),
     mode: new Set()
   };
 
@@ -151,6 +155,14 @@
         }
       } catch (_) {}
     }
+
+    if (!localStorage.getItem(KEYS.heartbeats)) {
+      localStorage.setItem(KEYS.heartbeats, JSON.stringify([]));
+    }
+
+    if (!localStorage.getItem(KEYS.doodles)) {
+      localStorage.setItem(KEYS.doodles, JSON.stringify([]));
+    }
   }
 
   function readLocal(channel) {
@@ -200,7 +212,7 @@
     isLiveFirebase = false;
     db = null;
     notifyModeListeners();
-    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed', 'heartbeats', 'doodles'].forEach(emitLocal);
   }
 
   async function initFirebaseModular() {
@@ -231,7 +243,7 @@
     seedInitialLocalData();
     // Emit initial local cache immediately while Firebase CDN module loads
     notifyModeListeners();
-    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed'].forEach(emitLocal);
+    ['daily', 'messages', 'memories', 'coopMeta', 'calendarEvents', 'lovedNoticed', 'heartbeats', 'doodles'].forEach(emitLocal);
     initFirebaseModular();
   }
 
@@ -308,6 +320,28 @@
         (err) => switchToLocalFallback(err)
       )
     );
+
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('heartbeats'), fs.orderBy('createdAt', 'desc'), fs.limit(25)),
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          listeners.heartbeats.forEach((cb) => cb(items));
+        },
+        (err) => switchToLocalFallback(err)
+      )
+    );
+
+    unsubs.push(
+      fs.onSnapshot(
+        fs.query(colRef('doodles'), fs.orderBy('createdAt', 'desc'), fs.limit(16)),
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          listeners.doodles.forEach((cb) => cb(items));
+        },
+        (err) => switchToLocalFallback(err)
+      )
+    );
   }
 
   function uid() {
@@ -359,6 +393,77 @@
       listeners.lovedNoticed.add(cb);
       if (!isLiveFirebase) cb(readLocal('lovedNoticed'));
       return () => listeners.lovedNoticed.delete(cb);
+    },
+
+    subscribeHeartbeats(cb) {
+      listeners.heartbeats.add(cb);
+      if (!isLiveFirebase) cb(readLocal('heartbeats'));
+      return () => listeners.heartbeats.delete(cb);
+    },
+
+    async sendHeartbeat({ player }) {
+      const entry = {
+        player: player === 'her' ? 'her' : 'him',
+        createdAt: Date.now()
+      };
+      if (isLiveFirebase && db && fs) {
+        try {
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_heartbeats`), entry);
+          this.recordActivityDay();
+          return { id: ref.id, ...entry };
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const localEntry = { id: uid(), ...entry };
+      const list = [localEntry, ...readLocal('heartbeats')].slice(0, 25);
+      writeLocal('heartbeats', list);
+      this.recordActivityDay();
+      return localEntry;
+    },
+
+    subscribeDoodles(cb) {
+      listeners.doodles.add(cb);
+      if (!isLiveFirebase) cb(readLocal('doodles'));
+      return () => listeners.doodles.delete(cb);
+    },
+
+    async pinDoodle({ player, caption, pixels }) {
+      if (!pixels || typeof pixels !== 'string') return null;
+      const entry = {
+        player: player === 'her' ? 'her' : 'him',
+        caption: (caption || '').trim().slice(0, 48),
+        pixels: pixels.slice(0, 256),
+        createdAt: Date.now()
+      };
+      if (isLiveFirebase && db && fs) {
+        try {
+          const ref = await fs.addDoc(fs.collection(db, `${ROOM_PREFIX}_doodles`), entry);
+          this.recordActivityDay();
+          return { id: ref.id, ...entry };
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const localEntry = { id: uid(), ...entry };
+      const list = [localEntry, ...readLocal('doodles')].slice(0, 16);
+      writeLocal('doodles', list);
+      this.recordActivityDay();
+      return localEntry;
+    },
+
+    async deleteDoodle(id) {
+      if (!id) return;
+      if (isLiveFirebase && db && fs) {
+        try {
+          await fs.deleteDoc(fs.doc(db, `${ROOM_PREFIX}_doodles`, id));
+          return;
+        } catch (err) {
+          switchToLocalFallback(err);
+        }
+      }
+      const list = readLocal('doodles').filter((item) => item.id !== id);
+      writeLocal('doodles', list);
     },
 
     async addLovedNoticed({ player, date, text }) {
