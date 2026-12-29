@@ -123,10 +123,10 @@
       localStorage.setItem(KEYS.calendarEvents, JSON.stringify([]));
     }
 
+    const seeds = (window.STORY_CONFIG && Array.isArray(window.STORY_CONFIG.LOVED_NOTICED_SEEDS))
+      ? window.STORY_CONFIG.LOVED_NOTICED_SEEDS
+      : [];
     if (!localStorage.getItem(KEYS.lovedNoticed)) {
-      const seeds = (window.STORY_CONFIG && Array.isArray(window.STORY_CONFIG.LOVED_NOTICED_SEEDS))
-        ? window.STORY_CONFIG.LOVED_NOTICED_SEEDS
-        : [];
       const seededList = seeds.map((s, idx) => {
         const parsed = s.date ? Date.parse(`${s.date}T12:00:00`) : NaN;
         return {
@@ -139,6 +139,17 @@
         };
       });
       localStorage.setItem(KEYS.lovedNoticed, JSON.stringify(seededList));
+    } else if (seeds.length === 0) {
+      // Clear any previously cached placeholder seed entries while keeping real user posts
+      try {
+        const existing = JSON.parse(localStorage.getItem(KEYS.lovedNoticed) || '[]');
+        if (Array.isArray(existing)) {
+          const cleaned = existing.filter((item) => item && !item.isSeed && !String(item.id || '').startsWith('seed-loved-'));
+          if (cleaned.length !== existing.length) {
+            localStorage.setItem(KEYS.lovedNoticed, JSON.stringify(cleaned));
+          }
+        }
+      } catch (_) {}
     }
   }
 

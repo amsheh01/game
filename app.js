@@ -28,7 +28,7 @@
   ];
   let secretBuffer = [];
 
-  const SCREENS = ['prologue', 'menu', 'goodluck', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'inbox'];
+  const SCREENS = ['prologue', 'menu', 'story', 'select', 'vs', 'fight', 'date-game', 'memories', 'daily', 'inbox'];
 
   function showScreen(name) {
     if (currentScreen === 'fight' && name !== 'fight') {
@@ -42,9 +42,6 @@
     }
     if (currentScreen === 'date-game' && name !== 'date-game' && window.DateMiniGame) {
       window.DateMiniGame.stopLoop();
-    }
-    if (currentScreen === 'goodluck' && name !== 'goodluck' && window.GoodLuckCutscene) {
-      window.GoodLuckCutscene.stop();
     }
 
     currentScreen = name;
@@ -71,8 +68,6 @@
       renderTrophyRoom();
     } else if (name === 'date-game' && window.DateMiniGame) {
       window.DateMiniGame.startLoop();
-    } else if (name === 'goodluck' && window.GoodLuckCutscene) {
-      window.GoodLuckCutscene.start();
     }
   }
 
@@ -250,7 +245,7 @@
       window.AudioSFX.confirm();
       sec.classList.add('prologue-leaving');
       setTimeout(() => {
-        showScreen('goodluck');
+        showScreen('menu');
       }, 420);
     };
 
@@ -817,16 +812,7 @@
     initMainMenu();
     initCharacterSelect();
     if (window.DateMiniGame) window.DateMiniGame.init();
-    if (window.GoodLuckCutscene) window.GoodLuckCutscene.init();
     if (window.AudioTrackPlayer) window.AudioTrackPlayer.init();
-    const glMenuBtn = document.getElementById('btn-goodluck-menu');
-    const glSkipBtn = document.getElementById('btn-goodluck-skip');
-    [glMenuBtn, glSkipBtn].filter(Boolean).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        window.AudioSFX.confirm();
-        showScreen('menu');
-      });
-    });
     const miniMenuBtn = document.getElementById('btn-date-mini-menu');
     if (miniMenuBtn) {
       miniMenuBtn.addEventListener('click', () => {

@@ -2536,55 +2536,6 @@ input, textarea, select {
   justify-content: flex-end;
 }
 
-/* ==================== GOOD LUCK TOMORROW CUTSCENE ==================== */
-.goodluck-card-highlight {
-  border-color: var(--border-gold);
-  box-shadow: 0 5px 0 #07050e, 0 0 18px rgba(255, 77, 121, 0.25);
-}
-
-.goodluck-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.goodluck-scene-badge {
-  display: inline-block;
-  font-size: 8px;
-  color: var(--accent-cyan);
-  margin-top: 4px;
-}
-
-#goodluck-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  cursor: pointer;
-}
-
-.goodluck-dialogue-box {
-  background: rgba(18, 16, 30, 0.94);
-  border-color: var(--accent-pink);
-}
-
-.goodluck-end-sub {
-  font-size: 9px;
-  line-height: 1.65;
-  color: var(--text-main);
-  margin: 8px 0;
-}
-
-#btn-goodluck-auto.active {
-  background: #1d5738;
-  border-color: var(--accent-green);
-}
-
 /* ==================== HOMEPAGE APPRECIATION & AUDIO DECK ROW ==================== */
 .homepage-appreciation-grid {
   display: grid;

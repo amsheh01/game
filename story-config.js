@@ -339,25 +339,10 @@ window.STORY_CONFIG = {
     '“One iced coffee, one smile, and a lifetime of adventures together.”'
   ],
 
-  // 3E. "GOOD LUCK TOMORROW" 3-SCENE ANIMATED CUTSCENE
-  GOOD_LUCK_CUTSCENE: {
-    title: 'GOOD LUCK TOMORROW',
-    scene1Lines: [
-      "Just checking in on my favorite person. I'm proud of you, and I know you've got it all.",
-      "I love hearing everything you share, and I admire every quiet effort you put into your goals.",
-      "You always walk into a room like you belong at the top, and tomorrow is no different.",
-      "Take a deep breath, stay steady, and trust all the work you've already put in.",
-      "I'm always in your corner, cheering you on for tomorrow's exam.",
-      "Do your best. You've got this, and it's all going to go great at the end of the day."
-    ],
-    scene3Line: 'We worry too much till we see how small the bubble is from the outside.',
-    endCardTitle: "YOU'VE GOT THIS TOMORROW ♥️",
-    endCardSub: ''
-  },
-
-  // 3F. "THINGS I LOVED & NOTICED TODAY" SEED ENTRIES (Swap in real ones anytime!)
+  // 3F. "THINGS I LOVED & NOTICED TODAY" SEED ENTRIES (Uncomment & swap in real ones anytime!)
   // Format: { id: 'seed-loved-1', player: 'her' | 'him', date: 'YYYY-MM-DD', text: '...' }
   LOVED_NOTICED_SEEDS: [
+    /*
     // Placeholder 1 — Swap with a real thing you noticed & loved today:
     {
       id: 'seed-loved-1',
@@ -379,6 +364,7 @@ window.STORY_CONFIG = {
       date: '2026-12-24',
       text: 'The way your smile shows up the exact second you take the first sip of iced coffee.'
     }
+    */
   ],
 
   // 3G. "TODAY'S AUDIO TRACK" SOUND TEST DECK (Update your daily song anytime!)

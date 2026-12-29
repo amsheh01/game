@@ -281,18 +281,6 @@
         </div>
 
         <nav class="main-menu-grid" aria-label="Arcade Modes">
-          <button class="mode-card goodluck-card-highlight" data-nav="goodluck">
-            <div class="mode-badge" style="background:#FFD13B;color:#12101E;">CUTSCENE</div>
-            <div class="mode-icon-box">
-              <canvas class="menu-sprite-icon" data-icon="inbox" width="48" height="48"></canvas>
-            </div>
-            <div class="mode-info">
-              <h2>GOOD LUCK TOMORROW</h2>
-              <p>3 scene quiet evening animated note, scarf untangle &amp; bouquet ♥</p>
-            </div>
-            <span class="mode-arrow">►</span>
-          </button>
-
           <button class="mode-card mode-story" data-nav="story">
             <div class="mode-badge">4 ACTS</div>
             <div class="mode-icon-box">
@@ -879,49 +867,6 @@
         </div>
       </section>
 
-      <!-- ==================== 7C. GOOD LUCK TOMORROW CUTSCENE ==================== -->
-      <section id="screen-goodluck" class="game-screen">
-        <div class="goodluck-topbar">
-          <div>
-            <h2 class="cal-title">★ GOOD LUCK TOMORROW ★</h2>
-            <span id="goodluck-scene-badge" class="goodluck-scene-badge">SCENE 1 · QUIET EVENING</span>
-          </div>
-          <div class="fight-topbar-btns">
-            <button type="button" id="btn-goodluck-auto" class="pixel-btn pixel-btn-xs active">AUTO: ON</button>
-            <button type="button" id="btn-goodluck-replay" class="pixel-btn pixel-btn-xs pixel-btn-gold">↻ REPLAY</button>
-            <button type="button" id="btn-goodluck-skip" class="pixel-btn pixel-btn-xs">ENTER HUB ►</button>
-          </div>
-        </div>
-
-        <div class="arena-frame">
-          <canvas id="goodluck-canvas" width="640" height="360"></canvas>
-
-          <div id="goodluck-dialogue-bar" class="dialogue-overlay">
-            <div class="dialogue-box pixel-panel goodluck-dialogue-box">
-              <div class="dialogue-content">
-                <div id="goodluck-speaker" class="dialogue-speaker">KIDDO</div>
-                <p id="goodluck-text" class="dialogue-text"></p>
-                <div class="dialogue-hint">
-                  <button type="button" id="btn-goodluck-next" class="pixel-btn pixel-btn-sm pixel-btn-gold">NEXT ►</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="goodluck-end-overlay" class="match-result-overlay hidden">
-            <div class="result-card pixel-panel" style="border-color:#FFD13B;">
-              <div class="result-badge">FOR BOODY ♥</div>
-              <h3 id="goodluck-end-title" class="result-title">YOU'VE GOT THIS TOMORROW ♥️</h3>
-              <p id="goodluck-end-sub" class="goodluck-end-sub"></p>
-              <div class="result-buttons" style="margin-top:12px;">
-                <button type="button" id="btn-goodluck-end-replay" class="pixel-btn pixel-btn-fire">↻ REPLAY</button>
-                <button type="button" id="btn-goodluck-menu" class="pixel-btn pixel-btn-gold">ENTER ARCADE HUB ►</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- ==================== 8. 16-BIT LOVE INBOX ==================== -->
       <section id="screen-inbox" class="game-screen">
         <div class="screen-banner">
@@ -1019,7 +964,6 @@
   <script src="story-engine.js"></script>
   <script src="hub-modes.js"></script>
   <script src="date-minigame.js"></script>
-  <script src="goodluck-cutscene.js"></script>
   <script src="homepage-scene.js"></script>
   <script src="app.js"></script>
 </body>
