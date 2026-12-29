@@ -11,6 +11,7 @@
   let calendarEventsList = [];
   let dailyUpdatesList = [];
   let messagesList = [];
+  let lovedNoticedList = [];
   let coopMeta = { streakCount: 1, secretUnlocked: false, bonusXp: 0 };
   let durationDisplayMode = localStorage.getItem('love_fighter_dur_mode') === 'ymd' ? 'ymd' : 'days';
   let previewAnimId = null;
@@ -231,7 +232,7 @@
     });
   }
 
-  // ---- OPENING APOLOGY PROLOGUE ----
+  // ---- OPENING APPRECIATION PROLOGUE ----
   function initOpeningPrologue() {
     const cfg = window.STORY_CONFIG.OPENING_PROLOGUE;
     if (cfg) {
@@ -520,7 +521,7 @@
     document.getElementById('vs-stage-name').textContent = `${st.title} (${st.location})`;
     document.getElementById('vs-name-left').textContent = leftCfg.label;
     document.getElementById('vs-name-right').textContent = rightCfg.label;
-    document.getElementById('vs-opponent-tag').textContent = st.isPeaceStage ? 'PEACE PARTNER' : 'CPU RIVAL';
+    document.getElementById('vs-opponent-tag').textContent = st.isFinale ? 'CO-OP PARTNER' : 'CPU RIVAL';
     document.getElementById('vs-quote-text').textContent = st.vsQuote[chosenFighter] || '';
 
     window.PixelSprites.drawPortrait(document.getElementById('vs-portrait-left'), chosenFighter);
@@ -597,6 +598,7 @@
       unlockedMemoryIds.length * 100 +
       scheduledDates.length * 35 +
       dailyUpdatesList.length * 15 +
+      lovedNoticedList.length * 15 +
       messagesList.length * 10 +
       (coopMeta.bonusXp || 0) +
       (coopMeta.secretUnlocked ? 250 : 0);
@@ -737,7 +739,7 @@
       { name: 'STAGE 1 CLEAR', desc: 'Clear Stage 1: The 7/11 Incident', ok: unlockedMemoryIds.includes('mem-1') },
       { name: 'HIGHLIGHT KEEPER', desc: 'Clear Stage 2: The Highlight Reel', ok: unlockedMemoryIds.includes('mem-2') },
       { name: 'BOSS SLAYER', desc: 'Defeat Stage 3: The Inside Joke Boss', ok: unlockedMemoryIds.includes('mem-3') },
-      { name: 'ROOFTOP TRUCE', desc: 'Clear Stage 4 & Open Apology Gift', ok: unlockedMemoryIds.includes('mem-4') },
+      { name: 'ALWAYS IN YOUR CORNER', desc: 'Clear Stage 4 & Open Appreciation Gift', ok: unlockedMemoryIds.includes('mem-4') },
       { name: 'DATE PLANNER', desc: 'Save at least 1 date to our Calendar', ok: completedDates.length >= 1 },
       { name: 'LOVE SCRIBE', desc: 'Exchange 5+ messages in Love Inbox', ok: messagesList.length >= 5 },
       { name: 'STREAK KEEPER', desc: 'Reach a 3+ day Coop Streak', ok: streak >= 3 },
@@ -816,6 +818,7 @@
     initCharacterSelect();
     if (window.DateMiniGame) window.DateMiniGame.init();
     if (window.GoodLuckCutscene) window.GoodLuckCutscene.init();
+    if (window.AudioTrackPlayer) window.AudioTrackPlayer.init();
     const glMenuBtn = document.getElementById('btn-goodluck-menu');
     const glSkipBtn = document.getElementById('btn-goodluck-skip');
     [glMenuBtn, glSkipBtn].filter(Boolean).forEach((btn) => {
@@ -855,6 +858,12 @@
       dailyUpdatesList = list || [];
       updateHomepageHUD();
     });
+    if (window.FirebaseSync.subscribeLovedNoticed) {
+      window.FirebaseSync.subscribeLovedNoticed((list) => {
+        lovedNoticedList = list || [];
+        updateHomepageHUD();
+      });
+    }
     window.FirebaseSync.subscribeMessages((list) => {
       messagesList = list || [];
       updateHomepageHUD();

@@ -388,6 +388,7 @@
     initLoveInbox();
     initSharedCalendar();
     initSleepWidget();
+    initLovedNoticedLog();
   }
 
   // ---- 4. HOMEPAGE SHARED CALENDAR ----
@@ -601,6 +602,213 @@
       lastSleepNoIdx = pick.idx;
       window.AudioSFX.confirm();
       showReply(pick.text, 'is-no');
+    });
+  }
+
+  // ---- 6. "THINGS I LOVED & NOTICED TODAY" LOG ----
+  let lovedNoticedAuthor = 'her';
+
+  function formatPrettyDate(dateStr, createdAt) {
+    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return `${months[m - 1]} ${d}, ${y}`;
+      }
+    }
+    if (createdAt) {
+      const dt = new Date(createdAt);
+      return `${months[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
+    }
+    return 'TODAY';
+  }
+
+  function getTodayLocalDateStr() {
+    const now = new Date();
+    return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function initLovedNoticedLog() {
+    const btnHer = document.getElementById('btn-loved-her');
+    const btnHim = document.getElementById('btn-loved-him');
+    const form = document.getElementById('loved-noticed-form');
+    const dateInput = document.getElementById('loved-noticed-date');
+
+    if (dateInput) {
+      dateInput.value = getTodayLocalDateStr();
+    }
+
+    const updateAuthorUI = () => {
+      if (btnHer) btnHer.classList.toggle('active', lovedNoticedAuthor === 'her');
+      if (btnHim) btnHim.classList.toggle('active', lovedNoticedAuthor === 'him');
+    };
+    updateAuthorUI();
+
+    if (btnHer) {
+      btnHer.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        lovedNoticedAuthor = 'her';
+        updateAuthorUI();
+      });
+    }
+    if (btnHim) {
+      btnHim.addEventListener('click', () => {
+        window.AudioSFX.cursor();
+        lovedNoticedAuthor = 'him';
+        updateAuthorUI();
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const textInput = document.getElementById('loved-noticed-input');
+        const text = textInput ? textInput.value.trim() : '';
+        if (!text) return;
+        const dateVal = (dateInput && dateInput.value) ? dateInput.value : getTodayLocalDateStr();
+        await window.FirebaseSync.addLovedNoticed({
+          player: lovedNoticedAuthor,
+          date: dateVal,
+          text
+        });
+        window.AudioSFX.confirm();
+        if (textInput) textInput.value = '';
+      });
+    }
+
+    if (window.FirebaseSync && window.FirebaseSync.subscribeLovedNoticed) {
+      window.FirebaseSync.subscribeLovedNoticed(renderLovedNoticed);
+    }
+  }
+
+  function renderLovedNoticed(syncedItems) {
+    const latestBox = document.getElementById('loved-noticed-latest');
+    const archiveList = document.getElementById('loved-noticed-archive');
+    const countEl = document.getElementById('loved-noticed-count');
+    if (!latestBox || !archiveList) return;
+
+    const liveList = Array.isArray(syncedItems) ? syncedItems : [];
+    const seenIds = new Set(liveList.map((item) => item && item.id).filter(Boolean));
+
+    // When connected to live Firestore, merge any story-config.js seed entries not yet in Firestore
+    // so editing LOVED_NOTICED_SEEDS in story-config.js always appears cleanly.
+    const merged = [...liveList];
+    if (window.FirebaseSync && window.FirebaseSync.isLive()) {
+      const seeds = (window.STORY_CONFIG && Array.isArray(window.STORY_CONFIG.LOVED_NOTICED_SEEDS))
+        ? window.STORY_CONFIG.LOVED_NOTICED_SEEDS
+        : [];
+      seeds.forEach((s, idx) => {
+        const sid = s.id || `seed-loved-${idx + 1}`;
+        if (!seenIds.has(sid) && s.text) {
+          const parsed = s.date ? Date.parse(`${s.date}T12:00:00`) : 0;
+          merged.push({
+            id: sid,
+            player: s.player === 'him' ? 'him' : 'her',
+            date: s.date || '',
+            text: s.text,
+            createdAt: Number.isNaN(parsed) ? 0 : parsed,
+            isConfigSeed: true
+          });
+        }
+      });
+    }
+
+    const sorted = merged
+      .filter((item) => item && item.text)
+      .sort((a, b) => {
+        const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+        if (dateCmp !== 0) return dateCmp;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+    if (countEl) {
+      countEl.textContent = `${sorted.length} TOTAL`;
+    }
+
+    latestBox.innerHTML = '';
+    archiveList.innerHTML = '';
+
+    if (sorted.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'loved-empty';
+      empty.textContent = 'No notes yet. Add the first thing you noticed & loved today ♥';
+      latestBox.appendChild(empty);
+      return;
+    }
+
+    // 1. Prominent Latest Entry Spotlight
+    const latest = sorted[0];
+    const latestWho = latest.player === 'him' ? 'BOODY' : 'KIDDO';
+    const latestHead = document.createElement('div');
+    latestHead.className = 'loved-latest-head';
+
+    const badge = document.createElement('span');
+    badge.className = 'loved-latest-badge';
+    badge.textContent = '★ LATEST';
+
+    const meta = document.createElement('span');
+    meta.className = `loved-author-tag is-${latest.player}`;
+    meta.textContent = `${latestWho} · ${formatPrettyDate(latest.date, latest.createdAt)}`;
+
+    latestHead.appendChild(badge);
+    latestHead.appendChild(meta);
+
+    const latestText = document.createElement('p');
+    latestText.className = 'loved-latest-text';
+    latestText.textContent = `“${latest.text}”`;
+
+    latestBox.className = `loved-latest-card is-${latest.player}`;
+    latestBox.appendChild(latestHead);
+    latestBox.appendChild(latestText);
+
+    // 2. Scrollable Archive Below
+    const older = sorted.slice(1);
+    if (older.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'loved-archive-empty';
+      li.textContent = 'Post more moments to build your shared archive ♥';
+      archiveList.appendChild(li);
+      return;
+    }
+
+    older.forEach((entry) => {
+      const li = document.createElement('li');
+      li.className = `loved-archive-item is-${entry.player}`;
+
+      const topRow = document.createElement('div');
+      topRow.className = 'loved-archive-meta';
+
+      const who = document.createElement('span');
+      who.className = `loved-author-pill is-${entry.player}`;
+      who.textContent = entry.player === 'him' ? 'BOODY' : 'KIDDO';
+
+      const dt = document.createElement('span');
+      dt.className = 'loved-archive-date';
+      dt.textContent = formatPrettyDate(entry.date, entry.createdAt);
+
+      topRow.appendChild(who);
+      topRow.appendChild(dt);
+
+      if (!entry.isConfigSeed && entry.id) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'loved-del-btn';
+        delBtn.title = 'Remove entry';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          window.AudioSFX.cancel();
+          window.FirebaseSync.deleteLovedNoticed(entry.id);
+        });
+        topRow.appendChild(delBtn);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'loved-archive-text';
+      body.textContent = entry.text;
+
+      li.appendChild(topRow);
+      li.appendChild(body);
+      archiveList.appendChild(li);
     });
   }
 

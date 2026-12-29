@@ -378,8 +378,8 @@
       title.textContent = `${actData.title} COMPLETE!`;
       desc.textContent = `Unlocked Trophy: "${actData.trophyTitle}" (+100 Coop XP). Ready for the next chapter?`;
     } else {
-      const gift = window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
-      title.textContent = gift.finaleBanner || 'BOODY & KIDDO: COOP FOR LIFE';
+      const gift = window.STORY_CONFIG.APPRECIATION_LETTER_AND_GIFT || window.STORY_CONFIG.APOLOGY_LETTER_AND_GIFT;
+      title.textContent = gift.finaleBanner || 'BOODY & KIDDO: CO-OP FOR LIFE';
       desc.innerHTML = `
         <div style="color:#FFD13B;margin-bottom:6px;">${gift.giftTitle}</div>
         <div>${gift.giftDescription}</div>

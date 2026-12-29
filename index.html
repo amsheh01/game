@@ -67,8 +67,8 @@
         <button id="btn-install-pwa" class="pixel-btn pixel-btn-sm pixel-btn-gold hidden" title="Install App">
           📲 INSTALL
         </button>
-        <button id="btn-reread-note" class="pixel-btn pixel-btn-sm" title="Read Opening Note Again">
-          ✉ READ NOTE AGAIN
+        <button id="btn-reread-note" class="pixel-btn pixel-btn-sm" title="Read What My Heart Sees Note">
+          ✉ WHAT MY HEART SEES
         </button>
         <button id="btn-crt-toggle" class="pixel-btn pixel-btn-sm" aria-pressed="true" title="Toggle CRT Scanlines">
           CRT: ON
@@ -80,12 +80,12 @@
     </header>
 
     <main class="cabinet-screen-wrap">
-      <!-- ==================== 0. OPENING APOLOGY PROLOGUE ==================== -->
+      <!-- ==================== 0. OPENING PROLOGUE ==================== -->
       <section id="screen-prologue" class="game-screen active">
         <div class="prologue-wrap">
           <article class="prologue-card">
             <div id="prologue-seal" class="prologue-seal">♥ FROM YOUR KIDDO ♥</div>
-            <h1 id="prologue-title" class="prologue-title">FOR YOU · BEFORE WE PLAY</h1>
+            <h1 id="prologue-title" class="prologue-title">FOR YOU.WHAT MY HEART SEES</h1>
             <p id="prologue-body" class="prologue-body"></p>
             <div class="prologue-actions">
               <button id="btn-enter-world" class="pixel-btn pixel-btn-gold pixel-btn-lg prologue-enter-btn">
@@ -182,6 +182,104 @@
           </div>
         </div>
 
+        <!-- Flagship Homepage Appreciation & Sound Test Row -->
+        <div class="homepage-appreciation-grid">
+          <!-- TODAY'S AUDIO TRACK Retro Boombox / Sound Test Deck -->
+          <section id="homepage-audio-track-panel" class="pixel-panel audio-track-widget" aria-label="Today's Audio Track">
+            <div class="audio-deck-head">
+              <h2 class="cal-title">♪ TODAY'S AUDIO TRACK</h2>
+              <span id="audio-deck-led" class="audio-deck-led">● PAUSED</span>
+            </div>
+
+            <div class="audio-stage-frame">
+              <canvas id="audio-track-canvas" width="420" height="156" aria-label="Kiddo and Boody dancing around the 16-bit boombox"></canvas>
+            </div>
+
+            <div class="audio-meta-box">
+              <div id="audio-track-title" class="audio-track-title">STARLIGHT CO-OP</div>
+              <div id="audio-track-artist" class="audio-track-artist">SKYLINE 911 · DAILY PICK</div>
+              <p id="audio-track-note" class="audio-track-note"></p>
+            </div>
+
+            <div class="audio-controls-row">
+              <button type="button" id="btn-track-play" class="pixel-btn pixel-btn-sm pixel-btn-fire audio-play-btn" aria-pressed="false">
+                ► PLAY
+              </button>
+              <div class="audio-seek-wrap">
+                <input
+                  type="range"
+                  id="audio-track-seek"
+                  class="audio-seek-slider"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  aria-label="Track progress"
+                />
+                <div class="audio-time-row">
+                  <span id="audio-track-current">0:00</span>
+                  <span id="audio-track-duration">0:32</span>
+                </div>
+              </div>
+              <button type="button" id="btn-track-mute" class="pixel-btn pixel-btn-sm audio-mute-btn" title="Mute Track (independent of SFX)">
+                🔊
+              </button>
+            </div>
+
+            <div class="audio-deck-foot">
+              <a
+                id="btn-track-external"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pixel-btn pixel-btn-sm pixel-btn-gold audio-ext-link hidden"
+              >
+                ↗ OPEN TRACK LINK
+              </a>
+              <div id="audio-track-status" class="audio-track-status hidden"></div>
+            </div>
+          </section>
+
+          <!-- THINGS I LOVED & NOTICED TODAY Shared Appreciation Log -->
+          <section id="homepage-loved-noticed-panel" class="pixel-panel loved-noticed-widget" aria-label="Things I Loved and Noticed Today">
+            <div class="loved-head">
+              <h2 class="cal-title">♥ THINGS I LOVED &amp; NOTICED TODAY</h2>
+              <div class="sender-toggle-group" role="group" aria-label="Log entry author">
+                <button type="button" id="btn-loved-her" class="sender-chip active" data-player="her">KIDDO</button>
+                <button type="button" id="btn-loved-him" class="sender-chip" data-player="him">BOODY</button>
+              </div>
+            </div>
+
+            <div id="loved-noticed-latest" class="loved-latest-card is-her">
+              <div class="loved-empty">Loading today's appreciation note...</div>
+            </div>
+
+            <form id="loved-noticed-form" class="loved-entry-form">
+              <input
+                type="date"
+                id="loved-noticed-date"
+                class="pixel-input loved-date-input"
+                aria-label="Entry date"
+                required
+              />
+              <input
+                type="text"
+                id="loved-noticed-input"
+                maxlength="160"
+                class="pixel-input loved-text-input"
+                placeholder="Something I loved today..."
+                required
+              />
+              <button type="submit" class="pixel-btn pixel-btn-sm pixel-btn-fire">POST ♥</button>
+            </form>
+
+            <div class="loved-archive-head">
+              <span>ARCHIVE</span>
+              <span id="loved-noticed-count" class="loved-archive-count">0 ENTRIES</span>
+            </div>
+            <ul id="loved-noticed-archive" class="loved-archive-list" aria-live="polite"></ul>
+          </section>
+        </div>
+
         <nav class="main-menu-grid" aria-label="Arcade Modes">
           <button class="mode-card goodluck-card-highlight" data-nav="goodluck">
             <div class="mode-badge" style="background:#FFD13B;color:#12101E;">CUTSCENE</div>
@@ -214,7 +312,7 @@
             </div>
             <div class="mode-info">
               <h2>ARCADE BATTLE</h2>
-              <p>6 button SF2 fights: 7/11 Lore, Highlight Reel, Boss &amp; Peace Offering.</p>
+              <p>6 button SF2 fights: 7/11 Lore, Highlight Reel, Boss &amp; Always in Your Corner.</p>
             </div>
             <span class="mode-arrow">►</span>
           </button>
@@ -538,26 +636,26 @@
           <!-- Stage 4 Finale: "CONTINUE? 9... 8..." Screen -->
           <div id="continue-overlay" class="match-result-overlay hidden">
             <div class="result-card pixel-panel">
-              <div class="result-badge">STAGE 4 · THE PEACE OFFERING</div>
+              <div class="result-badge">STAGE 4 · ALWAYS IN YOUR CORNER</div>
               <h3 class="result-title">CONTINUE? <span id="continue-countdown" style="color:#38E8FF;">9</span>...</h3>
-              <p style="font-size:23px;margin-bottom:12px;">The rain cleared into a starry sky. Pixel flowers &amp; iced coffee in hand...</p>
+              <p style="font-size:23px;margin-bottom:12px;">The rooftop sky lit up with stars. Pixel flowers &amp; iced coffee in hand...</p>
               <button id="btn-accept-continue" class="pixel-btn pixel-btn-fire pixel-btn-lg">
                 ♥ ACCEPT CONTINUE &amp; OPEN KIDDO'S GIFT
               </button>
             </div>
           </div>
 
-          <!-- Heartfelt Apology Letter & Gift Reveal -->
-          <div id="apology-gift-overlay" class="match-result-overlay hidden">
+          <!-- Heartfelt Appreciation Letter & Gift Reveal -->
+          <div id="appreciation-gift-overlay" class="match-result-overlay hidden">
             <div class="result-card pixel-panel" style="max-width:600px;">
-              <div class="result-badge">KIDDO'S PEACE OFFERING ♥</div>
-              <h3 id="apology-heading" class="result-title">FOR YOU, BOODY · A PEACE OFFERING FROM KIDDO</h3>
-              <p id="apology-letter-body" class="apology-letter-text"></p>
+              <div class="result-badge">WHAT MY HEART SEES ♥</div>
+              <h3 id="appreciation-heading" class="result-title">WHAT MY HEART SEES · FOR BOODY</h3>
+              <p id="appreciation-letter-body" class="appreciation-letter-text"></p>
               <div class="memory-card-mini" style="border-color:#FFD13B;">
-                <div id="apology-gift-title" style="font-family:'Press Start 2P',monospace;font-size:9px;color:#FFD13B;margin-bottom:6px;"></div>
-                <div id="apology-gift-desc"></div>
+                <div id="appreciation-gift-title" style="font-family:'Press Start 2P',monospace;font-size:9px;color:#FFD13B;margin-bottom:6px;"></div>
+                <div id="appreciation-gift-desc"></div>
               </div>
-              <div id="apology-coop-banner" class="coop-life-banner">BOODY &amp; KIDDO: COOP FOR LIFE</div>
+              <div id="appreciation-coop-banner" class="coop-life-banner">BOODY &amp; KIDDO: CO-OP FOR LIFE</div>
               <button id="btn-gift-close" class="pixel-btn pixel-btn-gold">★ CLAIM TROPHY &amp; CONTINUE</button>
             </div>
           </div>
@@ -846,7 +944,7 @@
           <div class="quick-emotes" aria-label="Quick Arcade Emotes">
             <button type="button" class="emote-btn" data-emote="♥ Sending a Heart Hadouken!">♥ HADOUKEN</button>
             <button type="button" class="emote-btn" data-emote="Miss you! Come home soon ★">★ MISS U</button>
-            <button type="button" class="emote-btn" data-emote="Peace Offering: Boba / Snacks? 🍵">☮ PEACE OFFERING</button>
+            <button type="button" class="emote-btn" data-emote="Always in your corner! Boba / Snacks on me? 🍵">♥ IN YOUR CORNER</button>
             <button type="button" class="emote-btn" data-emote="You win this round! GG ♥">🏆 GG!</button>
           </div>
 
@@ -914,6 +1012,7 @@
   <script src="story-config.js"></script>
   <script src="firebase-sync.js"></script>
   <script src="audio-sfx.js"></script>
+  <script src="audio-track-player.js"></script>
   <script src="pixel-sprites.js"></script>
   <script src="stage-renderer.js"></script>
   <script src="fighter-engine.js"></script>
