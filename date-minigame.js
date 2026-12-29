@@ -45,9 +45,58 @@
     speed: 2.6
   };
 
+  const partnerActor = {
+    x: 392,
+    y: 196,
+    z: 0,
+    dir: 'left',
+    facingX: -1,
+    moving: false,
+    crouching: false,
+    punching: false,
+    charging: false,
+    isLiveRemote: false
+  };
+
+  let liveStateMap = { him: null, her: null };
+  let liveSubscribed = false;
+  let lastLivePublishAt = 0;
+  let lastLocalBlastAt = 0;
+  let lastRemoteBlastAt = 0;
+
   function getActiveIds() {
     const pid = localStorage.getItem('love_fighter_identity') === 'her' ? 'her' : 'him';
     return { pid, partnerId: pid === 'him' ? 'her' : 'him' };
+  }
+
+  function ensureDateLiveSub() {
+    if (liveSubscribed || !window.FirebaseSync || !window.FirebaseSync.subscribeLiveState) return;
+    liveSubscribed = true;
+    window.FirebaseSync.subscribeLiveState((map) => {
+      liveStateMap = map || { him: null, her: null };
+    });
+  }
+
+  function publishDateLiveState(force = false) {
+    if (!running || !window.FirebaseSync || !window.FirebaseSync.publishLiveState) return;
+    const now = Date.now();
+    if (!force && now - lastLivePublishAt < 95) return;
+    lastLivePublishAt = now;
+    const { pid } = getActiveIds();
+    window.FirebaseSync.publishLiveState(pid, {
+      mode: 'date',
+      advId: currentAdventureId,
+      x: Math.round(playerActor.x),
+      y: Math.round(playerActor.y),
+      z: Math.round(playerActor.z),
+      dir: playerActor.dir,
+      facingX: playerActor.facingX,
+      moving: playerActor.moving,
+      crouching: playerActor.crouching,
+      punching: playerActor.punchTimer > 0,
+      charging: playerActor.chargeTimer > 0,
+      blastAt: lastLocalBlastAt
+    });
   }
 
   function spawnHappyHearts(count = 10) {
@@ -228,6 +277,7 @@
   function triggerDateSpecial() {
     if (!running) return;
     const { pid } = getActiveIds();
+    lastLocalBlastAt = Date.now();
     if (pid === 'her') {
       if (playerActor.chargeTimer <= 0) {
         playerActor.chargeTimer = 10;
@@ -246,6 +296,7 @@
       });
       window.AudioSFX.hadouken();
     }
+    publishDateLiveState(true);
   }
 
   function stepPhysics() {
@@ -305,6 +356,68 @@
 
     playerActor.x = Math.max(40, Math.min(W - 40, playerActor.x));
     playerActor.y = Math.max(166, Math.min(H - 20, playerActor.y));
+
+    // ---- LIVE 2P CO-OP PARTNER SYNC ----
+    ensureDateLiveSub();
+    publishDateLiveState(false);
+
+    const { partnerId } = getActiveIds();
+    const remote = liveStateMap[partnerId];
+    const isPartnerLiveHere =
+      remote &&
+      window.FirebaseSync &&
+      window.FirebaseSync.isFresh(remote, 12000) &&
+      remote.mode === 'date' &&
+      remote.advId === currentAdventureId;
+
+    if (isPartnerLiveHere) {
+      partnerActor.isLiveRemote = true;
+      partnerActor.x += (remote.x - partnerActor.x) * 0.3;
+      partnerActor.y += (remote.y - partnerActor.y) * 0.3;
+      partnerActor.z += ((remote.z || 0) - partnerActor.z) * 0.35;
+      partnerActor.dir = remote.dir || 'left';
+      partnerActor.facingX = remote.facingX || -1;
+      partnerActor.moving = Boolean(remote.moving);
+      partnerActor.crouching = Boolean(remote.crouching);
+      partnerActor.punching = Boolean(remote.punching);
+      partnerActor.charging = Boolean(remote.charging);
+
+      if (remote.blastAt && remote.blastAt > lastRemoteBlastAt) {
+        lastRemoteBlastAt = remote.blastAt;
+        if (partnerId === 'her') {
+          beams.push({
+            x: partnerActor.x + partnerActor.facingX * 20,
+            y: partnerActor.y - 30 - partnerActor.z,
+            dir: partnerActor.facingX,
+            age: 0,
+            maxAge: 22
+          });
+          window.AudioSFX.superActivate();
+        } else {
+          projectiles.push({
+            owner: { id: 'him' },
+            x: partnerActor.x + partnerActor.facingX * 26,
+            y: partnerActor.y - 30 - partnerActor.z,
+            dir: partnerActor.facingX,
+            speed: 6.2,
+            color: '#FFD13B',
+            core: '#FFF6E5',
+            isSuper: false
+          });
+          window.AudioSFX.hadouken();
+        }
+      }
+    } else {
+      partnerActor.isLiveRemote = false;
+      partnerActor.x += (392 - partnerActor.x) * 0.12;
+      partnerActor.y += (196 - partnerActor.y) * 0.12;
+      partnerActor.z = 0;
+      partnerActor.dir = 'left';
+      partnerActor.moving = false;
+      partnerActor.crouching = false;
+      partnerActor.punching = false;
+      partnerActor.charging = false;
+    }
 
     for (let i = projectiles.length - 1; i >= 0; i--) {
       projectiles[i].x += projectiles[i].dir * projectiles[i].speed;
@@ -586,7 +699,12 @@
     }
 
     const { pid, partnerId } = getActiveIds();
-    const partnerPos = { id: partnerId, x: 392, y: 196, dir: 'left', expr: 'happy', scale: 3 };
+    const partnerPos = {
+      ...partnerActor,
+      id: partnerId,
+      expr: 'happy',
+      scale: 3
+    };
     const actorPos = {
       ...playerActor,
       id: pid,
@@ -596,11 +714,28 @@
       scale: 3
     };
 
+    const drawPartnerWithTag = () => {
+      window.PixelSprites.drawTopDownCharacter(ctx, partnerPos, tick);
+      if (partnerActor.isLiveRemote) {
+        const tag = partnerId === 'her' ? '★ P2 KIDDO' : '★ P1 BOODY';
+        const col = partnerId === 'her' ? '#FF4D79' : '#38E8FF';
+        ctx.fillStyle = 'rgba(18, 16, 30, 0.85)';
+        ctx.fillRect(Math.round(partnerPos.x - 40), Math.round(partnerPos.y - 74 - (partnerPos.z || 0)), 80, 13);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(Math.round(partnerPos.x - 40), Math.round(partnerPos.y - 74 - (partnerPos.z || 0)), 80, 13);
+        ctx.fillStyle = col;
+        ctx.font = '6px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(tag, Math.round(partnerPos.x), Math.round(partnerPos.y - 65 - (partnerPos.z || 0)));
+      }
+    };
+
     if (actorPos.y <= partnerPos.y) {
       window.PixelSprites.drawTopDownCharacter(ctx, actorPos, tick);
-      window.PixelSprites.drawTopDownCharacter(ctx, partnerPos, tick);
+      drawPartnerWithTag();
     } else {
-      window.PixelSprites.drawTopDownCharacter(ctx, partnerPos, tick);
+      drawPartnerWithTag();
       window.PixelSprites.drawTopDownCharacter(ctx, actorPos, tick);
     }
 

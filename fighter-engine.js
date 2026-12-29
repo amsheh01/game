@@ -72,6 +72,40 @@
   // Callbacks to app
   let onMatchCompleteCallback = null;
 
+  // Live 2P VS real-time sync state
+  let liveStateMap = { him: null, her: null };
+  let liveSubscribed = false;
+  let lastLivePublishAt = 0;
+  let lastLocalActionAt = 0;
+  let lastLocalActionName = '';
+  let lastRemoteActionAt = 0;
+  let isLive2PVS = false;
+
+  function ensureFightLiveSub() {
+    if (liveSubscribed || !window.FirebaseSync || !window.FirebaseSync.subscribeLiveState) return;
+    liveSubscribed = true;
+    window.FirebaseSync.subscribeLiveState((map) => {
+      liveStateMap = map || { him: null, her: null };
+    });
+  }
+
+  function publishFightLiveState(force = false) {
+    if (!running || !p1 || !window.FirebaseSync || !window.FirebaseSync.publishLiveState) return;
+    const now = Date.now();
+    if (!force && now - lastLivePublishAt < 85) return;
+    lastLivePublishAt = now;
+    window.FirebaseSync.publishLiveState(playerId, {
+      mode: 'fight',
+      stageIdx: stageIndex,
+      x: Math.round(p1.x),
+      y: Math.round(p1.y),
+      facing: p1.facing,
+      state: p1.state,
+      actionAt: lastLocalActionAt,
+      actionName: lastLocalActionName
+    });
+  }
+
   function createFighter(id, x, facing, isAI) {
     const cfg = window.STORY_CONFIG.CHARACTERS[id];
     return {
@@ -406,6 +440,12 @@
     fighter.state = moveName;
     fighter.stateFrame = 0;
     fighter.hitConnected = false;
+
+    if (fighter === p1) {
+      lastLocalActionAt = Date.now();
+      lastLocalActionName = moveName;
+      publishFightLiveState(true);
+    }
 
     if (moveName === 'hadouken') {
       window.AudioSFX.hadouken();
@@ -951,7 +991,57 @@
         }
       }
 
-      updateAI(p2, p1);
+      ensureFightLiveSub();
+      publishFightLiveState(false);
+
+      const remote = liveStateMap[opponentId];
+      const partnerInFight =
+        remote &&
+        window.FirebaseSync &&
+        window.FirebaseSync.isFresh(remote, 10000) &&
+        remote.mode === 'fight' &&
+        remote.stageIdx === stageIndex;
+
+      if (partnerInFight) {
+        if (!isLive2PVS) {
+          isLive2PVS = true;
+          const lbl = document.getElementById('fight-stage-label');
+          if (lbl && stageData) {
+            lbl.textContent = `★ 2P LIVE VS ★ STAGE ${stageData.number}: ${stageData.title}`;
+          }
+        }
+        p2.isAI = false;
+        const targetX = Math.max(50, Math.min(CANVAS_W - 50, CANVAS_W - (remote.x || 170)));
+        const targetY = Math.max(80, Math.min(GROUND_Y, remote.y || GROUND_Y));
+        p2.x += (targetX - p2.x) * 0.35;
+        p2.y += (targetY - p2.y) * 0.35;
+        p2.facing = -(remote.facing || 1);
+
+        if (remote.actionAt && remote.actionAt > lastRemoteActionAt && remote.actionName) {
+          lastRemoteActionAt = remote.actionAt;
+          if (p2.hitstun <= 0 && p2.state !== 'ko') {
+            startMove(p2, remote.actionName);
+          }
+        } else if (
+          p2.hitstun <= 0 &&
+          p2.state !== 'ko' &&
+          !MOVE_DATA[p2.state] &&
+          ['idle', 'walk', 'crouch', 'jump', 'block'].includes(remote.state)
+        ) {
+          p2.state = remote.state;
+        }
+      } else {
+        if (isLive2PVS) {
+          isLive2PVS = false;
+          const lbl = document.getElementById('fight-stage-label');
+          if (lbl && stageData) {
+            lbl.textContent = `STAGE ${stageData.number}: ${stageData.title} · ${stageData.location}`;
+          }
+        }
+        p2.isAI = true;
+        updateAI(p2, p1);
+      }
+
       updateFighter(p1, p2, true);
       updateFighter(p2, p1, false);
       pushApartFighters();

@@ -69,6 +69,10 @@
     } else if (name === 'date-game' && window.DateMiniGame) {
       window.DateMiniGame.startLoop();
     }
+
+    if (typeof broadcastPresence === 'function') {
+      broadcastPresence();
+    }
   }
 
   window.ArcadeRouter = { showScreen };
@@ -854,9 +858,117 @@
       messagesList = list || [];
       updateHomepageHUD();
     });
-    window.FirebaseSync.subscribeCoopMeta((meta) => {
-      coopMeta = meta || { streakCount: 1, secretUnlocked: false, bonusXp: 0 };
-      updateHomepageHUD();
-    });
+    if (window.FirebaseSync.subscribeCoopMeta) {
+      window.FirebaseSync.subscribeCoopMeta((meta) => {
+        coopMeta = meta || { streakCount: 1, secretUnlocked: false, bonusXp: 0 };
+        updateHomepageHUD();
+      });
+    }
+
+    initLiveCoopPresence();
   });
+
+  // ---- LIVE 2P CO-OP PRESENCE ----
+  let latestPresenceMap = { him: null, her: null };
+
+  function broadcastPresence() {
+    if (!window.FirebaseSync || !window.FirebaseSync.updatePresence) return;
+    const myId = localStorage.getItem('love_fighter_identity') === 'her' ? 'her' : 'him';
+    let subMode = '';
+    if (currentScreen === 'story') subMode = `act-${chosenActIdx}`;
+    else if (currentScreen === 'fight') subMode = `stage-${chosenStageIdx}`;
+    window.FirebaseSync.updatePresence({
+      player: myId,
+      screen: currentScreen,
+      subMode
+    });
+  }
+
+  function renderPresenceBadge() {
+    const badge = document.getElementById('coop-presence-badge');
+    if (!badge || !window.FirebaseSync) return;
+    const myId = localStorage.getItem('love_fighter_identity') === 'her' ? 'her' : 'him';
+    const partnerId = myId === 'him' ? 'her' : 'him';
+    const partnerName = partnerId === 'her' ? 'KIDDO' : 'BOODY';
+    const partnerPresence = latestPresenceMap[partnerId];
+    const partnerOnline = window.FirebaseSync.isFresh(partnerPresence, 18000);
+
+    if (partnerOnline) {
+      const screenLabels = {
+        menu: 'HUB',
+        story: 'STORYLINE',
+        'date-game': 'DATE',
+        fight: 'BATTLE',
+        select: 'BATTLE',
+        vs: 'BATTLE',
+        daily: 'BOARD',
+        inbox: 'INBOX',
+        memories: 'TROPHIES'
+      };
+      const where = screenLabels[partnerPresence.screen] || 'ARCADE';
+      badge.textContent = `★ 2P LIVE · ${partnerName} IN ${where}`;
+      badge.className = 'sync-badge coop-presence-live';
+      badge.title = `Click to join ${partnerName} in ${where}!`;
+    } else {
+      badge.textContent = '● 1P SOLO';
+      badge.className = 'sync-badge coop-presence-solo';
+      badge.title = `Waiting for ${partnerName} to log in for 2P Co-Op`;
+    }
+  }
+
+  function initLiveCoopPresence() {
+    const badge = document.getElementById('coop-presence-badge');
+    if (badge) {
+      badge.addEventListener('click', () => {
+        const myId = localStorage.getItem('love_fighter_identity') === 'her' ? 'her' : 'him';
+        const partnerId = myId === 'him' ? 'her' : 'him';
+        const p = latestPresenceMap[partnerId];
+        if (!p || !window.FirebaseSync.isFresh(p, 18000)) return;
+        window.AudioSFX.confirm();
+        if (p.screen === 'story') {
+          const m = String(p.subMode || '').match(/^act-(\d+)$/);
+          if (m) chosenActIdx = Number(m[1]) || 0;
+          showScreen('story');
+        } else if (p.screen === 'date-game') {
+          showScreen('date-game');
+        } else if (p.screen === 'fight' || p.screen === 'vs' || p.screen === 'select') {
+          const m = String(p.subMode || '').match(/^stage-(\d+)$/);
+          if (m) chosenStageIdx = Number(m[1]) || 0;
+          launchStageFight();
+        } else if (['menu', 'daily', 'inbox', 'memories'].includes(p.screen)) {
+          showScreen(p.screen);
+        }
+      });
+    }
+
+    if (window.FirebaseSync && window.FirebaseSync.subscribePresence) {
+      window.FirebaseSync.subscribePresence((map) => {
+        latestPresenceMap = map || { him: null, her: null };
+        renderPresenceBadge();
+      });
+    }
+
+    // Broadcast immediately and heartbeat every 5s
+    broadcastPresence();
+    setInterval(() => {
+      broadcastPresence();
+      renderPresenceBadge();
+    }, 5000);
+
+    // Also broadcast whenever identity switches
+    ['btn-identity-him', 'btn-identity-her'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => setTimeout(() => { broadcastPresence(); renderPresenceBadge(); }, 40));
+    });
+
+    // Expose helper so engines/router can refresh presence on screen/mode change
+    window.CoopPresence = {
+      broadcast: broadcastPresence,
+      getMap: () => latestPresenceMap,
+      isPartnerOnline: (myId) => {
+        const partnerId = myId === 'him' ? 'her' : 'him';
+        return window.FirebaseSync && window.FirebaseSync.isFresh(latestPresenceMap[partnerId], 18000);
+      }
+    };
+  }
 })();

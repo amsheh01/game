@@ -182,6 +182,28 @@ input, textarea, select {
   background: rgba(56, 229, 124, 0.14);
 }
 
+.coop-presence-solo {
+  color: var(--text-muted);
+  border-color: #443b6e;
+  background: rgba(26, 22, 43, 0.8);
+  cursor: pointer;
+}
+
+.coop-presence-live {
+  color: #12101E;
+  border-color: #FFD13B;
+  background: linear-gradient(90deg, #38e57c, #FFD13B, #38E8FF);
+  text-shadow: none;
+  box-shadow: 0 0 12px rgba(56, 229, 124, 0.65);
+  cursor: pointer;
+  animation: coopBadgePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes coopBadgePulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
 .player-switch {
   display: flex;
   align-items: center;
