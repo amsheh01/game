@@ -339,9 +339,10 @@ window.STORY_CONFIG = {
     '“One iced coffee, one smile, and a lifetime of adventures together.”'
   ],
 
-  // 3F. "THINGS I LOVED & NOTICED TODAY" SEED ENTRIES (Swap in real ones anytime!)
+  // 3F. "THINGS I LOVED & NOTICED TODAY" SEED ENTRIES (Uncomment & swap in real ones anytime!)
   // Format: { id: 'seed-loved-1', player: 'her' | 'him', date: 'YYYY-MM-DD', text: '...' }
   LOVED_NOTICED_SEEDS: [
+    /*
     // Placeholder 1 — Swap with a real thing you noticed & loved today:
     {
       id: 'seed-loved-1',
@@ -363,6 +364,7 @@ window.STORY_CONFIG = {
       date: '2026-12-24',
       text: 'The way your smile shows up the exact second you take the first sip of iced coffee.'
     }
+    */
   ],
 
   // 3G. "TODAY'S AUDIO TRACK" SOUND TEST DECK (Update your daily song anytime!)
